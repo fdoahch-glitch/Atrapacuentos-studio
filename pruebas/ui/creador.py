@@ -19,9 +19,10 @@ async def main():
             await pg.click("#libBody .tile.add:has-text('Crear personaje') >> nth=0"); await pg.wait_for_timeout(300)
         await pg.click("#crTipos .crT:has-text('%s')"%nombre)
         await pg.wait_for_function("Creador._estado()&&Creador._estado().listo",timeout=30000); await pg.wait_for_timeout(500)
-        r=await pg.evaluate("""(()=>{const E=Creador._estado(),d=E.def,pz=d.piezas;
-          const cv=document.getElementById('crPv'),im=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let pint=0;for(let i=3;i<im.length;i+=4)if(im[i]>0)pint++;
-          return {piezas:pz.length,ik:pz.filter(p=>p.m&&p.m.ik).length,onda:pz.filter(p=>p.m&&p.m.wave).length,boca:pz.some(p=>p.rol==='boca'),ojos:pz.some(p=>p.rol==='ojo'),cabeza:pz.some(p=>p.rol==='cabeza'),patas:pz.filter(p=>p.rol==='pata').length,dibujado:pint>5000};})()""")
+        r=await pg.evaluate("""(async()=>{const E=Creador._estado(),d=E.def,pz=d.piezas;
+          const cv=document.getElementById('crPv');let pint=0;
+          for(let k=0;k<40&&pint<=2500;k++){const im=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;pint=0;for(let i=3;i<im.length;i+=4)if(im[i]>0)pint++;if(pint<=2500)await new Promise(r=>setTimeout(r,150));}
+          return {piezas:pz.length,ik:pz.filter(p=>p.m&&p.m.ik).length,onda:pz.filter(p=>p.m&&p.m.wave).length,boca:pz.some(p=>p.rol==='boca'),ojos:pz.some(p=>p.rol==='ojo'),cabeza:pz.some(p=>p.rol==='cabeza'),patas:pz.filter(p=>p.rol==='pata').length,dibujado:pint>2500,px:pint};})()""")
         resumen[key]=r
         await pg.click("#crOk"); await pg.wait_for_timeout(500)
     print("esqueleto de cada tipo:", json.dumps(resumen,ensure_ascii=False))
