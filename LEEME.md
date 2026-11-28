@@ -35,3 +35,8 @@ Con GPU, el fondo, la decoración, las imágenes, los personajes por piezas y lo
 con mejor nitidez (mipmaps, filtrado anisotrópico) y lo mismo en la exportación a MP4. Si algo falla, el programa vuelve solo al dibujo clásico.
 Los modelos 3D se agregan desde **Mis imágenes → Modelo 3D (.glb)** y se mezclan con tus dibujos 2D y 2,5D en la misma escena.
 Detalles, límites y qué falta: `docs/MOTOR-GPU.md`.
+
+## 🧬 Creador de personajes (nuevo)
+**Crear personaje** → eliges humanoide, cuadrúpedo, bípedo, reptil, serpiente o sin huesos → lo personalizas (cabeza, ojos, pelo, cuerpo, ropa, colores,
+texturas, imagen propia o pintura) con una vista previa que camina y habla. Nace con su esqueleto: camina, habla, salta, se agacha y duerme sin más trabajo.
+Los personajes se guardan en «Mis personajes creados» y se pueden editar cuando quieras. Detalles: `docs/CREADOR-DE-PERSONAJES.md`.

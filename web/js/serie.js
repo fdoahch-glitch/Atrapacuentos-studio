@@ -89,6 +89,11 @@ const DEFC={};
 function ensure(d){if(!d._ok&&!d._pend){d._pend=1;Rig.prep(d).then(()=>{d._pend=0;draw();thumbs();});}return d;}
 function defOf(it){
   if(it.ref==="dino_nino")return ensure(window.ACTOR_DINO);
+  if(it.ref&&it.ref.startsWith("cr:")&&window.CreadorArte){
+    const tipo=it.ref.slice(3),pal=it.pal||{},key=it.ref+JSON.stringify(pal);
+    if(it._dk!==key){if(it._def)Rig.liberar(it._def);it._def=CreadorArte.criatura(tipo,pal);it._dk=key;}
+    return ensure(it._def);
+  }
   if(it.ref&&it.ref.startsWith("hum:")){
     const pre=A.HUM_PRE[it.ref.slice(4)]||A.HUM_PRE.nino,pal=Object.assign({},pre,it.pal||{}),key=it.ref+JSON.stringify(pal);
     if(it._dk!==key){if(it._def)Rig.liberar(it._def);it._def=A.humano(pal);it._dk=key;}
@@ -349,7 +354,11 @@ function renderLib(){
     sec("Personajes con piezas (editables)");g=grid();
     for(const [id,p] of Object.entries(A.HUM_PRE)){const d=A.humano(p),t=tile(null,p.n,()=>addActor("hum:"+id,p.n.split(" ")[0]),"act:hum:"+id);g.appendChild(t);thumbActor(d).then(c=>{c.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(c,t.firstChild);});}
     if((proj.actores||[]).length){sec("Mis personajes");g=grid();for(const a of proj.actores){const t=tile(null,a.n,()=>addActor(a.id,a.n),"act:"+a.id);g.appendChild(t);thumbActor(a).then(c=>{c.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(c,t.firstChild);});}}
-    g=grid();g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
+    if((proj.personajes||[]).length){sec("🧬 Mis personajes creados");g=grid();
+      for(const c of proj.personajes){const t=tile(null,c.n,()=>window.Creador&&Creador.agregar(c.id),"act:creado:"+c.id);g.appendChild(t);
+        const x=document.createElement("button");x.textContent="✕";x.title="Quitar de mi biblioteca";x.style.cssText="position:absolute;right:4px;top:4px;padding:1px 6px;font-size:11px;border-radius:6px;opacity:.75";x.onclick=ev=>{ev.stopPropagation();if(confirm("¿Quitar «"+c.n+"» de tu biblioteca? Los que ya pusiste en escenas se quedan."))Creador.borrar(c.id);};t.style.position="relative";t.appendChild(x);
+        if(window.Creador)Creador.miniatura(c).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}
+    g=grid();g.appendChild(up("🧬 Crear personaje",()=>window.Creador&&Creador.abrir()));g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
   }else if(rail==="fon"){title.textContent="Fondos";
     sec("Liso");let g=grid();g.appendChild(tile(null,"Color liso",()=>{const f=curScene().fondo;curScene().fondo={id:"blanco",color:(f&&f.color)||"#ffffff"};changed();renderProps();say("Fondo liso. Cambia el color en «Escena».");}));
     sec("Fondos listos (con profundidad)");g=grid();
@@ -404,6 +413,7 @@ function itemPanel(P,it){
   const sp=it.kind==="deco"?SPD[it.ref]:null,def=it.kind==="actor"?defOf(it):null;
   const nm=it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="modelo3d"?"🧊 "+((proj.modelos[it.ref]||{}).n||"Modelo 3D"):sp?sp.n:(proj.imgs[it.ref]||{}).n||"Imagen";
   let h=`<h3>${esc(nm)}</h3><div class="sub">Arrastra en el cuadro para moverlo.</div>`;
+  if(it.kind==="actor"&&window.Creador&&(it.ref.startsWith("hum:")||it.ref.startsWith("cr:")))h+=`<div class="card"><h4>🧬 Creador de personajes</h4><div class="btns"><button id="pCrea" class="pri">🧬 Editar en el creador</button></div><div class="sub" style="font-size:11px;opacity:.7">Cambia la cabeza, el cuerpo, la ropa, los colores y las texturas de este personaje.</div></div>`;
   if(it.kind==="actor")h+=`<div class="card"><h4>👤 Nombre (sale en el estudio de grabación)</h4><input id="pNom" type="text" value="${esc(nm)}" style="width:100%;background:#12141c;border:1px solid #343a58;color:#fff;border-radius:8px;padding:7px"></div>`;
   h+=`<div class="card"><h4>📐 Tamaño y lugar</h4>${row("Tamaño",`<input id="pS" type="range" min="10" max="400" value="${Math.round((it.s||1)*100)}">`)}
    ${row("Lejos ↔ Cerca",`<input id="pD" type="range" min="0" max="100" value="${it.d==null?60:it.d}">`)}
@@ -424,7 +434,7 @@ function itemPanel(P,it){
       <div class="btns"><button id="gOff" class="danger">Que se quede quieto</button></div>`:
       `<div class="btns"><button id="gOn" class="pri">🚶 Que camine hasta otro punto</button></div><div class="sub" style="font-size:11px;opacity:.65">Si no camina, respira y mueve la boca cuando habla.</div>`}</div>`;
     if(it.kind==="actor"){
-      const AN={girar:"🔄 Girar (frente ↔ perfil)",saludar:"👋 Saludar",señalar:"👉 Señalar",saltar:"⬆ Saltar",bailar:"💃 Bailar",asustarse:"😱 Asustarse",reír:"😂 Reír",pensar:"🤔 Pensar",esperar:"⏳ Esperar",comer:"🍎 Comer",girar_cabeza:"🙆 Girar la cabeza",hablar:"🗣 Hablar",rebotar:"🏀 Rebotar"};
+      const AN={agacharse:"🧎 Agacharse",dormir:"😴 Dormir",girar:"🔄 Girar (frente ↔ perfil)",saludar:"👋 Saludar",señalar:"👉 Señalar",saltar:"⬆ Saltar",bailar:"💃 Bailar",asustarse:"😱 Asustarse",reír:"😂 Reír",pensar:"🤔 Pensar",esperar:"⏳ Esperar",comer:"🍎 Comer",girar_cabeza:"🙆 Girar la cabeza",hablar:"🗣 Hablar",rebotar:"🏀 Rebotar"};
       const otros=curScene().items.filter(o=>o.uid!==it.uid);
       h+=`<div class="card"><h4>🎭 Acciones y cara</h4>${row("Cara",`<select id="pEx">${[["","Normal"],["feliz","Feliz"],["triste","Triste"],["sorpresa","Sorprendido"],["enojo","Enojado"]].map(([v,l])=>`<option value="${v}" ${(it.expr||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}
        ${row("Cara automática",`<label><input type="checkbox" id="pExA" ${it.exprAuto!==false?"checked":""}> según lo que dice</label>`)}
@@ -480,6 +490,7 @@ function itemPanel(P,it){
   const ch=()=>changed(),setv=(k,v)=>{it[k]=v;draw();};
   const nom=bind(P,"#pNom","onchange",e=>{it.ficha={nombre:e.target.value||"Personaje"};ch();renderProps();});void nom;
   const s=bind(P,"#pS","oninput",e=>setv("s",e.target.value/100));if(s)s.onchange=ch;
+  bind(P,"#pCrea","onclick",()=>{if(window.Creador)Creador.editarItem(it);});
   {const r3=bind(P,"#m3R","oninput",e=>setv("ry",+e.target.value));if(r3)r3.onchange=ch;const v3=bind(P,"#m3V","oninput",e=>setv("vel",e.target.value/100));if(v3)v3.onchange=ch;bind(P,"#m3A","onchange",e=>{it.anim=e.target.value;ch();});}
   const d=bind(P,"#pD","oninput",e=>setv("d",+e.target.value));if(d)d.onchange=ch;
   const o=bind(P,"#pO","oninput",e=>setv("op",e.target.value/100));if(o)o.onchange=ch;
@@ -720,7 +731,7 @@ async function importText(txt){
   setProj(p);if(window.Dub){Dub.load(au);Dub.restore&&Dub.restore();}if(window.Subs)Subs.restore();changed(true);
 }
 function setProj(p){
-  migrar(p);p.imgs=p.imgs||{};p.actores=p.actores||[];p.modelos=p.modelos||{};p.mundo=clamp(p.mundo||0,0,p.mundos.length-1);
+  migrar(p);p.imgs=p.imgs||{};p.actores=p.actores||[];p.modelos=p.modelos||{};p.personajes=p.personajes||[];p.mundo=clamp(p.mundo||0,0,p.mundos.length-1);
   for(const sc of p.mundos){sc.items=sc.items||[];sc.lineas=sc.lineas||[];sc.cam=sc.cam||{z0:1,z1:1,x0:0,x1:0};sc.dur=sc.dur||10;sc.nombre=sc.nombre||"Escena";}
   if(!p.tipo)p.tipo="serie";p.lienzo=lienzoDe(p);if(window.GPUEsc&&GPUEsc.limpiar)GPUEsc.limpiar();proj=p;Studio.proj=p;IMG={};aplicarLienzo();sel=null;edT=0;undo=[];redo=[];lastSnap=snapshot();loadImgs();$("pNombre").value=p.nombre||"";fullRender();
 }
@@ -787,6 +798,7 @@ function wire(){
   fr.addEventListener("dragover",e=>{e.preventDefault();fr.classList.add("over");});fr.addEventListener("dragleave",()=>fr.classList.remove("over"));
   fr.addEventListener("drop",e=>{e.preventDefault();fr.classList.remove("over");const d=e.dataTransfer.getData("text/plain");if(!d)return;const p=ptr(e),[k,...r]=d.split(":"),id=r.join(":");
     if(k==="dec")addDeco(id,Math.round(p.x),Math.round(p.y));else if(k==="img")addImg(id,Math.round(p.x),Math.round(p.y));
+    else if(k==="act"&&id.startsWith("creado:")&&window.Creador){if(Creador.agregar(id.slice(7))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
     else if(k==="act"){addActor(id,id==="dino_nino"?"Dino y niño":(A.HUM_PRE[id.replace("hum:","")]||{n:"Personaje"}).n.split(" ")[0]);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});
   window.addEventListener("keydown",e=>{
     if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))||!$("exp").hidden)return;

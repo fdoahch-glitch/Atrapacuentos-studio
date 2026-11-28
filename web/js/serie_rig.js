@@ -61,7 +61,7 @@ async function prep(def){
   return def._prom;
 }
 /* ---- acciones rápidas ---- */
-const ACC={saludar:{d:2.6,e:"feliz"},señalar:{d:2.6,e:""},saltar:{d:1,e:"feliz"},bailar:{d:4,e:"feliz"},asustarse:{d:1.8,e:"sorpresa"},reír:{d:2.6,e:"feliz"},pensar:{d:2.8,e:""},esperar:{d:3.2,e:""},comer:{d:3,e:"feliz"},girar_cabeza:{d:2.4,e:""},girar:{d:1.2,e:""},hablar:{d:3,e:""},rebotar:{d:2,e:"feliz"}};
+const ACC={saludar:{d:2.6,e:"feliz"},señalar:{d:2.6,e:""},saltar:{d:1,e:"feliz"},agacharse:{d:2.4,e:""},dormir:{d:5,e:"dormido"},bailar:{d:4,e:"feliz"},asustarse:{d:1.8,e:"sorpresa"},reír:{d:2.6,e:"feliz"},pensar:{d:2.8,e:""},esperar:{d:3.2,e:""},comer:{d:3,e:"feliz"},girar_cabeza:{d:2.4,e:""},girar:{d:1.2,e:""},hablar:{d:3,e:""},rebotar:{d:2,e:"feliz"}};
 const env=(u,fe,fs)=>{u=clamp(u,0,1);fe=fe==null?.16:Math.max(.001,Math.min(.9,fe));fs=fs==null?.16:Math.max(.001,Math.min(.9,fs));return sm(0,fe,u)*(1-sm(1-fs,1,u));};
 function acciones(def,t,o,P,rt,S){
   for(const ac of o.acts||[]){
@@ -88,6 +88,12 @@ function acciones(def,t,o,P,rt,S){
     else if(k==="girar_cabeza"){if(head)P[head.n].a+=.34*Math.sin(TAU*.75*tt)*e;rt.a+=.012*Math.sin(TAU*.75*tt)*e;}
     else if(k==="hablar"){const b=.5+.5*Math.abs(Math.sin(TAU*3.1*tt+Math.sin(tt*1.3)*2));S.speak=Math.max(S.speak,.6*e*b);S.vis=Math.max(S.vis,1+Math.floor(b*3.4)%4);
       if(mainArm)P[mainArm.n].a+=out(mainArm)*(.35+.3*Math.sin(TAU*.9*tt))*e;if(head)P[head.n].a+=.05*Math.sin(TAU*1.1*tt+1)*e;}
+    else if(k==="agacharse"||k==="dormir"){
+      const q=e*(k==="dormir"&&!def.hum?.9:1);
+      if(k==="agacharse"||!def.hum){rt.dy+=S.D||0;for(const p of legs)if(!(p.m&&p.m.ik))P[p.n].sy*=1-.38*q;rt.a+=.05*q;if(head)P[head.n].a+=.1*q;if(k==="dormir"&&head)P[head.n].a+=.22*q;}
+      else{/* una persona se acuesta: gira sobre los pies y queda de lado en el suelo */
+        rt.pv=[def.feet[0],def.feet[1]-8];rt.a+=-1.5*e;rt.dy+=-def.h*.02*e;if(head)P[head.n].a+=.08*e;}
+      if(k==="dormir"){rt.dy+=Math.sin(TAU*.5*tt)*def.h*.006*e;}}
     else if(k==="rebotar"){const j=Math.abs(Math.sin(TAU*1.5*tt/1));rt.dy-=def.h*.07*j*e;for(const p of legs)P[p.n].a+=out(p)*.18*j*e;for(const p of arms)P[p.n].a+=out(p)*.5*j*e;}
   }
 }
@@ -108,6 +114,10 @@ function pose(def,t,o){
     P[p.n]={a,dy,sx:1,sy:1,pv:p.pv};
   }
   const R=def.root||{},rt={a:(R.a||.008)*Math.sin(2*ph)*walk+.004*Math.sin(idl)+(o.run?.07*walk:0)+G.lean*walk,dy:-walk*Math.abs(Math.sin(ph))*(def.bob!==undefined?def.bob:12)*G.bob*(o.run?1.5:1)-Math.sin(TAU*.7*t)*2.2,pv:R.pv||[def.feet[0],def.feet[1]-20]};
+  /* agacharse / dormir: el cuerpo baja y las patas se pliegan; los pies se quedan en el suelo */
+  let Dg=0;{let q=0;for(const ac of o.acts||[]){if(ac.k==="agacharse"||ac.k==="dormir"){const e=env(ac.u,ac.fe,ac.fs)*(ac.w==null?1:ac.w);q=Math.max(q,ac.k==="dormir"&&def.hum?0:e*(ac.k==="dormir"?.9:1));}}
+    if(q>0){const lg=def.piezas.filter(p=>p.rol==="pata"||p.rol==="muslo"),hy=lg.length?lg.reduce((a,p)=>a+(p.pv?p.pv[1]:def.feet[1]-200),0)/lg.length:def.feet[1]-200;Dg=.38*q*Math.max(40,def.feet[1]-hy);S.agacha=q;}}
+  S.D=Dg;
   const by={};for(const p of def.piezas)by[p.n]=p;
   /* piernas de dos huesos: la pisada se calcula (IK) y no patina */
   for(const p of def.piezas){const k=p.m&&p.m.ik;if(!k||!by[k.shin])continue;
@@ -115,11 +125,11 @@ function pose(def,t,o){
     const r1=Math.atan2(kn[1]-hip[1],kn[0]-hip[0]),r2=Math.atan2(ft[1]-kn[1],ft[0]-kn[0]);
     const duty=G.duty,u=(((ph+(k.phase||0))/TAU)%1+1)%1,A=Math.min(.4*reach,(o.stride!=null?o.stride*duty*.5:.22*reach)*G.stride),H=.15*reach*G.lift*(o.run?1.5:1);
     let ox,oy;if(u<duty){const v=u/duty;ox=A*(1-2*v);oy=0;}else{const v=(u-duty)/(1-duty),e=v*v*(3-2*v);ox=-A+2*A*e;oy=-H*Math.sin(Math.PI*v);}
-    const wk=Math.min(1,walk*1.4);const tx=ft[0]+face*ox*wk,ty=ft[1]+oy*wk;
+    const wk=Math.min(1,walk*1.4),bl=Dg>0?1:wk;const tx=ft[0]+face*ox*wk,ty=ft[1]+oy*wk-Dg;
     const dx=tx-hip[0],dy=ty-hip[1],dist=clamp(Math.hypot(dx,dy),Math.abs(L1-L2)+1e-3,reach-1e-3),base=Math.atan2(dy,dx),ca=clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1),A1=Math.acos(ca);
     let best=null;for(const sg of [-1,1]){const a1=base+sg*A1,kx=hip[0]+L1*Math.cos(a1);const score=(k.bend==null?1:k.bend)*face*kx;if(!best||score>best.sc)best={a1,sc:score};}
     const a1=best.a1,kx=hip[0]+L1*Math.cos(a1),ky=hip[1]+L1*Math.sin(a1),a2=Math.atan2(ty-ky,tx-kx);
-    const d1=a1-r1;P[p.n].a=d1*wk;P[sh.n].a=((a2-r2)-d1)*wk;}
+    const d1=a1-r1;P[p.n].a=d1*bl;P[sh.n].a=((a2-r2)-d1)*bl;}
   /* colgantes con resorte (pelo, orejas, bufanda): se calculan desde el pasado, así el video sale igual siempre */
   for(const p of def.piezas){let ph2=p.m&&p.m.phys;const ov=o.sec&&o.sec[p.n];
     if(ov){if(ov.on===false)continue;ph2=Object.assign({},ph2||fisDef(p),ov);}
