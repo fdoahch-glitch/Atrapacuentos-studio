@@ -18,7 +18,7 @@ ESCENAS = {
 }
 async def dibuja(pg, preparar, url):
     await pg.goto(url); await pg.wait_for_timeout(2000)
-    r = await pg.evaluate("(async()=>{document.getElementById('inNuevo').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Animación')).click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Crear lienzo en blanco')).click();await new Promise(r=>setTimeout(r,1200));Studio.serie.addActor('hum:nino','Nico');await new Promise(r=>setTimeout(r,1000));return 1})()")
+    r = await pg.evaluate("(async()=>{document.getElementById('inNuevo').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Animación')).click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.dataset.estilo==='2d').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Crear lienzo en blanco')).click();await new Promise(r=>setTimeout(r,1200));Studio.serie.addActor('hum:nino','Nico');await new Promise(r=>setTimeout(r,1000));return 1})()")
     await pg.evaluate("Studio.serie.proj().mundos[0].items.forEach((it,k)=>{it.uid='ref'+k})")  # el identificador al azar cambia la fase de parpadeo y respiración
     info = await pg.evaluate(preparar)
     png = await pg.evaluate("""async(t)=>{const sc=Studio.serie.proj().mundos[0];await new Promise(r=>setTimeout(r,500));

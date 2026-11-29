@@ -34,7 +34,9 @@ async function hayGuardado(){
 function cerrar(){if(root){root.remove();root=null;}}
 function montar(){css();cerrar();root=el("div");root.id="inicio";const box=el("div","box");root.appendChild(box);document.body.appendChild(root);return box;}
 const MBPS=[[0,"Automático","según la resolución"],[6,"6 Mbps","liviano"],[10,"10 Mbps","bueno"],[16,"16 Mbps","alto (1080p)"],[25,"25 Mbps","muy alto"],[40,"40 Mbps","4K alto"],[60,"60 Mbps","máxima"],[100,"100 Mbps","casi sin pérdida"]];
-const cfg={fmt:"16:9",base:1080,fps:30,mbps:0,tipo:"animacion"};
+const cfg={fmt:"16:9",base:1080,fps:30,mbps:0,tipo:"animacion",estilo:"25d"};
+const TIPO_N={animacion:"Animación",serie:"Serie",cuento:"Creador de cuentos"};
+const ESTILOS=[["2d","🖼","2D","Dibujo plano, como una animación clásica. Es el más liviano."],["25d","🎞","2,5D","Capas con profundidad y personajes con un poco de volumen. La cámara se mueve con paralaje."],["3d","🧊","3D","Personajes y modelos con volumen real que se pueden girar. La cámara es libre."],["hibrido","🎭","Híbrido","Mezcla: cada personaje, fondo o elemento puede ser 2D, 2,5D o 3D. Tú eliges en cada uno."]];
 /* selector del lienzo, reutilizado en «nuevo» y en el asistente */
 function lienzoUI(parent){
   const F=Studio.FMT,B=Studio.BASES,wrap=el("div");
@@ -60,7 +62,7 @@ async function inicioPantalla(){
   guardado=await hayGuardado();
   const b=montar();
   b.innerHTML=`<h1>🎬 Atrapacuentos Studio</h1><p class="sub">¿Qué quieres hacer hoy?</p><div class="big">
-   <button class="card" id="inNuevo"><big>✨</big><b>Crear proyecto nuevo</b><span>Un lienzo completamente en blanco. Tú eliges si es una animación o una serie y el formato del video.</span></button>
+   <button class="card" id="inNuevo"><big>✨</big><b>Crear proyecto nuevo</b><span>Un lienzo completamente en blanco. Tú eliges si es una animación, una serie o un cuento, cómo se ve (2D, 2,5D, 3D o híbrido) y el formato del video.</span></button>
    <button class="card" id="inAbrir"><big>📂</big><b>Abrir proyecto guardado</b><span>Abre un archivo .atrapa o .atrapacuentos que guardaste antes.</span></button>
    <button class="card" id="inAsis"><big>🧙</big><b>Asistente de proyecto</b><span>Empieza desde un cuento clásico ya armado, con escenas, personajes y narración. Todo se puede editar.</span></button></div>`;
   const fila=el("div","row2");
@@ -70,20 +72,30 @@ async function inicioPantalla(){
   $("inNuevo").onclick=pantallaNuevo;$("inAbrir").onclick=abrir;$("inAsis").onclick=pantallaAsistente;
 }
 function pantallaNuevo(){
-  const b=montar();b.innerHTML=`<h2>✨ Crear proyecto nuevo</h2><p class="sub">Paso 1 de 2 · ¿Qué vas a hacer?</p>
-   <div class="big"><button class="card" id="tAn"><big>🎞</big><b>Animación</b><span>Una sola pieza: un cortometraje, un cuento o un video suelto. Puede tener varias escenas y se exporta como un solo video.</span></button>
-   <button class="card" id="tSe"><big>📺</big><b>Serie</b><span>Varios capítulos. Cada capítulo es una parte de tu serie, con su propia duración.</span></button></div>
+  const b=montar();b.innerHTML=`<h2>✨ Crear proyecto nuevo</h2><p class="sub">Paso 1 de 3 · ¿Qué vas a hacer?</p>
+   <div class="big"><button class="card" id="tAn"><big>🎞</big><b>Animación</b><span>Una sola pieza: un cortometraje o un video suelto. Puede tener varias escenas y se exporta como un solo video.</span></button>
+   <button class="card" id="tSe"><big>📺</big><b>Serie</b><span>Varios capítulos. Cada capítulo es una parte de tu serie, con su propia duración.</span></button>
+   <button class="card" id="tCu"><big>📖</big><b>Creador de cuentos</b><span>Un cuento narrado, escena por escena, con personajes que hablan y mueven la boca con la voz. Se exporta como video.</span></button></div>
    <h3>Nombre del proyecto (opcional)</h3><input type="text" id="inNom" placeholder="Mi animación">`;
-  const nx=t=>{cfg.tipo=t;pantallaLienzo($("inNom").value.trim());};
-  $("tAn").onclick=()=>nx("animacion");$("tSe").onclick=()=>nx("serie");
+  const nx=t=>{cfg.tipo=t;pantallaEstilo($("inNom").value.trim(),n=>pantallaLienzo(n));};
+  $("tAn").onclick=()=>nx("animacion");$("tSe").onclick=()=>nx("serie");$("tCu").onclick=()=>nx("cuento");
   const v=el("div","row2");const a=el("button","sec","← Volver");a.onclick=inicioPantalla;v.appendChild(a);b.appendChild(v);
 }
+/* ¿2D, 2,5D, 3D o híbrido? */
+function pantallaEstilo(nombre,siguiente,atras,paso){
+  const b=montar();b.innerHTML=`<h2>🎨 ¿Cómo quieres que se vea?</h2><p class="sub">Paso ${paso||"2 de 3"} · ${TIPO_N[cfg.tipo]||"Proyecto"}${nombre?" «"+esc(nombre)+"»":""}. Todos los personajes existen en las tres versiones, con esqueleto y boca que habla.</p>`;
+  const g=el("div","big");
+  for(const [id,ic,n,d] of ESTILOS){const c=el("button","card"+(cfg.estilo===id?" on":""),`<big>${ic}</big><b>${n}</b><span>${d}</span>`);c.dataset.estilo=id;
+    c.onclick=()=>{cfg.estilo=id;siguiente(nombre);};g.appendChild(c);}
+  b.appendChild(g);b.appendChild(el("p","nota","Puedes cambiarlo después en 💾 Proyecto → Estilo del proyecto. En «Híbrido» cada elemento tiene su propia dimensión."));
+  const v=el("div","row2");const a=el("button","sec","← Atrás");a.onclick=atras||pantallaNuevo;v.appendChild(a);b.appendChild(v);
+}
 function pantallaLienzo(nombre){
-  const b=montar();b.innerHTML=`<h2>📐 Configuración del lienzo</h2><p class="sub">Paso 2 de 2 · ${cfg.tipo==="serie"?"Serie":"Animación"}${nombre?" «"+esc(nombre)+"»":""}</p>`;
+  const b=montar();b.innerHTML=`<h2>📐 Configuración del lienzo</h2><p class="sub">Paso 3 de 3 · ${TIPO_N[cfg.tipo]||"Proyecto"} · ${(ESTILOS.find(e=>e[0]===cfg.estilo)||[])[2]||""}${nombre?" «"+esc(nombre)+"»":""}</p>`;
   lienzoUI(b);
   const v=el("div","row2");const a=el("button","sec","← Atrás"),c=el("button","pri","Crear lienzo en blanco");
-  a.onclick=pantallaNuevo;
-  c.onclick=async()=>{if(!(await confirmarReemplazo()))return;const p=Studio.newProj({tipo:cfg.tipo,nombre:nombre||undefined,lienzo:lz()});await Studio.importText(JSON.stringify(p));cerrar();Studio.say("Lienzo en blanco listo. Elige un personaje o un fondo a la izquierda.");};
+  a.onclick=()=>pantallaEstilo(nombre,pantallaLienzo);
+  c.onclick=async()=>{if(!(await confirmarReemplazo()))return;const p=Studio.newProj({tipo:cfg.tipo,nombre:nombre||undefined,lienzo:lz(),estilo:cfg.estilo});await Studio.importText(JSON.stringify(p));cerrar();Studio.say("Lienzo en blanco listo. Elige un personaje o un fondo a la izquierda.");};
   v.append(a,c);b.appendChild(v);
 }
 function abrir(){
@@ -98,12 +110,12 @@ function pantallaAsistente(){
   b.appendChild(g);
   b.appendChild(el("p","nota","Los animales se arman con las figuras de piezas pintadas de otro color (por ejemplo, los cerditos). Puedes cambiar colores y peinados en «Personajes», o reemplazarlos por tus propios dibujos desde el ✂️ Taller."));
   const v=el("div","row2"),a=el("button","sec","← Volver"),sig=el("button","pri","Elige un cuento");sig.disabled=true;a.onclick=inicioPantalla;
-  sig.onclick=()=>pantallaAsistenteLienzo(elegido);v.append(a,sig);b.appendChild(v);
+  sig.onclick=()=>{cfg.tipo="cuento";pantallaEstilo("",()=>pantallaAsistenteLienzo(elegido),pantallaAsistente,"2 de 3");};v.append(a,sig);b.appendChild(v);
 }
 function pantallaAsistenteLienzo(h){
-  const b=montar();b.innerHTML=`<h2>${h.n}</h2><p class="sub">Elige el formato del video para esta animación.</p>`;lienzoUI(b);
-  const v=el("div","row2"),a=el("button","sec","← Atrás"),c=el("button","pri","Crear con este cuento");a.onclick=pantallaAsistente;
-  c.onclick=async()=>{if(!(await confirmarReemplazo()))return;const p=Historias.crear(h.id,lz());await Studio.importText(JSON.stringify(p));cerrar();Studio.say("«"+p.nombre+"» está listo. Dale ▶ para verlo y 🎙 para grabar las voces.");};
+  const b=montar();b.innerHTML=`<h2>${h.n}</h2><p class="sub">Paso 3 de 3 · Elige el formato del video.</p>`;lienzoUI(b);
+  const v=el("div","row2"),a=el("button","sec","← Atrás"),c=el("button","pri","Crear con este cuento");a.onclick=()=>pantallaEstilo("",()=>pantallaAsistenteLienzo(h),pantallaAsistente,"2 de 3");
+  c.onclick=async()=>{if(!(await confirmarReemplazo()))return;const p=Historias.crear(h.id,lz(),null,cfg.estilo);await Studio.importText(JSON.stringify(p));cerrar();Studio.say("«"+p.nombre+"» está listo. Dale ▶ para verlo y 🎙 para grabar las voces.");};
   v.append(a,c);b.appendChild(v);
 }
 /* configuración del lienzo de un proyecto ya abierto */
@@ -115,6 +127,15 @@ function configurar(){
   c.onclick=()=>{P.lienzo=lz();Studio.aplicarLienzo();Studio.rerender();Studio.changed();cerrar();Studio.say("Lienzo: "+cfg.fmt+" · "+cfg.base+"p · "+cfg.fps+" fps.");};
   v.append(a,c);b.appendChild(v);
 }
+/* cambiar el estilo de un proyecto ya abierto */
+function estilo(){
+  const P=Studio.proj;cfg.estilo=P.estilo||"2d";cfg.tipo=P.tipo||"animacion";
+  const b=montar();b.innerHTML=`<h2>🎨 Estilo del proyecto</h2><p class="sub">Cambia cómo se ve «${esc(P.nombre||"tu proyecto")}». Los personajes se adaptan solos: tienen versión 2D, 2,5D y 3D.</p>`;
+  const g=el("div","big");
+  for(const [id,ic,n,d] of ESTILOS){const c=el("button","card"+(cfg.estilo===id?" on":""),`<big>${ic}</big><b>${n}</b><span>${d}</span>`);c.dataset.estilo=id;
+    c.onclick=()=>{P.estilo=id;Studio.rerender();Studio.changed();cerrar();Studio.say("Estilo: "+n+".");};g.appendChild(c);}
+  b.appendChild(g);const v=el("div","row2"),a=el("button","sec","Cancelar");a.onclick=cerrar;v.appendChild(a);b.appendChild(v);
+}
 function abrirInicio(primeraVez){primera=!!primeraVez;inicioPantalla();}
-window.Inicio={abrir:abrirInicio,configurar,cerrar};
+window.Inicio={abrir:abrirInicio,configurar,estilo,cerrar,ESTILOS};
 })();

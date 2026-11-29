@@ -137,9 +137,9 @@ const HIST=[
 ];
 const X=(f,w)=>Math.round(f*w);
 /* construye el proyecto de una historia para el lienzo elegido */
-function crear(id,lienzo,nombre){
+function crear(id,lienzo,nombre,estilo){
   const h=HIST.find(x=>x.id===id);if(!h)throw new Error("Historia desconocida");
-  const w=Studio.FMT[(lienzo&&lienzo.fmt)||"16:9"].w,esc=w<1000?.72:1,P={v:3,nombre:nombre||h.n.replace(/^[^\wÁ-ú]+/,""),tipo:"animacion",lienzo:Studio.lienzoDe({lienzo}),mundo:0,mundos:[],actores:[],imgs:{}};
+  const w=Studio.FMT[(lienzo&&lienzo.fmt)||"16:9"].w,esc=w<1000?.72:1,P={v:3,nombre:nombre||h.n.replace(/^[^\wÁ-ú]+/,""),tipo:"cuento",estilo:estilo||"25d",lienzo:Studio.lienzoDe({lienzo}),mundo:0,mundos:[],actores:[],imgs:{}};
   h.e.forEach((e,k)=>{
     const sc={nombre:e.n,dur:10,fondo:{id:e.f},hora:e.hora||"",items:[],cam:{z0:1,z1:1,x0:0,x1:0},lineas:[],efecto:e.ef||"",trans:k===0?"fundido":(k%2?"cortina":"fundido"),textos:[]};
     for(const [ref,fx,y,s,d,mov] of e.deco||[])sc.items.push({uid:"i"+rid(),kind:"deco",ref,x:X(fx,w),y,s:s*(w<1000?.8:1),d,mov});

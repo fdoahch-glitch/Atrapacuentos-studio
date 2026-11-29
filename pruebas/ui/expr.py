@@ -8,7 +8,7 @@ async def main():
     pg.on("pageerror",lambda e:errs.append(str(e)[:250]))
     await pg.add_init_script("try{localStorage.atr_tutorial=1}catch(e){}")
     await pg.goto("http://localhost:8765/index.html");await pg.wait_for_timeout(2500)
-    r=await pg.evaluate("""(async()=>{document.getElementById('inNuevo').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Animación')).click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Crear lienzo en blanco')).click();await new Promise(r=>setTimeout(r,1200));Studio.serie.addActor('hum:nina','Nina');await new Promise(r=>setTimeout(r,800));
+    r=await pg.evaluate("""(async()=>{document.getElementById('inNuevo').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Animación')).click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.dataset.estilo==='2d').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Crear lienzo en blanco')).click();await new Promise(r=>setTimeout(r,1200));Studio.serie.addActor('hum:nina','Nina');await new Promise(r=>setTimeout(r,800));
       const E=Dub.exprDeTexto,o={};
       for(const t of ['Hola, buenos días','¡Qué alegría, gracias!','Estoy muy triste','CÁLLATE YA','¡Cuidado!','¿Dónde estás?','Me da mucha rabia']) o[t]=E(t);
       const sc=Studio.serie.proj().mundos[0],it=sc.items[0];

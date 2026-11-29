@@ -7,7 +7,7 @@ async def main():
     pg=await b.new_page(viewport={"width":1500,"height":900});errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)[:250]))
     await pg.goto("http://localhost:8765/index.html");await pg.wait_for_timeout(2500)
-    await pg.evaluate("""(async()=>{document.getElementById('inNuevo').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Animación')).click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Crear lienzo en blanco')).click();await new Promise(r=>setTimeout(r,1200));})()""")
+    await pg.evaluate("""(async()=>{document.getElementById('inNuevo').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Animación')).click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.dataset.estilo==='2d').click();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#inicio button')].find(b=>b.textContent.includes('Crear lienzo en blanco')).click();await new Promise(r=>setTimeout(r,1200));})()""")
     # tres actores en posiciones distintas
     r=await pg.evaluate("""(async()=>{const S=Studio.serie;const ids=Object.keys(window.SerieArt.HUM_PRE||{});
       for(let i=0;i<3;i++){S.addActor('hum:'+ids[i],'P'+i);await new Promise(r=>setTimeout(r,200));}

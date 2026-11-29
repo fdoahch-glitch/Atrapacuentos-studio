@@ -18,9 +18,9 @@ function UH(){return FMT[lienzoDe(proj).fmt].h;}
 function dim(){return {w:UW(),h:UH(),asp:UW()/UH(),lienzo:lienzoDe(proj)};}
 /* Proyecto nuevo y vacío: una escena sin nada, con fondo liso blanco. */
 function newProj(o){
-  o=o||{};const tipo=o.tipo==="serie"?"serie":"animacion";
+  o=o||{};const tipo=o.tipo==="serie"?"serie":o.tipo==="cuento"?"cuento":"animacion",estilo=["2d","25d","3d","hibrido"].includes(o.estilo)?o.estilo:"25d";
   const sc=newScene(tipo==="serie"?"Capítulo 1":"Escena 1",{id:"blanco",color:"#ffffff"});
-  return {v:3,nombre:o.nombre||(tipo==="serie"?"Mi serie":"Mi animación"),tipo,lienzo:lienzoDe({lienzo:o.lienzo}),mundo:0,mundos:[sc],actores:[],imgs:{}};
+  return {v:3,nombre:o.nombre||(tipo==="serie"?"Mi serie":tipo==="cuento"?"Mi cuento":"Mi animación"),tipo,estilo,lienzo:lienzoDe({lienzo:o.lienzo}),mundo:0,mundos:[sc],actores:[],imgs:{}};
 }
 function curScene(){return proj.mundos[proj.mundo];}
 function palabraEsc(){return proj&&proj.tipo==="serie"?"Capítulo":"Escena";}
@@ -731,7 +731,7 @@ async function importText(txt){
   setProj(p);if(window.Dub){Dub.load(au);Dub.restore&&Dub.restore();}if(window.Subs)Subs.restore();changed(true);
 }
 function setProj(p){
-  migrar(p);p.imgs=p.imgs||{};p.actores=p.actores||[];p.modelos=p.modelos||{};p.personajes=p.personajes||[];p.mundo=clamp(p.mundo||0,0,p.mundos.length-1);
+  migrar(p);p.imgs=p.imgs||{};p.actores=p.actores||[];p.modelos=p.modelos||{};p.personajes=p.personajes||[];p.estilo=["2d","25d","3d","hibrido"].includes(p.estilo)?p.estilo:"2d";p.mundo=clamp(p.mundo||0,0,p.mundos.length-1);
   for(const sc of p.mundos){sc.items=sc.items||[];sc.lineas=sc.lineas||[];sc.cam=sc.cam||{z0:1,z1:1,x0:0,x1:0};sc.dur=sc.dur||10;sc.nombre=sc.nombre||"Escena";}
   if(!p.tipo)p.tipo="serie";p.lienzo=lienzoDe(p);if(window.GPUEsc&&GPUEsc.limpiar)GPUEsc.limpiar();proj=p;Studio.proj=p;IMG={};aplicarLienzo();sel=null;edT=0;undo=[];redo=[];lastSnap=snapshot();loadImgs();$("pNombre").value=p.nombre||"";fullRender();
 }
@@ -839,6 +839,7 @@ async function init(){
   $("scrub").oninput=e=>{if(pv.on)return;edT=+e.target.value;window.dispatchEvent(new CustomEvent("serie-time",{detail:edT}));const ka=document.getElementById("kAdd");if(ka)ka.textContent="🔑 Guardar aquí ("+edT.toFixed(1)+" s)";$("scrubT").textContent=edT.toFixed(1)+" / "+curScene().dur+" s";draw();};
   $("pNombre").onchange=e=>{proj.nombre=e.target.value||"Mi serie";changed(true);};
   $("bProj").onclick=projDlg;if($("bFoto"))$("bFoto").onclick=foto;$("projClose").onclick=()=>{$("projDlg").hidden=true;};
+  if($("pjEst"))$("pjEst").onclick=()=>{$("projDlg").hidden=true;if(window.Inicio)Inicio.estilo();};
   $("pjLz").onclick=()=>{$("projDlg").hidden=true;if(window.Inicio)Inicio.configurar();};
   $("pjNew").onclick=()=>{$("projDlg").hidden=true;if(window.Inicio)Inicio.abrir();};
   $("pjSave").onclick=()=>{download((proj.nombre||"mi-serie").replace(/[^\wáéíóúñ -]/gi,"").replace(/\s+/g,"-")+".atrapa",exportText());say("Archivo guardado en Descargas.");};
