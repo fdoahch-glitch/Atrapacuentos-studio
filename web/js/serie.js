@@ -160,6 +160,7 @@ function drawRelieve(g,L,x,y,w,h,rel,t,cam){
   for(let n=0;n<L.length;n++){const q=(n/(L.length-1)-.5)*2;g.drawImage(L[n],f.x*q,f.y*q,w,h);}
   g.restore();
 }
+function bgDe(f){return f&&f.p&&window.Elementos?Elementos.fondoDe(f.p):(BGS[f&&f.id]||A.BG[0]);}
 function drawBg(g,sc,cam,sx,t){
   const W=g.canvas.width,H=g.canvas.height;
   if(sc.fondo&&sc.fondo.img){const o=IMG[sc.fondo.img];g.fillStyle="#222";g.fillRect(0,0,W,H);
@@ -168,7 +169,7 @@ function drawBg(g,sc,cam,sx,t){
       if(L)drawRelieve(g,L,(cx-w/2-cam.x*.3)*sx,(360-h/2)*sx,w*sx,h*sx,sc.fondo.rel,t||0,cam);else g.drawImage(im,(cx-w/2-cam.x*.3)*sx,(360-h/2)*sx,w*sx,h*sx);g.restore();}
     return;}
   if(sc.fondo&&sc.fondo.id==="blanco"){g.fillStyle=sc.fondo.color||"#ffffff";g.fillRect(0,0,W,H);return;}
-  const bg=BGS[sc.fondo&&sc.fondo.id]||A.BG[0];A.dibujarFondo(g,bg,sx,sx,cam.z,sx,cam,undefined,UW());
+  const bg=bgDe(sc.fondo);A.dibujarFondo(g,bg,sx,sx,cam.z,sx,cam,undefined,UW());
 }
 function drawItem(g,sc,it,t,cam,sx,opt){g.save();try{drawItemIn(g,sc,it,t,cam,sx,opt);}finally{g.restore();}}
 const SIL={},mkc=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c;};
@@ -269,7 +270,7 @@ function bgCamAt(sc,cam,t){
 /* elementos de la escena en orden de dibujo (lo más lejano primero) */
 function ordenDe(sc){return sc.items.map((it,i)=>[it,i]).sort((a,b)=>((a[0].d==null?60:a[0].d)-(b[0].d==null?60:b[0].d))||a[1]-b[1]).map(x=>x[0]);}
 /* puente para el compositor GPU (gpu_escena.js): le presta la matemática del dibujo clásico para que ambos coincidan */
-window.SerieGpuApi={sp:spItem,estilo:()=>proj.estilo,def:defOf,modelos:()=>proj.modelos||{},A,Rig,SPD,BGS,UW,UH,hash,drawItem,drawBg,pfOf,IMG:()=>IMG,pos:(it,t)=>entSal(it,t,itemPos(it,t))};
+window.SerieGpuApi={bgDe,sp:spItem,estilo:()=>proj.estilo,def:defOf,modelos:()=>proj.modelos||{},A,Rig,SPD,BGS,UW,UH,hash,drawItem,drawBg,pfOf,IMG:()=>IMG,pos:(it,t)=>entSal(it,t,itemPos(it,t))};
 function frame(g,sc,t,opt){
   const W=g.canvas.width,sx=W/UW();g.clearRect(0,0,W,g.canvas.height);
   const cam=camAt(sc,t),cam1=bgCamAt(sc,cam,t),L=ordenDe(sc);
@@ -387,6 +388,7 @@ function renderLib(){
     g=grid();g.appendChild(up("🧬 Crear personaje",()=>window.Creador&&Creador.abrir()));g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
   }else if(rail==="fon"){title.textContent="Fondos";
     sec("Liso");let g=grid();g.appendChild(tile(null,"Color liso",()=>{const f=curScene().fondo;curScene().fondo={id:"blanco",color:(f&&f.color)||"#ffffff"};changed();renderProps();say("Fondo liso. Cambia el color en «Escena».");}));
+    if(window.Elementos&&!q)g.appendChild(tile(A.miniFondo(Elementos.fondoDe({}),110,62),"Fondo editable",()=>{curScene().fondo={id:"param",p:{}};changed();renderProps();say("Fondo editable: cambia cielo, colinas, suelo y árboles en «Escena».");}));
     sec("Fondos listos (con profundidad)");g=grid();
     for(const b of A.BG){if(q&&!b.n.toLowerCase().includes(q))continue;g.appendChild(tile(A.miniFondo(b,110,62),b.n,()=>{curScene().fondo={id:b.id};changed();say("Fondo: "+b.n);}));}
     const mis=Object.entries(proj.imgs).filter(([,o])=>o.tipo==="fondo");
@@ -624,12 +626,14 @@ function capasCard(P){
 }
 function scenePanel(P){
   const sc=curScene(),c=sc.cam||(sc.cam={z0:1,z1:1,x0:0,x1:0});
-  const bgn=sc.fondo&&sc.fondo.id==="blanco"?"Color liso":sc.fondo&&sc.fondo.img?((proj.imgs[sc.fondo.img]||{}).n||"Mi imagen"):(BGS[sc.fondo&&sc.fondo.id]||A.BG[0]).n;
+  const bgn=sc.fondo&&sc.fondo.id==="blanco"?"Color liso":sc.fondo&&sc.fondo.img?((proj.imgs[sc.fondo.img]||{}).n||"Mi imagen"):bgDe(sc.fondo).n;
   P.innerHTML=`<h3>${palabraEsc()} ${proj.mundo+1}</h3><div class="sub">Haz clic en algo del cuadro para editarlo.</div>
   <div class="card"><h4>🎬 Esta escena</h4><input id="sNom" type="text" value="${esc(sc.nombre)}" style="width:100%;background:#12141c;border:1px solid #343a58;color:#fff;border-radius:8px;padding:7px;margin-bottom:6px">
    ${row("Dura (s)",`<input id="sDur" type="number" min="2" max="300" step="1" value="${sc.dur}" style="width:80px">`)}
    ${row("Fondo",`<span style="flex:1;opacity:.85">${esc(bgn)}</span><button id="sBg">Cambiar</button>`)}${sc.fondo&&sc.fondo.id==="blanco"?row("Color del fondo",`<input id="sBgC" type="color" value="${sc.fondo.color||"#ffffff"}">`):""}
    ${row("Momento",`<select id="sHo">${[["","☀️ Día"],["tarde","🌇 Atardecer"],["noche","🌙 Noche"]].map(([v,l])=>`<option value="${v}" ${(sc.hora||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>
+  ${sc.fondo&&sc.fondo.p&&window.Elementos?(()=>{const q=Object.assign({},Elementos.FB,sc.fondo.p),co=(id,l)=>row(l,`<input type="color" id="${id}" value="${q[id.slice(3)].slice(0,7)}">`),sl=(id,l,a,b)=>row(l,`<input type="range" id="${id}" min="${a}" max="${b}" value="${q[id.slice(3)]}">`),se=(id,l,o)=>row(l,`<select id="${id}">${o.map(([v,n])=>`<option value="${v}" ${String(q[id.slice(3)])===v?"selected":""}>${n}</option>`).join("")}</select>`);
+   return `<div class="card"><h4>🎨 Editar fondo</h4>${se("fp_hora","Momento",[["","☀️ Día"],["tarde","🌇 Atardecer"],["noche","🌙 Noche"]])}${co("fp_c1","Cielo arriba")}${co("fp_c2","Cielo medio")}${co("fp_c3","Horizonte")}${se("fp_astro","Astro",[["sol","Sol"],["luna","Luna"],["","Ninguno"]])}${sl("fp_sx","Astro: lado",-300,900)}${sl("fp_sy","Astro: altura",60,420)}${sl("fp_nub","Nubes",0,14)}${sl("fp_est","Estrellas",0,260)}${co("fp_monte","Montañas")}${se("fp_nieve","Nieve en cumbres",[["1","Sí"],["0","No"]])}${se("fp_niebla","Niebla",[["0","No"],["1","Sí"]])}${co("fp_col1","Colina lejana")}${co("fp_col2","Colina cercana")}${sl("fp_arb","Árboles",0,16)}${se("fp_tipoArb","Tipo de árbol",[["arbol","Árbol"],["pino","Pino"],["araucaria","Araucaria"],["palmera","Palmera"],["helecho","Helecho"]])}${co("fp_arc1","Hojas oscuras")}${co("fp_arc2","Hojas claras")}${co("fp_suelo","Suelo")}${co("fp_suelo2","Suelo (abajo)")}${se("fp_det","Detalle del suelo",[["grass","Pasto con flores"],["sand","Arena y piedras"],["snow","Nieve"],["rock","Rocas"],["fern","Helechos"],["none","Liso"]])}${co("fp_camino","Camino")}</div>`;})():""}
   ${sc.fondo&&sc.fondo.img&&window.Relieve?Relieve.card(sc.fondo,sc.fondo.img):""}
   <div class="card"><h4>🌄 Animar el fondo</h4>${row("Movimiento",`<select id="sBm">${[["","Quieto"],["deriva","Deriva (se desplaza despacio)"],["vaiven","Vaivén suave"],["respirar","Respirar (zoom suave)"],["acercar","Acercarse"],["alejar","Alejarse"]].map(([v,l])=>`<option value="${v}" ${((sc.fondo&&sc.fondo.mov)||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}
    ${sc.fondo&&sc.fondo.mov?row("Velocidad",`<input id="sBv" type="range" min="10" max="150" value="${sc.fondo.vel==null?50:sc.fondo.vel}">`):""}</div>
@@ -656,6 +660,11 @@ function scenePanel(P){
   const ch=()=>changed();
   bind(P,"#sNom","onchange",e=>{sc.nombre=e.target.value||"Escena";ch();renderTl();});bind(P,"#sDur","onchange",e=>{sc.dur=clamp(+e.target.value||10,2,300);ch();renderTl();syncScrub();if(sc.amb)ambiente(sc,sc.amb.k,sc.amb.v);});
   if(sc.fondo&&sc.fondo.img&&window.Relieve)Relieve.bind(P,sc.fondo,sc.fondo.img,()=>{ch();renderProps();draw();});
+  if(sc.fondo&&sc.fondo.p&&window.Elementos){const num=new Set(["sx","sy","nub","est","arb"]);
+    for(const el of P.querySelectorAll('[id^="fp_"]')){const k=el.id.slice(3);
+      if(k==="hora"){el.onchange=()=>{sc.fondo.p=Elementos.aplicarHora(Object.assign({},sc.fondo.p),el.value);ch();renderProps();draw();};continue;}
+      const set=()=>{sc.fondo.p=Object.assign({},sc.fondo.p);sc.fondo.p[k]=num.has(k)||k==="nieve"||k==="niebla"?+el.value:el.value;draw();};
+      el.oninput=set;el.onchange=()=>{set();ch();renderProps();};}}
   bind(P,"#sBm","onchange",e=>{sc.fondo=sc.fondo||{id:"pradera"};if(e.target.value)sc.fondo.mov=e.target.value;else delete sc.fondo.mov;ch();renderProps();draw();});
   {const v=bind(P,"#sBv","oninput",e=>{sc.fondo.vel=+e.target.value;draw();});if(v)v.onchange=ch;}
   bind(P,"#sBg","onclick",()=>{rail="fon";renderLib();});{const cb=bind(P,"#sBgC","oninput",e=>{sc.fondo.color=e.target.value;draw();});if(cb)cb.onchange=()=>{ch();renderTl();};}bind(P,"#sHo","onchange",e=>{sc.hora=e.target.value;ch();});

@@ -88,7 +88,7 @@ function dibujarFondo(sc,cam1,sx,t){
   }
   if(f.id==="blanco"){scene.clearColor=B.Color4.FromHexString((f.color||"#ffffff").slice(0,7)+"ff");return orden;}
   scene.clearColor=new B.Color4(0,0,0,0);
-  const bg=api.BGS[f.id]||api.A.BG[0],A=api.A;
+  const bg=api.bgDe?api.bgDe(f):(api.BGS[f.id]||api.A.BG[0]),A=api.A;
   for(const c of capasDe(bg)){
     const pf=c.L.pf,q=plano(),ux=cx-cam1.x*pf,uy=A.BH/2-cam1.y*pf*.5;
     ubicar(q,c.mat,((ux-cx)*z+cx)*sx,((uy-360)*z+360)*sx,A.BW*sx*z,A.BH*sx*z,0,1,orden++);

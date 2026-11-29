@@ -172,5 +172,27 @@ function paraItem(base,pal){
   sp=Object.assign({},base,{id:base.id+"#"+(++_n),a:forma[1],draw:(g,cx,by,h,r)=>F.dibuja(g,cx,by,h,full,r)});paraItem._c.set(key,sp);if(paraItem._c.size>200)paraItem._c.delete(paraItem._c.keys().next().value);return sp;
 }
 paraItem._c=new Map();
-window.Elementos={FAM,paraItem,NUEVOS};
+/* ---------- fondo editable: se arma por capas (cielo, montañas, colinas, árboles, suelo) con los mismos dibujantes de los fondos listos ---------- */
+const FB={hora:"",c1:"#6ec3ee",c2:"#bfe6f7",c3:"#f4f7dc",astro:"sol",sol:"#ffe27a",sx:360,sy:140,est:0,nub:6,ccol:"#ffffffd9",monte:"#9db8c9",nieve:1,niebla:0,col1:"#9bd37a",col2:"#7ac85d",arb:9,tipoArb:"arbol",arc1:"#3f9a55",arc2:"#58b86a",suelo:"#6fc15a",suelo2:"#54a644",det:"grass",camino:"#d8c58a",semilla:1};
+const HORAS={
+ "":{c1:"#6ec3ee",c2:"#bfe6f7",c3:"#f4f7dc",astro:"sol",sol:"#ffe27a",sy:140,est:0,nub:6,ccol:"#ffffffd9",monte:"#9db8c9",col1:"#9bd37a",col2:"#7ac85d",arc1:"#3f9a55",arc2:"#58b86a",suelo:"#6fc15a",suelo2:"#54a644",camino:"#d8c58a"},
+ tarde:{c1:"#5a5aa8",c2:"#ff9a6a",c3:"#ffd9a0",astro:"sol",sol:"#ff8a3a",sy:330,est:0,nub:5,ccol:"#ffc8a0cc",monte:"#8a6a9a",col1:"#a8a860",col2:"#8a9a4a",arc1:"#4a7a3a",arc2:"#6a9a48",suelo:"#8aa84a",suelo2:"#6a8a3a",camino:"#d8a870"},
+ noche:{c1:"#0b1030",c2:"#1c2a5a",c3:"#3a4a80",astro:"luna",sol:"#f4f1e0",sy:130,est:160,nub:3,ccol:"#8a96c8aa",monte:"#2a3560",col1:"#1f3a3a",col2:"#19302f",arc1:"#14301f",arc2:"#1d4a2c",suelo:"#1d3a33",suelo2:"#14291f",camino:"#3a4a50"}
+};
+const hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36);};
+const FC=new Map();
+function fondoDe(pIn){
+  const p=Object.assign({},FB,pIn||{}),key=JSON.stringify(p);let bg=FC.get(key);if(bg)return bg;
+  const L=[{k:"sky",pf:0,c:[p.c1,p.c2,p.c3],stars:p.est|0,clouds:p.nub|0,cc:p.ccol}];
+  if(p.astro==="sol")L[0].sun={x:+p.sx,y:+p.sy,r:46,col:p.sol};else if(p.astro==="luna")L[0].moon={x:+p.sx,y:+p.sy,r:40};
+  if(p.monte)L.push({k:"mount",pf:.08,y:470,amp:100,col:p.monte,seed:p.semilla|0||1,snow:p.nieve?1:0});
+  if(p.niebla)L.push({k:"fog",pf:.1,y:490,h:70,col:"rgba(255,255,255,.35)"});
+  L.push({k:"hills",pf:.2,y:515,amp:40,col:p.col1,seed:2});
+  if((p.arb|0)>0)L.push({k:"trees",pf:.36,y:540,n:p.arb|0,size:170,type:p.tipoArb,pal:[p.arc1,p.arc2],seed:3});
+  L.push({k:"hills",pf:.6,y:565,amp:24,col:p.col2,seed:4});
+  L.push({k:"ground",pf:1,y:590,col:p.suelo,col2:p.suelo2,detail:p.det==="none"?"":p.det,path:p.camino||undefined});
+  bg={id:"p:"+hs(key),n:"Fondo editable",tema:"dia",L};FC.set(key,bg);if(FC.size>60)FC.delete(FC.keys().next().value);return bg;
+}
+function aplicarHora(p,h){Object.assign(p,HORAS[h||""]||HORAS[""]);p.hora=h||"";return p;}
+window.Elementos={FAM,paraItem,NUEVOS,FB,HORAS,fondoDe,aplicarHora};
 })();
