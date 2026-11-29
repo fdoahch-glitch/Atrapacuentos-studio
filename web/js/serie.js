@@ -269,11 +269,12 @@ function bgCamAt(sc,cam,t){
 /* elementos de la escena en orden de dibujo (lo más lejano primero) */
 function ordenDe(sc){return sc.items.map((it,i)=>[it,i]).sort((a,b)=>((a[0].d==null?60:a[0].d)-(b[0].d==null?60:b[0].d))||a[1]-b[1]).map(x=>x[0]);}
 /* puente para el compositor GPU (gpu_escena.js): le presta la matemática del dibujo clásico para que ambos coincidan */
-window.SerieGpuApi={modelos:()=>proj.modelos||{},A,Rig,SPD,BGS,UW,UH,hash,drawItem,drawBg,pfOf,IMG:()=>IMG,pos:(it,t)=>entSal(it,t,itemPos(it,t))};
+window.SerieGpuApi={estilo:()=>proj.estilo,def:defOf,modelos:()=>proj.modelos||{},A,Rig,SPD,BGS,UW,UH,hash,drawItem,drawBg,pfOf,IMG:()=>IMG,pos:(it,t)=>entSal(it,t,itemPos(it,t))};
 function frame(g,sc,t,opt){
   const W=g.canvas.width,sx=W/UW();g.clearRect(0,0,W,g.canvas.height);
   const cam=camAt(sc,t),cam1=bgCamAt(sc,cam,t),L=ordenDe(sc);
   let gpu=false;
+  if(window.GPUEsc&&!GPUEsc.activo&&GPUEsc.estado!=="error"&&!GPUEsc._ini&&g.canvas.id==="cv"&&(proj.estilo==="3d"||proj.estilo==="hibrido")){GPUEsc._ini=1;GPUEsc.iniciar("webgl2").then(()=>{GPUEsc._ini=0;draw();});}
   if(window.GPUEsc&&GPUEsc.activo&&g.canvas.id==="cv"&&!(opt&&opt.clasico)){gpu=GPUEsc.render(sc,t,W,g.canvas.height,cam,cam1,L,opt);if(gpu)g.drawImage(GPUEsc.canvas,0,0,W,g.canvas.height);}
   if(!gpu){
     drawBg(g,sc,cam1,sx,t);
@@ -437,6 +438,8 @@ function itemPanel(P,it){
   const nm=it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="modelo3d"?"🧊 "+((proj.modelos[it.ref]||{}).n||"Modelo 3D"):sp?sp.n:(proj.imgs[it.ref]||{}).n||"Imagen";
   let h=`<h3>${esc(nm)}</h3><div class="sub">Arrastra en el cuadro para moverlo.</div>`;
   if(it.kind==="actor"&&window.Creador&&(it.ref.startsWith("hum:")||it.ref.startsWith("cr:")))h+=`<div class="card"><h4>🧬 Creador de personajes</h4><div class="btns"><button id="pCrea" class="pri">🧬 Editar en el creador</button></div><div class="sub" style="font-size:11px;opacity:.7">Cambia la cabeza, el cuerpo, la ropa, los colores y las texturas de este personaje.</div></div>`;
+  if(it.kind==="actor"&&it.ref.startsWith("cr:")&&(proj.estilo==="3d"||proj.estilo==="hibrido")){const vs=[["perfil","Perfil"],["tres_cuartos","¾"],["frente","Frente"],["espalda","Espalda"]];
+    h+=`<div class="card"><h4>🧊 Vista 3D</h4><select id="pV3" style="width:100%;padding:7px;border-radius:8px;background:#12141c;color:#fff;border:1px solid #343a58">${proj.estilo==="hibrido"?`<option value="" ${it.vista3d?"":"selected"}>Dibujo 2D</option>`:""}${vs.map(([v,n])=>`<option value="${v}" ${(it.vista3d||(proj.estilo==="3d"?"perfil":""))===v?"selected":""}>${n}</option>`).join("")}</select><div class="sub" style="font-size:11px;opacity:.7">Es el mismo personaje, armado en 3D con sus mismos colores y rasgos.</div></div>`;}
   if(it.kind==="actor")h+=`<div class="card"><h4>👤 Nombre (sale en el estudio de grabación)</h4><input id="pNom" type="text" value="${esc(nm)}" style="width:100%;background:#12141c;border:1px solid #343a58;color:#fff;border-radius:8px;padding:7px"></div>`;
   h+=`<div class="card"><h4>📐 Tamaño y lugar</h4>${row("Tamaño",`<input id="pS" type="range" min="10" max="400" value="${Math.round((it.s||1)*100)}">`)}
    ${row("Lejos ↔ Cerca",`<input id="pD" type="range" min="0" max="100" value="${it.d==null?60:it.d}">`)}
@@ -514,6 +517,7 @@ function itemPanel(P,it){
   const nom=bind(P,"#pNom","onchange",e=>{it.ficha={nombre:e.target.value||"Personaje"};ch();renderProps();});void nom;
   const s=bind(P,"#pS","oninput",e=>setv("s",e.target.value/100));if(s)s.onchange=ch;
   bind(P,"#pCrea","onclick",()=>{if(window.Creador)Creador.editarItem(it);});
+  bind(P,"#pV3","onchange",e=>{it.vista3d=e.target.value||undefined;ch();draw();});
   {const r3=bind(P,"#m3R","oninput",e=>setv("ry",+e.target.value));if(r3)r3.onchange=ch;const v3=bind(P,"#m3V","oninput",e=>setv("vel",e.target.value/100));if(v3)v3.onchange=ch;bind(P,"#m3A","onchange",e=>{it.anim=e.target.value;ch();});}
   const d=bind(P,"#pD","oninput",e=>setv("d",+e.target.value));if(d)d.onchange=ch;
   const o=bind(P,"#pO","oninput",e=>setv("op",e.target.value/100));if(o)o.onchange=ch;

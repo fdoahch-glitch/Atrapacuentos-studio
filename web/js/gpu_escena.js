@@ -202,11 +202,32 @@ function dibujarModelo(sc,it,t,cam0,sx){
   grp++;
 }
 
+/* ---------- criaturas en 3D (estilo 3D del proyecto): el mismo personaje del catálogo, armado por código y girable ---------- */
+const crias=new Map(),usoC=new Set();
+function cargarCria(it){
+  const key=it.ref+JSON.stringify(it.pal||{});let m=crias.get(it.uid);if(m&&m.key===key)return m;
+  if(m)try{m.holder.dispose(false,true);}catch(e){}
+  m=window.Criatura3D.construir(B,scene,it.ref.slice(3),it.pal||{});m.key=key;m.mallas=m.holder.getChildMeshes();crias.set(it.uid,m);return m;
+}
+function dibujarCria(sc,it,t,cam0,sx,def){
+  const z=cam0.z,P=api.pos(it,t),pf=api.pfOf(it.d),cx0=api.UW()/2;
+  const X=((P.x-cam0.x*pf-cx0)*z+cx0)*sx,Y=((P.y-cam0.y*pf*.5-360)*z+360)*sx,k=(P.s||1)*z*sx,gk=def.esc*k,fl=(it.flip?-1:1)*(P.dir||1);
+  const m=cargarCria(it),VS=window.Criatura3D.VISTAS;let ry=VS[it.vista3d||"perfil"];if(ry==null)ry=0;if(fl<0)ry=Math.PI-ry;
+  let wk=P.walk||0;if(it.go){const a=it.go.t0||0,b=Math.max(a+.1,it.go.t1||a+3);wk*=Math.max(0,Math.min(1,Math.min(t-a,b-t)/.4));}
+  m.animar(t*(it.paso||1),wk>.12?1:0,it.dubLv||0);
+  usoC.add(m);grp++;const h=m.holder,s3=gk/.01;h.setEnabled(true);
+  h.position.set(X-G.W/2,G.H/2-Y,0);h.scaling.set(s3,s3,s3);h.rotation.y=ry;h.rotation.z=-(P.r||0);
+  const op=P.op==null?1:Math.max(0,Math.min(1,P.op));
+  for(const me of m.mallas){me.renderingGroupId=grp;me.visibility=op;}
+  grp++;
+  const wd=def.w*gk,ht=def.h*gk;it._bb={x:(X-wd/2)/sx,y:(Y-ht)/sx,w:wd/sx,h:ht/sx,X:X/sx,Y:Y/sx};
+}
 /* ---------- elementos ---------- */
 let scratch=null;const TAU=Math.PI*2;
 function dibujarItem(sc,it,t,cam0,sx,orden,opt){
   const z=cam0.z,dd=it.d==null?60:it.d,dof=(sc.look&&sc.look.dof)||0;
   if(it.kind==="modelo3d"){dibujarModelo(sc,it,t,cam0,sx);return;}
+  if(it.kind==="actor"&&it.ref&&it.ref.startsWith("cr:")&&window.Criatura3D&&api.estilo&&(api.estilo()==="3d"||(api.estilo()==="hibrido"&&it.vista3d))){const d=api.def(it);if(d){dibujarCria(sc,it,t,cam0,sx,d);return;}}
   if(it.kind==="actor"){
     const Pa=api.pos(it,t);
     /* con opacidad parcial (entradas/salidas) las piezas se verían a través unas de otras: ese caso va por el camino clásico */
@@ -282,7 +303,7 @@ G.iniciar=async function(motor){
   }catch(e){G.fallo=String(e&&e.message||e);G.estado="error";G.activo=false;console.warn("Motor GPU:",e);try{if(E)E.dispose();}catch(x){}E=null;scene=null;return false;}
 };
 G.apagar=function(){
-  G.activo=false;modelos.clear();
+  G.activo=false;modelos.clear();crias.clear();
   try{if(scene)scene.dispose();if(E)E.dispose();}catch(e){}
   if(G.canvas&&G.canvas.parentNode)G.canvas.parentNode.removeChild(G.canvas);
   texs.clear();mats.clear();capasBg.clear();quads.length=0;prox.length=0;usados=usadosProx=0;scene=null;E=null;cam=null;G.canvas=null;G.estado="apagado";
@@ -292,7 +313,7 @@ G.limpiar=function(){
   if(!scene)return;
   for(const t of texs.values())try{t.dispose();}catch(e){}
   for(const m of mats.values())try{m.dispose();}catch(e){}
-  for(const m of modelos.values())try{m.holder.dispose(false,true);}catch(e){}modelos.clear();
+  for(const m of modelos.values())try{m.holder.dispose(false,true);}catch(e){}modelos.clear();for(const m of crias.values())try{m.holder.dispose(false,true);}catch(e){}crias.clear();
   texs.clear();mats.clear();capasBg.clear();for(const q of quads)try{q.dispose();}catch(e){}quads.length=0;prox.length=0;
 };
 function medir(W,H){
@@ -307,13 +328,14 @@ G.render=function(sc,t,W,H,cam0,cam1,orden,opt){
   if(!G.activo||!scene)return false;
   const a0=performance.now();
   try{
-    medir(W,H);usados=0;usadosProx=0;cnt=0;grp=0;usoM.clear();usoPz.clear();for(const e of todosPz){e.mesh.setEnabled(false);if(e.sh)e.sh.setEnabled(false);}
+    medir(W,H);usados=0;usadosProx=0;cnt=0;grp=0;usoM.clear();usoC.clear();usoPz.clear();for(const e of todosPz){e.mesh.setEnabled(false);if(e.sh)e.sh.setEnabled(false);}
     const sx=W/api.UW();
     let n=dibujarFondo(sc,cam1,sx,t);
     n=100;
     for(const it of orden){if(it.oculto)continue;dibujarItem(sc,it,t,cam0,sx,n++,opt);}
     if(sc.hora==="tarde"||sc.hora==="noche"){const q=plano();ubicar(q,matHora(sc.hora),W/2,H/2,W,H,0,1,n++);}
     for(const m of modelos.values())if(!usoM.has(m))m.holder.setEnabled(false);
+    for(const m of crias.values())if(!usoC.has(m))m.holder.setEnabled(false);
     for(let i=usados;i<quads.length;i++)quads[i].setEnabled(false);
     /* si algún shader aún se está compilando (pasa solo la primera vez que aparece algo nuevo), este cuadro sale por el dibujo clásico y se repite enseguida */
     let pend=false;for(const m of scene.meshes)if(m.isEnabled()&&!m.isReady(true))pend=true;

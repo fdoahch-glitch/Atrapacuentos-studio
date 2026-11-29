@@ -26,6 +26,7 @@ PRUEBAS = {
     "dist.py": ["botones ayuda: [True, True, True]", "reporte incluye error: True", "diagnóstico incluye WebGPU: True | incluye WebGL2 y MSAA: True"],
     "especies.py": ["especies dibujadas: 8", "en el cuadro: 8 de 8", "errores: []"],
     "criatura3d.py": ["criaturas 3D: 8", "errores: []"],
+    "estilo3d.py": ["estilo: 3d | motor GPU activo: True | personajes: 2", "panel Vista 3D: True | vista elegida: frente", "errores: []"],
     "gl2d.py": ["figuras: 12", "distintas: ninguna", "errores: []"],
     "ref_cuadros.py": ["escenas de referencia: 5", "cambiadas: ninguna", "errores: []"],
     "anim2.py": ["errores: []"],
