@@ -239,7 +239,7 @@ function dibujarItem(sc,it,t,cam0,sx,orden,opt){
   const P=api.pos(it,t),pf=api.pfOf(it.d),cx0=api.UW()/2;
   const X=((P.x-cam0.x*pf-cx0)*z+cx0)*sx,Y=((P.y-cam0.y*pf*.5-360)*z+360)*sx,k=(P.s||1)*z*sx,op=Math.max(0,Math.min(1,P.op==null?1:P.op));
   if(it.kind==="deco"){
-    const sp=api.SPD[it.ref];if(!sp)return;const mv=it.mov||"";
+    const sp=api.sp?api.sp(it):api.SPD[it.ref];if(!sp)return;const mv=it.mov||"";
     if(mv==="aletear"||mv==="parpadear"){aProxy(sc,it,t,cam0,sx,orden,opt);return;}
     let dx=0,dy=0,rot=0,sc2=1;const ph=api.hash(it.uid)%100/10;
     if(mv==="mecer")rot=.03*Math.sin(TAU*.4*t+ph);else if(mv==="flotar"){dx=16*Math.sin(TAU*.07*t+ph);dy=-7*Math.sin(TAU*.25*t+ph);}

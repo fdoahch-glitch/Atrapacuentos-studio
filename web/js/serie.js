@@ -234,7 +234,7 @@ function drawItemIn(g,sc,it,t,cam,sx,opt){
     }else if(giroSq<1){g.save();g.translate(X,0);g.scale(giroSq,1);g.translate(-X,0);Rig.draw(g,def,RO);g.restore();}else Rig.draw(g,def,RO);
     const x0=fl>0?X-f[0]*gk:X-(def.w-f[0])*gk;bb={x:x0,y:Y-f[1]*gk,w:wd,h:ht};
   }else if(it.kind==="deco"){
-    const sp=SPD[it.ref];if(!sp)return;const mv=it.mov||"";let dx=0,dy=0,rot=0,sc2=1;const ph=hash(it.uid)%100/10;
+    const sp=spItem(it);if(!sp)return;const mv=it.mov||"";let dx=0,dy=0,rot=0,sc2=1;const ph=hash(it.uid)%100/10;
     if(mv==="mecer")rot=.03*Math.sin(TAU*.4*t+ph);else if(mv==="flotar"){dx=16*Math.sin(TAU*.07*t+ph);dy=-7*Math.sin(TAU*.25*t+ph);}
     else if(mv==="girar")rot=t*.35;else if(mv==="pulso")sc2=1+.07*Math.sin(TAU*1.1*t+ph);else if(mv==="volar"){dx=70*Math.sin(.45*t+ph);dy=14*Math.sin(1.1*t+ph);}
     else if(mv==="aletear"){dx=46*Math.sin(.8*t+ph);dy=22*Math.sin(1.3*t+ph);}
@@ -269,7 +269,7 @@ function bgCamAt(sc,cam,t){
 /* elementos de la escena en orden de dibujo (lo más lejano primero) */
 function ordenDe(sc){return sc.items.map((it,i)=>[it,i]).sort((a,b)=>((a[0].d==null?60:a[0].d)-(b[0].d==null?60:b[0].d))||a[1]-b[1]).map(x=>x[0]);}
 /* puente para el compositor GPU (gpu_escena.js): le presta la matemática del dibujo clásico para que ambos coincidan */
-window.SerieGpuApi={estilo:()=>proj.estilo,def:defOf,modelos:()=>proj.modelos||{},A,Rig,SPD,BGS,UW,UH,hash,drawItem,drawBg,pfOf,IMG:()=>IMG,pos:(it,t)=>entSal(it,t,itemPos(it,t))};
+window.SerieGpuApi={sp:spItem,estilo:()=>proj.estilo,def:defOf,modelos:()=>proj.modelos||{},A,Rig,SPD,BGS,UW,UH,hash,drawItem,drawBg,pfOf,IMG:()=>IMG,pos:(it,t)=>entSal(it,t,itemPos(it,t))};
 function frame(g,sc,t,opt){
   const W=g.canvas.width,sx=W/UW();g.clearRect(0,0,W,g.canvas.height);
   const cam=camAt(sc,t),cam1=bgCamAt(sc,cam,t),L=ordenDe(sc);
@@ -341,10 +341,12 @@ function addActor(ref,nombre,pal){
   const n=curScene().items.filter(i=>i.kind==="actor").length;
   addAt({kind:"actor",ref,ficha:{nombre:nombre||"Personaje"},x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:60,flip:0,pal:pal||undefined,paso:1});
 }
-function addDeco(id,x,y){
+function spItem(it){const b=SPD[it.ref];return window.Elementos&&it.pal?Elementos.paraItem(b,it.pal):b;}
+function addDeco(id,x,y,pal){
   const sp=SPD[id];if(!sp)return;
-  const yy=y!=null?y:(sp.cat==="cielo"?(id==="arcoiris"?430:150):sp.anc==="t"?0:610+Math.round(Math.random()*60));
-  addAt({kind:"deco",ref:id,x:x!=null?x:Math.round(UW()*.15+Math.random()*UW()*.7),y:yy,s:1,d:DEPTH[id]!=null?DEPTH[id]:55,mov:sp.mov||""});
+  const cielo=sp.cat==="cielos"||sp.cat==="nubes"||sp.cat==="cielo";
+  const yy=y!=null?y:(cielo?(id==="arcoiris"||(sp.fam==="cielo"&&sp.v===4)?430:150):sp.anc==="t"?0:610+Math.round(Math.random()*60));
+  addAt({kind:"deco",ref:id,x:x!=null?x:Math.round(UW()*.15+Math.random()*UW()*.7),y:yy,s:1,d:DEPTH[id]!=null?DEPTH[id]:(cielo?12:55),mov:sp.mov||"",pal:pal?JSON.parse(JSON.stringify(pal)):undefined});
 }
 /* 🔎 buscador global: fondos, personajes, decoración y tus imágenes, todo en una sola búsqueda */
 function recursos(t){t=(t||"").toLowerCase().trim();if(!t)return [];const r=[],ok=n=>String(n||"").toLowerCase().includes(t);
@@ -394,6 +396,7 @@ function renderLib(){
     const ch=document.createElement("div");ch.className="chips";ch.style.marginTop="6px";for(const [k,e,n] of A.CATS){const c=document.createElement("span");c.className="chip"+(decCat===k?" on":"");c.textContent=e+" "+n;c.onclick=()=>{decCat=k;renderLib();};ch.appendChild(c);}body.appendChild(ch);
     const g=grid();g.style.marginTop="10px";
     for(const sp of A.SP){if(q?!sp.n.toLowerCase().includes(q):sp.cat!==decCat)continue;g.appendChild(tile(thumbOf(sp),sp.n,()=>addDeco(sp.id),"dec:"+sp.id));}
+    if((proj.misElem||[]).length&&!q){sec("Mis elementos guardados");const g3=grid();for(const m of proj.misElem){const b=SPD[m.ref];if(!b)continue;const sp2=window.Elementos?Elementos.paraItem(b,m.pal):b;g3.appendChild(tile(thumbOf(sp2),m.n,()=>addDeco(m.ref,undefined,undefined,m.pal),"dec:"+m.ref));}}
     const mis=Object.entries(proj.imgs).filter(([,o])=>o.tipo==="elemento");if(mis.length&&!q){sec("Mis elementos");const g2=grid();for(const [id,o] of mis){const im=new Image();im.src=o.url;g2.appendChild(tile(im,o.n,()=>addImg(id),"img:"+id));}}
   }else if(rail==="img"){title.textContent="Mis imágenes";
     sec("Subir");let g=grid();g.appendChild(up("Fondo",()=>subirImg("fondo")));g.appendChild(up("Elemento con fondo transparente (PNG)",()=>subirImg("elemento")));g.appendChild(up("Dibujo SVG o PSD de Photoshop",()=>window.Importar&&Importar.abrir()));g.appendChild(up("Modelo 3D (.glb)",()=>subirModelo()));g.appendChild(up("📦 Paquete de imágenes (.zip)",()=>window.Paquetes&&Paquetes.abrir()));
@@ -499,6 +502,8 @@ function itemPanel(P,it){
    ${it.ent?row("Entra en (s)",`<input id="eNt" type="number" min="0" step=".5" value="${it.ent_t||0}" style="width:70px"> dura <input id="eNd" type="number" min=".2" step=".1" value="${it.ent_d||.8}" style="width:60px">`):""}
    ${row("Sale",`<select id="eS">${[["","No sale"],["aparecer","Desaparecer (fundido)"],["bajar","Bajar"],["subir","Subir"],["zoom","Achicarse"],["izq","Salir por la izquierda"],["der","Salir por la derecha"]].map(([v,l])=>`<option value="${v}" ${(it.sal||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}
    ${it.sal?row("Sale en (s)",`<input id="eSt" type="number" min="0" step=".5" value="${it.sal_t||Math.max(1,(curScene().dur||6)-1)}" style="width:70px"> dura <input id="eSd" type="number" min=".2" step=".1" value="${it.sal_d||.8}" style="width:60px">`):""}</div>`;
+  if(it.kind==="deco"&&sp&&sp.fam&&window.Elementos){const F=Elementos.FAM[sp.fam],pl=Object.assign({},sp.pal,it.pal||{});
+    h+=`<div class="card"><h4>🎨 Editar elemento</h4>${row("Forma",`<select id="eV">${F.formas.map((f,i)=>`<option value="${i}" ${(pl.v|0)===i?"selected":""}>${f[0]}</option>`).join("")}</select>`)}${row("Color principal",`<input type="color" id="eC1" value="${pl.c1}">`)}${row("Color de luz",`<input type="color" id="eC2" value="${pl.c2}">`)}${row("Color de detalle",`<input type="color" id="eC3" value="${pl.c3}">`)}${row("Textura",`<input type="range" id="eTx" min="0" max="100" value="${Math.round((pl.tex||0)*100)}">`)}<div class="btns"><button id="eGuarda">💾 Guardar en Mis elementos</button> <button id="eReset">↺ Original</button></div></div>`;}
   if(it.kind==="deco"||it.kind==="img"){h+=`<div class="card"><h4>🌬 Movimiento</h4>${row("Se mueve",`<select id="pMv">${[["","Quieto"],["mecer","Mecerse con el viento"],["flotar","Flotar"],["girar","Girar"],["pulso","Latir"],["volar","Volar suave"],["aletear","Aletear y revolotear"],["parpadear","Parpadear (fuego)"]].map(([v,l])=>`<option value="${v}" ${(it.mov||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>`;}
   {const f=it.fis||{};h+=`<div class="card"><h4>⚙ Física</h4>${row("Qué hace",`<select id="fiK"><option value="">Nada</option><option value="rebota" ${f.k==="rebota"?"selected":""}>Cae y rebota</option><option value="rueda" ${f.k==="rueda"?"selected":""}>Rueda por el suelo</option></select>`)}
    ${it.fis?`${row("Empieza (s)",`<input id="fiT" type="number" step=".5" min="0" value="${f.t0||0}" style="width:70px">`)}${row("Suelo (altura)",`<input id="fiS" type="number" step="10" value="${f.suelo||650}" style="width:80px">`)}${row("Empujón →",`<input id="fiV" type="range" min="-600" max="600" value="${f.vx||0}">`)}${f.k==="rebota"?row("Rebote",`<input id="fiE" type="range" min="0" max="90" value="${Math.round((f.e==null?.5:f.e)*100)}">`):""}`:`<div class="sub" style="font-size:11px;opacity:.7">Coloca el objeto en lo alto y elige «Cae y rebota».</div>`}</div>`;}
@@ -560,6 +565,14 @@ function itemPanel(P,it){
   bind(P,"#eS","onchange",e=>{if(e.target.value){it.sal=e.target.value;if(!(it.sal_t>0))it.sal_t=Math.max(1,(curScene().dur||6)-1);}else delete it.sal;ch();renderProps();draw();});
   for(const [id,k,fn] of [["#eNt","ent_t",v=>Math.max(0,+v||0)],["#eNd","ent_d",v=>Math.max(.2,+v||.8)],["#eSt","sal_t",v=>Math.max(0,+v||0)],["#eSd","sal_d",v=>Math.max(.2,+v||.8)]])bind(P,id,"onchange",e=>{it[k]=fn(e.target.value);ch();draw();});
   bind(P,"#pMv","onchange",e=>{it.mov=e.target.value;ch();});
+  if(sp&&sp.fam&&window.Elementos){const setp=(k,v)=>{it.pal=Object.assign({},sp.pal,it.pal||{});it.pal[k]=v;draw();};
+    bind(P,"#eV","onchange",e=>{setp("v",+e.target.value);ch();renderProps();});
+    for(const [id,k] of [["#eC1","c1"],["#eC2","c2"],["#eC3","c3"]])bind(P,id,"oninput",e=>setp(k,e.target.value));
+    bind(P,"#eTx","oninput",e=>setp("tex",+e.target.value/100));
+    for(const id of ["#eC1","#eC2","#eC3","#eTx"]){const e=P.querySelector(id);if(e)e.onchange=()=>ch();}
+    bind(P,"#eReset","onclick",()=>{delete it.pal;ch();draw();renderProps();});
+    bind(P,"#eGuarda","onclick",()=>{const pl=Object.assign({},sp.pal,it.pal||{}),F=Elementos.FAM[sp.fam];proj.misElem=proj.misElem||[];proj.misElem.push({id:uid(),n:F.formas[pl.v|0][0]+" ★",ref:it.ref,pal:JSON.parse(JSON.stringify(pl))});ch();say("Guardado en «Mis elementos» (pestaña Decoración).");});}
+
   P.querySelectorAll("[data-fo]").forEach(c=>c.onchange=()=>{it.sec=it.sec||{};const n=c.dataset.fo,o=it.sec[n]=it.sec[n]||{};o.on=c.checked;changed();renderProps();draw();});
   P.querySelectorAll("[data-fk]").forEach(r=>r.oninput=()=>{it.sec=it.sec||{};const n=r.dataset.fp,o=it.sec[n]=it.sec[n]||{};o[r.dataset.fk]=+r.value;if(o.on==null)o.on=true;r.nextElementSibling.textContent=(+r.value).toFixed(+r.step<1?2:0);draw();});
   P.querySelectorAll("[data-fk]").forEach(r=>r.onchange=()=>changed());
@@ -854,7 +867,7 @@ function fitCanvas(){const c=$("cv");if(!c||Studio.exporting||fijo)return;const 
 function aplicarLienzo(){const f=$("frame");if(!f||!proj)return;const a=UW()/UH();f.style.aspectRatio=UW()+" / "+UH();f.style.setProperty("--asp",a);fitCanvas();}
 const Studio=window.Studio={proj:null,FORMATO,migrar,say,refit:()=>{fitCanvas();draw();},seleccion:()=>curItem(),recursos,grabarTrayecto,suavizarTrayecto,borrarTrayecto,grupoN:()=>grupo().length,gotoScene:i=>gotoScene(i),changed:()=>changed(),select:()=>{sel=null;renderProps();draw();},play:()=>play(false),playFrom:t=>play(false,t),get tNow(){return pv.t;},stopPlay:()=>stop(""),exporting:false,
   get placed(){const sc=curScene();return sc?sc.items.filter(i=>i.kind==="actor"):[];},get playing(){return pv.on;},beginExport,cancelExport,totalSeconds,exportText,importText,
-  rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
+  rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,addDeco,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
 window.__atr2={engine};
 window.Serie={setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
 
