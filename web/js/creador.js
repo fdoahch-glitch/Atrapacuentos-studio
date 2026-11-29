@@ -25,7 +25,7 @@ const OPC={
   hocico2:[["corto","Corto"],["medio","Medio"],["largo","Largo"]],
   orejas:[["ninguna","Sin orejas"],["puntiagudas","Puntiagudas"],["caidas","Caídas"],["redondas","Redondas"]],
   cola:[["corta","Corta"],["larga","Larga"],["esponjosa","Esponjosa"]],
-  pupila:[["redonda","Redonda"],["rendija","Rendija (reptil)"]],
+  pupila:[["redonda","Redonda"],["rendija","Rendija (reptil)"],["horizontal","Horizontal (cabra)"]],
   patron:[["liso","Liso"],["manchas","Manchas"],["rayas","Rayas"],["puntos","Puntos"],["escamas","Escamas"],["rombos","Rombos"]],
   cresta:[["ninguna","Ninguna"],["espinas","Espinas"],["cuernos","Cuernos"]]
 };
