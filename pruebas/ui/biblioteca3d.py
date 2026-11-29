@@ -14,7 +14,7 @@ async def main():
     print("secciones 3D:", sec)
     n=await pg.evaluate("[...document.querySelectorAll('#libBody img[src*=\"miniaturas3d\"], img[src*=\"miniaturas3d\"]')].filter(i=>i.complete&&i.naturalWidth>50).length")
     print("miniaturas 3D cargadas:", n)
-    await pg.click("text=T-Rex"); await pg.wait_for_function("GPUEsc.activo",timeout=60000); await pg.wait_for_timeout(5000)
+    await pg.click(".tile:has(img[src*='m3d_trex'])"); await pg.wait_for_function("GPUEsc.activo",timeout=60000); await pg.wait_for_timeout(5000)
     it=await pg.evaluate("(()=>{const i=Serie.curItem();return {k:i.kind,ry:i.ry,pref:i.animPref,mod:Serie.proj.modelos[i.ref].n}})()")
     print("agregado:", it, "| motor GPU encendido solo:", await pg.evaluate("GPUEsc.activo"))
     f="""async t=>{const cv=document.getElementById('cv');Serie.setT(t);await new Promise(r=>setTimeout(r,600));Serie.setT(t);await new Promise(r=>setTimeout(r,600));return cv.toDataURL();}"""
