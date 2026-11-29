@@ -29,6 +29,7 @@ PRUEBAS = {
     "estilo3d.py": ["estilo: 3d | motor GPU activo: True | personajes: 2", "panel Vista 3D: True | vista elegida: frente", "errores: []"],
     "estilo25d.py": ["estilo: 25d | panel 2,5D: True | cuadros distintos: 3", "errores: []"],
     "elementos.py": ["elementos dibujados: 78 | fallos: []", "editor: True", "errores: []"],
+    "elementos3d.py": ["elementos 3D: 78 de 78 | fallos: []", "motor GPU activo: True | elementos: 7 | panel Vista 3D: True | vista: frente", "errores: []"],
     "gl2d.py": ["figuras: 12", "distintas: ninguna", "errores: []"],
     "ref_cuadros.py": ["escenas de referencia: 5", "cambiadas: ninguna", "errores: []"],
     "anim2.py": ["errores: []"],

@@ -168,5 +168,5 @@ function construir(B,scene,tipo,pal){
 }
 /* orienta una vista: ángulos de giro (rad) para frente, perfil, ¾ y espalda; el modelo mira a +x en reposo */
 const VISTAS={perfil:0,tres_cuartos:.62,frente:Math.PI/2,espalda:-Math.PI/2};
-window.Criatura3D={construir,VISTAS};
+window.Criatura3D={construir,VISTAS,util:{lathe,VDde,semi}};
 })();

@@ -222,6 +222,16 @@ function dibujarCria(sc,it,t,cam0,sx,def){
   grp++;
   const wd=def.w*gk,ht=def.h*gk;it._bb={x:(X-wd/2)/sx,y:(Y-ht)/sx,w:wd/sx,h:ht/sx,X:X/sx,Y:Y/sx};
 }
+let sx0=1;
+function dibujarElem(it,sp,t,X,Y,k,op,P){
+  const key=sp.id+JSON.stringify(it.pal||{});let m=crias.get(it.uid);
+  if(!m||m.key!==key){if(m)try{m.holder.dispose(false,true);}catch(e){}m=window.Elemento3D.construir(B,scene,sp,it.pal);if(!m)return false;m.key=key;crias.set(it.uid,m);}
+  usoC.add(m);grp++;const h=m.holder,s3=sp.h*k/1;h.setEnabled(true);
+  const ry=it.vista3d&&window.Criatura3D.VISTAS[it.vista3d]!=null?window.Criatura3D.VISTAS[it.vista3d]:.45;
+  m.animar(t);h.position.set(X-G.W/2,G.H/2-Y+(sp.anc==="b"?0:-sp.h*k/2),0);h.scaling.set(s3,s3,s3);h.rotation.y=ry;h.rotation.z=-(P.r||0)+(h.rotation.z&&m.mov?h.rotation.z:0);
+  for(const me of m.mallas){me.renderingGroupId=grp;me.visibility=op;}grp++;
+  const hh=sp.h*k,ww=sp.h*sp.a*k;it._bb={x:(X-ww/2)/sx0,y:(sp.anc==="b"?Y-hh:Y-hh/2)/sx0,w:ww/sx0,h:hh/sx0,X:X/sx0,Y:Y/sx0};return true;
+}
 /* ---------- elementos ---------- */
 let scratch=null;const TAU=Math.PI*2;
 function dibujarItem(sc,it,t,cam0,sx,orden,opt){
@@ -244,6 +254,7 @@ function dibujarItem(sc,it,t,cam0,sx,orden,opt){
     let dx=0,dy=0,rot=0,sc2=1;const ph=api.hash(it.uid)%100/10;
     if(mv==="mecer")rot=.03*Math.sin(TAU*.4*t+ph);else if(mv==="flotar"){dx=16*Math.sin(TAU*.07*t+ph);dy=-7*Math.sin(TAU*.25*t+ph);}
     else if(mv==="girar")rot=t*.35;else if(mv==="pulso")sc2=1+.07*Math.sin(TAU*1.1*t+ph);else if(mv==="volar"){dx=70*Math.sin(.45*t+ph);dy=14*Math.sin(1.1*t+ph);}
+    if(sp.fam&&window.Elemento3D&&api.estilo&&(api.estilo()==="3d"||(api.estilo()==="hibrido"&&it.est3d))){sx0=sx;if(dibujarElem(it,sp,t,X,Y,k,op,P))return;}
     const s=api.A.sprite(sp,2),tex=texDeCanvas("sp:"+sp.id,s.cv,true),mat=matDe("sp:"+sp.id,tex);
     const ax=X+dx*sx*z,ay=Y+dy*sx*z,r=rot+P.r,ox=(s.wU/2-s.ax)*k*sc2,oy=(s.hU/2-s.ay)*k*sc2,c=Math.cos(r),sn=Math.sin(r);
     const q=plano();ubicar(q,mat,ax+ox*c-oy*sn,ay+ox*sn+oy*c,s.wU*k*sc2,s.hU*k*sc2,r,op,orden);
