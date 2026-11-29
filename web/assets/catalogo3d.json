@@ -162,5 +162,181 @@
   "lic": "CC0 · Quaternius",
   "ry": 90,
   "boca": false
+ },
+ {
+  "id": "m3d_rig_bird",
+  "n": "Ave",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/bird/model.glb",
+  "rig": "bird",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_bird_eagle",
+  "n": "Águila",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/bird/variations/eagle.glb",
+  "rig": "bird",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_bird_seagull",
+  "n": "Gaviota",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/bird/variations/seagull.glb",
+  "rig": "bird",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_dragon",
+  "n": "Dragón",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/dragon/model.glb",
+  "rig": "dragon",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_fox",
+  "n": "Zorro",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/fox/model.glb",
+  "rig": "fox",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_fox_cat",
+  "n": "Gato",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/fox/variations/cat.glb",
+  "rig": "fox",
+  "anim": "Walk",
+  "lic": "CC-BY · David Revoy (Mesh2Motion)",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_fox_dog",
+  "n": "Perro",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/fox/variations/dog.glb",
+  "rig": "fox",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_fox_horse",
+  "n": "Poni",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/fox/variations/horse.glb",
+  "rig": "fox",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_fox_panda",
+  "n": "Panda",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/fox/variations/panda.glb",
+  "rig": "fox",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_horse",
+  "n": "Caballo",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/horse/model.glb",
+  "rig": "horse",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_kaiju",
+  "n": "Kaiju",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/kaiju/model.glb",
+  "rig": "kaiju",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_kaiju_trex",
+  "n": "T-Rex",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/kaiju/variations/trex.glb",
+  "rig": "kaiju",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_shark",
+  "n": "Tiburón",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/shark/model.glb",
+  "rig": "shark",
+  "anim": "Idle",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_shark_whale",
+  "n": "Ballena",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/shark/variations/whale.glb",
+  "rig": "shark",
+  "anim": "Idle",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_snake",
+  "n": "Serpiente",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/snake/model.glb",
+  "rig": "snake",
+  "anim": "Idle",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
+ },
+ {
+  "id": "m3d_rig_spider",
+  "n": "Araña",
+  "cat": "Rigs",
+  "url": "assets/mesh2motion/spider/model.glb",
+  "rig": "spider",
+  "anim": "Walk",
+  "lic": "CC0 · Mesh2Motion",
+  "ry": 90,
+  "boca": false
  }
 ]

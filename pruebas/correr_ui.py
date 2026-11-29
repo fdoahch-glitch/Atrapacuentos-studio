@@ -32,6 +32,7 @@ PRUEBAS = {
     "elementos3d.py": ["elementos 3D: 78 de 78 | fallos: []", "motor GPU activo: True | elementos: 7 | panel Vista 3D: True | vista: frente", "errores: []"],
     "fondo_editable.py": ["panel Editar fondo: True | momento: noche | cielo: #ff00aa | árboles: 2", "cielos distintos: True", "motor GPU activo: True", "errores: []"],
     "agregar_personaje.py": ["cuadrúpedo detectado: True | bípedo detectado: True | serpiente detectada: True", "editor abre con tipo y color: True", "errores: []"],
+    "rigs3d.py": ["rigs con modelo visible y lista de animaciones: 16 de 16", "rigs que se mueven entre cuadros: 16 de 16", "errores: []"],
     "boca3d.py": ["slider Boca abierta: True | píxeles que cambian al abrir: True", "errores: []"],
     "gl2d.py": ["figuras: 12", "distintas: ninguna", "errores: []"],
     "ref_cuadros.py": ["escenas de referencia: 5", "cambiadas: ninguna", "errores: []"],
@@ -42,7 +43,7 @@ PRUEBAS = {
     "ventanas.py": ["Exportar, Exportar MP4, Crear video y Cerrar se pueden pulsar siempre: True", "errores: []"],
     "creador.py": ["todos tienen cabeza, ojos, boca y se dibujan: True", "cuadrúpedo/bípedo/reptil tienen patas con rodilla (IK) y cola que ondula: True | serpiente ondula: True", "textura de la polera: rayas", "textura pintada por mí: pintura:data:image/png", "al editar se guarda el cambio: True", "caminar, agacharse y dormir cambian el dibujo en todos: True", "el proyecto guarda los personajes creados y sus parámetros: True", "errores: []"],
     "csp.py": ["bloqueos de seguridad: 0", "pantalla de inicio centrada y a pantalla completa: True", "barra superior de una sola fila: True", "errores: []"],
-    "biblioteca3d.py": ["estilo guardado: 3d", "miniaturas 3D cargadas: 18", "motor GPU encendido solo: True", "la animación de caminar se mueve: True", "errores: []"],
+    "biblioteca3d.py": ["estilo guardado: 3d", "miniaturas 3D cargadas: 34", "motor GPU encendido solo: True", "la animación de caminar se mueve: True", "errores: []"],
     "catalogo.py": ["catálogo: 50 personajes", "con boca de visemas: 50", "fallas: []", "secciones en la biblioteca: 7", "errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }

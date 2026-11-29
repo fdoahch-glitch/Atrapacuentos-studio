@@ -169,6 +169,19 @@ function actorNativo(def,RO,info){
 
 /* ---------- modelos 3D (.glb) ---------- */
 const modelos=new Map(),usoM=new Set();
+/* rigs con animaciones sueltas (Mesh2Motion): cada animación es un .glb aparte que se «traspasa» al esqueleto del modelo por nombre de hueso */
+let rigM=null;
+function rigManifest(){return rigM||(rigM=fetch("assets/mesh2motion/manifest.json").then(r=>r.json()).catch(()=>({rigs:{}})));}
+function rigAnim(m,nombre){
+  m.rg=m.rg||new Map();if(m.rg.has(nombre))return m.rg.get(nombre).g;
+  const ent=(m.rigList||[]).find(a=>a.name===nombre);if(!ent)return null;
+  const rec={g:null};m.rg.set(nombre,rec);
+  B.SceneLoader.ImportMeshAsync("","","assets/mesh2motion/"+ent.file,scene,null,".glb").then(res=>{
+    const porNombre=new Map(m.nodos.map(n=>[n.name,n])),src=res.animationGroups[0];
+    if(src){const g=src.clone("rig:"+nombre+":"+Math.random().toString(36).slice(2,6),t=>porNombre.get(t.name)||null);g.start(false,1,g.from,g.to,false);g.pause();rec.g=g;m.grupos=(m.grupos||[]).concat([g]);}
+    res.animationGroups.forEach(x=>x.dispose());res.skeletons.forEach(x=>x.dispose());[...res.meshes,...res.transformNodes].forEach(n=>{try{n.dispose(false,true);}catch(e){}});
+  }).catch(e=>console.warn("Animación del rig:",nombre,e));
+  return null;}
 function cargarModelo(it){
   const def=api.modelos()[it.ref];if(!def||!def.url)return null;
   let m=modelos.get(it.uid);if(m&&m.ref===it.ref)return m;
@@ -183,6 +196,8 @@ function cargarModelo(it){
     for(const me of res.meshes){me.alwaysSelectAsActiveMesh=true;me.isPickable=false;}
     try{if(def.boca!==false&&window.Boca3D)m.boca=window.Boca3D.preparar(B,res);}catch(e){}   /* mandíbula: se abre con el audio o con el control «Boca abierta» */
     def.anims=m.groups.map(g=>g.name);m.estado="listo";
+    m.nodos=[...res.meshes,...res.transformNodes];
+    if(def.rig)rigManifest().then(M=>{const r=M.rigs&&M.rigs[def.rig];m.rigList=r?r.animations:[];def.anims=m.rigList.map(a=>a.name);try{if(window.Serie&&Serie.renderProps)Serie.renderProps();}catch(e){}});
     try{if(window.Studio){Studio.refit();if(window.Serie&&Serie.renderProps)Serie.renderProps();}}catch(e){}
   }).catch(e=>{m.estado="error";console.warn("Modelo 3D:",e);try{if(window.Studio)Studio.say("⚠ No pude leer ese modelo 3D: "+(e&&e.message||e));}catch(x){}});
   return m;
@@ -197,7 +212,7 @@ function dibujarModelo(sc,it,t,cam0,sx){
   usoM.add(m);grp++;
   const sc3=hh/m.H0,h=m.holder;h.setEnabled(true);
   h.position.set(X-G.W/2,G.H/2-Y,0);h.scaling.set(sc3,sc3,sc3);h.rotation.y=((it.ry||0)+(it.flip?180:0))*Math.PI/180;h.rotation.z=-(P.r||0);
-  const g=m.groups.find(x=>x.name===it.anim)||(it.animPref&&m.groups.find(x=>x.name===it.animPref||x.name.endsWith("_"+it.animPref)||x.name.endsWith("|"+it.animPref)))||m.groups[0];
+  const g=(m.rigList&&m.rigList.length?rigAnim(m,it.anim&&m.rigList.some(a=>a.name===it.anim)?it.anim:(it.animPref&&m.rigList.some(a=>a.name===it.animPref)?it.animPref:m.rigList[0].name)):null)||m.groups.find(x=>x.name===it.anim)||(it.animPref&&m.groups.find(x=>x.name===it.animPref||x.name.endsWith("_"+it.animPref)||x.name.endsWith("|"+it.animPref)))||m.groups[0];
   if(g){const ta=g.targetedAnimations[0],fps=ta&&ta.animation?ta.animation.framePerSecond:60,largo=Math.max(1,g.to-g.from),f=g.from+((t*(it.vel==null?1:it.vel)*fps)%largo);g.goToFrame(f);}
   if(m.boca)m.boca.abrir(Math.max(it.bocaAbre||0,it.dubLv||0));
   for(const me of m.meshes){me.renderingGroupId=grp;if(me.visibility!==undefined)me.visibility=P.op==null?1:Math.max(0,Math.min(1,P.op));}

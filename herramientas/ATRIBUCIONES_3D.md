@@ -1,0 +1,3 @@
+# Procedencia de lo traído del repo «Creador-de-personajes-»
+- `web/assets/mesh2motion/`: rigs (ave, dragón, zorro, caballo, kaiju, tiburón, serpiente, araña) y 92 animaciones de Mesh2Motion. Código MIT, modelos y animaciones CC0; la variación del gato («Carrot», David Revoy) es CC-BY y exige atribución. Detalle en `web/assets/mesh2motion/ATRIBUCIONES.md`.
+- Las animaciones venían comprimidas (EXT_meshopt_compression). `herramientas/descomprimir_meshopt.js` las deja sin comprimir usando `herramientas/meshopt_decoder.js` (meshoptimizer, MIT), así se leen sin internet y sin cambiar el motor Babylon.

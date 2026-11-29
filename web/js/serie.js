@@ -315,7 +315,7 @@ function asegurarGpu(){
   try{if(window.GPUEsc&&!GPUEsc.activo&&GPUEsc.estado!=="error"&&GPUEsc.elegir){const p=localStorage.getItem("atr_motor_grafico");GPUEsc.elegir(p&&p!=="2d"?p:"webgl2").then(()=>{draw();});}}catch(e){}
 }
 async function addModelo3d(m){
-  const id="c"+m.id.slice(4);if(!proj.modelos[id])proj.modelos[id]={n:m.n,url:m.url,anims:[],lic:m.lic,boca:m.boca};
+  const id="c"+m.id.slice(4);if(!proj.modelos[id])proj.modelos[id]={n:m.n,url:m.url,anims:[],lic:m.lic,boca:m.boca,rig:m.rig};
   const n=curScene().items.filter(i=>i.kind==="modelo3d").length;
   addAt({kind:"modelo3d",ref:id,x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:55,h0:360,ry:m.ry==null?90:m.ry,vel:1,anim:"",animPref:m.anim||""});
   asegurarGpu();
@@ -383,7 +383,7 @@ function renderLib(){
           gg.appendChild(tile(im,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id));}}}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
-      for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"]]){
+      for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"],["Rigs","🦴 Rigs con muchas animaciones (CC0 · Mesh2Motion)"]]){
         const its=L.filter(m=>m.cat===c);if(!its.length)continue;sec(tt);const gg=grid();
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas3d/"+m.id+".webp";im.loading="lazy";
           gg.appendChild(tile(im,m.n+" 3D",()=>addModelo3d(m),"act:m3d:"+m.id));}}});

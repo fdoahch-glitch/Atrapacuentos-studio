@@ -1,0 +1,1292 @@
+{
+ "fuente": "https://github.com/Mesh2Motion/mesh2motion-app (manifest.json recortado, sin humanos ni props)",
+ "version": 1,
+ "rigs": {
+  "bird": {
+   "fps": 24,
+   "model": {
+    "file": "bird/model.glb",
+    "hash": "dd13844423b47525"
+   },
+   "skeleton": {
+    "file": "bird/skeleton.glb",
+    "hash": "4b81a922c963a12a"
+   },
+   "variations": [
+    {
+     "name": "eagle",
+     "file": "bird/variations/eagle.glb",
+     "hash": "e6a4967e00cca98e",
+     "source": "rig-variations/bird-eagle.blend"
+    },
+    {
+     "name": "seagull",
+     "file": "bird/variations/seagull.glb",
+     "hash": "ece6abb2400c6267",
+     "source": "rig-variations/bird-seagull.blend"
+    }
+   ],
+   "animations": [
+    {
+     "name": "Death",
+     "file": "bird/animations/death.glb",
+     "hash": "222be7d3c50e9626",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 41,
+     "duration": 1.6667,
+     "source": "rigs/bird/animation-bird-death.blend"
+    },
+    {
+     "name": "Flap",
+     "file": "bird/animations/flap.glb",
+     "hash": "9e0eb76dbd17029a",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 14,
+     "duration": 0.5417,
+     "source": "rigs/bird/animation-bird-flap.blend"
+    },
+    {
+     "name": "Glide",
+     "file": "bird/animations/glide.glb",
+     "hash": "383c754618b6bf23",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 14,
+     "duration": 0.5417,
+     "source": "rigs/bird/animation-bird-glide.blend"
+    },
+    {
+     "name": "Hop",
+     "file": "bird/animations/hop.glb",
+     "hash": "f315870bf538f790",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 21,
+     "duration": 0.8333,
+     "source": "rigs/bird/animation-bird-hop.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "bird/animations/idle.glb",
+     "hash": "2ec6e177a217ebb7",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 29,
+     "duration": 1.1667,
+     "source": "rigs/bird/animation-bird-idle.blend"
+    },
+    {
+     "name": "Land",
+     "file": "bird/animations/land.glb",
+     "hash": "03d71e61b51de312",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 41,
+     "duration": 1.6667,
+     "source": "rigs/bird/animation-bird-land.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "bird/animations/rest-pose.glb",
+     "hash": "bfa703cd256164ae",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 9,
+     "duration": 0.3333,
+     "source": "rigs/bird/animation-bird-rest-pose.blend"
+    },
+    {
+     "name": "Take_Off",
+     "file": "bird/animations/take-off.glb",
+     "hash": "c759b780bf6b4af2",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 33,
+     "duration": 1.3333,
+     "source": "rigs/bird/animation-bird-take-off.blend"
+    },
+    {
+     "name": "Walk",
+     "file": "bird/animations/walk.glb",
+     "hash": "fceb6857e9930b67",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 11,
+     "duration": 0.4167,
+     "source": "rigs/bird/animation-bird-walk.blend"
+    }
+   ]
+  },
+  "dragon": {
+   "fps": 24,
+   "model": {
+    "file": "dragon/model.glb",
+    "hash": "ef7210fa742197fc"
+   },
+   "skeleton": {
+    "file": "dragon/skeleton.glb",
+    "hash": "612125877851828d"
+   },
+   "variations": [],
+   "animations": [
+    {
+     "name": "Attack",
+     "file": "dragon/animations/attack.glb",
+     "hash": "78fcfb869e5b3f47",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 40,
+     "duration": 1.625,
+     "source": "rigs/dragon/animation-dragon-attack.blend"
+    },
+    {
+     "name": "Death",
+     "file": "dragon/animations/death.glb",
+     "hash": "26f1bb0bed2ad3e2",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 101,
+     "duration": 4.1667,
+     "source": "rigs/dragon/animation-dragon-death.blend"
+    },
+    {
+     "name": "Fire_Breath",
+     "file": "dragon/animations/fire-breath.glb",
+     "hash": "cafa0ae4becfa994",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 76,
+     "duration": 3.125,
+     "source": "rigs/dragon/animation-dragon-fire-breath.blend"
+    },
+    {
+     "name": "Fly Flap",
+     "file": "dragon/animations/fly-flap.glb",
+     "hash": "f88bfed6ea026dab",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 32,
+     "duration": 1.2917,
+     "source": "rigs/dragon/animation-dragon-fly-flap.blend"
+    },
+    {
+     "name": "Fly Glide",
+     "file": "dragon/animations/fly-glide.glb",
+     "hash": "7622d36bf49a240e",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 48,
+     "duration": 1.9583,
+     "source": "rigs/dragon/animation-dragon-fly-glide.blend"
+    },
+    {
+     "name": "Hurt",
+     "file": "dragon/animations/hurt.glb",
+     "hash": "15b4248ff7203a76",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 30,
+     "duration": 1.2083,
+     "source": "rigs/dragon/animation-dragon-hurt.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "dragon/animations/idle.glb",
+     "hash": "bd31e05fcac6d6bf",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 48,
+     "duration": 1.9583,
+     "source": "rigs/dragon/animation-dragon-idle.blend"
+    },
+    {
+     "name": "Land",
+     "file": "dragon/animations/land.glb",
+     "hash": "1fff2da048e3e927",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 91,
+     "duration": 3.75,
+     "source": "rigs/dragon/animation-dragon-land.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "dragon/animations/rest-pose.glb",
+     "hash": "2e618f7a9f23a494",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 4,
+     "duration": 0.125,
+     "source": "rigs/dragon/animation-dragon-rest-pose.blend"
+    },
+    {
+     "name": "Roar",
+     "file": "dragon/animations/roar.glb",
+     "hash": "bd0e54dd113bbe3d",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 108,
+     "duration": 4.4583,
+     "source": "rigs/dragon/animation-dragon-roar.blend"
+    },
+    {
+     "name": "Take_Off",
+     "file": "dragon/animations/take-off.glb",
+     "hash": "c54918c99fb0ceb0",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 81,
+     "duration": 3.3333,
+     "source": "rigs/dragon/animation-dragon-take-off.blend"
+    },
+    {
+     "name": "Walk",
+     "file": "dragon/animations/walk.glb",
+     "hash": "54e4b134972b5e33",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 32,
+     "duration": 1.2917,
+     "source": "rigs/dragon/animation-dragon-walk.blend"
+    }
+   ]
+  },
+  "fox": {
+   "fps": 24,
+   "model": {
+    "file": "fox/model.glb",
+    "hash": "b4aa9fdfeb70e248"
+   },
+   "skeleton": {
+    "file": "fox/skeleton.glb",
+    "hash": "495e98bc3d36e103"
+   },
+   "variations": [
+    {
+     "name": "base",
+     "file": "fox/variations/base.glb",
+     "hash": "b49a8f74c53aa905",
+     "source": "rig-variations/fox-base.blend"
+    },
+    {
+     "name": "cat",
+     "file": "fox/variations/cat.glb",
+     "hash": "00c663dcfbd5d774",
+     "source": "rig-variations/fox-cat.blend"
+    },
+    {
+     "name": "dog",
+     "file": "fox/variations/dog.glb",
+     "hash": "aeb01fa780ba63b1",
+     "source": "rig-variations/fox-dog.blend"
+    },
+    {
+     "name": "horse",
+     "file": "fox/variations/horse.glb",
+     "hash": "5641c2283b2553e1",
+     "source": "rig-variations/fox-horse.blend"
+    },
+    {
+     "name": "panda",
+     "file": "fox/variations/panda.glb",
+     "hash": "03ddb2317e14748a",
+     "source": "rig-variations/fox-panda.blend"
+    }
+   ],
+   "animations": [
+    {
+     "name": "Bark",
+     "file": "fox/animations/bark.glb",
+     "hash": "a1c952ac1d90058a",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 67,
+     "duration": 2.75,
+     "source": "rigs/fox/animation-fox-bark.blend"
+    },
+    {
+     "name": "Bite",
+     "file": "fox/animations/bite.glb",
+     "hash": "cbf12c8dfb855ddb",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 21,
+     "duration": 0.8333,
+     "source": "rigs/fox/animation-fox-bite.blend"
+    },
+    {
+     "name": "Death",
+     "file": "fox/animations/death.glb",
+     "hash": "1848ac3b7010822e",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 35,
+     "duration": 1.4167,
+     "source": "rigs/fox/animation-fox-death.blend"
+    },
+    {
+     "name": "Fall",
+     "file": "fox/animations/fall.glb",
+     "hash": "2ff332965a353df7",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 13,
+     "duration": 0.5,
+     "source": "rigs/fox/animation-fox-fall.blend"
+    },
+    {
+     "name": "Fetch",
+     "file": "fox/animations/fetch.glb",
+     "hash": "46d4ef65fa2f475b",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 29,
+     "duration": 1.1667,
+     "source": "rigs/fox/animation-fox-fetch.blend"
+    },
+    {
+     "name": "Flip",
+     "file": "fox/animations/flip.glb",
+     "hash": "2f32e893e9b1622a",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 89,
+     "duration": 3.6667,
+     "source": "rigs/fox/animation-fox-flip.blend"
+    },
+    {
+     "name": "Howl",
+     "file": "fox/animations/howl.glb",
+     "hash": "f62d1ac2b8a1cd6c",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 69,
+     "duration": 2.8333,
+     "source": "rigs/fox/animation-fox-howl.blend"
+    },
+    {
+     "name": "Idle Alert",
+     "file": "fox/animations/idle-alert.glb",
+     "hash": "e930090b8b2b74fe",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 48,
+     "duration": 1.9583,
+     "source": "rigs/fox/animation-fox-idle-alert.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "fox/animations/idle.glb",
+     "hash": "984b1c44b6ab6399",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 40,
+     "duration": 1.625,
+     "source": "rigs/fox/animation-fox-idle.blend"
+    },
+    {
+     "name": "Jump",
+     "file": "fox/animations/jump.glb",
+     "hash": "3f236b3020204717",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 52,
+     "duration": 2.125,
+     "source": "rigs/fox/animation-fox-jump.blend"
+    },
+    {
+     "name": "Play Bow",
+     "file": "fox/animations/play-bow.glb",
+     "hash": "b72c060154dc11b3",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 100,
+     "duration": 4.125,
+     "source": "rigs/fox/animation-fox-play-bow.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "fox/animations/rest-pose.glb",
+     "hash": "cdc4bda34a50eea3",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 7,
+     "duration": 0.25,
+     "source": "rigs/fox/animation-fox-rest-pose.blend"
+    },
+    {
+     "name": "Run",
+     "file": "fox/animations/run.glb",
+     "hash": "01afc506c2a74c5b",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 14,
+     "duration": 0.5417,
+     "source": "rigs/fox/animation-fox-run.blend"
+    },
+    {
+     "name": "Scratch_Ear",
+     "file": "fox/animations/scratch-ear.glb",
+     "hash": "14446de395015b5d",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 81,
+     "duration": 3.3333,
+     "source": "rigs/fox/animation-fox-scratch-ear.blend"
+    },
+    {
+     "name": "Shake_Off",
+     "file": "fox/animations/shake-off.glb",
+     "hash": "4812ad4fb3434e41",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 90,
+     "duration": 3.7083,
+     "source": "rigs/fox/animation-fox-shake-off.blend"
+    },
+    {
+     "name": "Sit",
+     "file": "fox/animations/sit.glb",
+     "hash": "e7c5182f3514baff",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 40,
+     "duration": 1.625,
+     "source": "rigs/fox/animation-fox-sit.blend"
+    },
+    {
+     "name": "Sleep",
+     "file": "fox/animations/sleep.glb",
+     "hash": "ac96d9d30319690c",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 181,
+     "duration": 7.5,
+     "source": "rigs/fox/animation-fox-sleep.blend"
+    },
+    {
+     "name": "Sneak",
+     "file": "fox/animations/sneak.glb",
+     "hash": "57f32d50144afd6d",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 39,
+     "duration": 1.5833,
+     "source": "rigs/fox/animation-fox-sneak.blend"
+    },
+    {
+     "name": "Swim",
+     "file": "fox/animations/swim.glb",
+     "hash": "ab19ef2abaac0cc3",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 20,
+     "duration": 0.7917,
+     "source": "rigs/fox/animation-fox-swim.blend"
+    },
+    {
+     "name": "Trot",
+     "file": "fox/animations/trot.glb",
+     "hash": "2722121897e1a77b",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 16,
+     "duration": 0.625,
+     "source": "rigs/fox/animation-fox-trot.blend"
+    },
+    {
+     "name": "Walk",
+     "file": "fox/animations/walk.glb",
+     "hash": "4ae1ada4c1f5a311",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 23,
+     "duration": 0.9167,
+     "source": "rigs/fox/animation-fox-walk.blend"
+    }
+   ]
+  },
+  "horse": {
+   "fps": 30,
+   "model": {
+    "file": "horse/model.glb",
+    "hash": "7d783e721e611f36"
+   },
+   "skeleton": {
+    "file": "horse/skeleton.glb",
+    "hash": "52205da7fe180af9"
+   },
+   "variations": [],
+   "animations": [
+    {
+     "name": "Death",
+     "file": "horse/animations/death.glb",
+     "hash": "809de4ce00ab0116",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 46,
+     "duration": 1.5,
+     "source": "rigs/horse/animation-horse-death.blend"
+    },
+    {
+     "name": "Eating",
+     "file": "horse/animations/eating.glb",
+     "hash": "b93645e5006db93e",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 80,
+     "duration": 2.6333,
+     "source": "rigs/horse/animation-horse-eating.blend"
+    },
+    {
+     "name": "Head_But",
+     "file": "horse/animations/headbut.glb",
+     "hash": "d83e829bf45e7eba",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 30,
+     "duration": 0.9667,
+     "source": "rigs/horse/animation-horse-headbut.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "horse/animations/idle.glb",
+     "hash": "ae3d45d7f1a5ff05",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 80,
+     "duration": 2.6333,
+     "source": "rigs/horse/animation-horse-idle.blend"
+    },
+    {
+     "name": "Kick",
+     "file": "horse/animations/kick.glb",
+     "hash": "eb9f2d7b374173d5",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 40,
+     "duration": 1.3,
+     "source": "rigs/horse/animation-horse-kick.blend"
+    },
+    {
+     "name": "lay_to_idle",
+     "file": "horse/animations/lay-to-idle.glb",
+     "hash": "d1ed0345b34af59a",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 81,
+     "duration": 2.6667,
+     "source": "rigs/horse/animation-horse-lay-to-idle.blend"
+    },
+    {
+     "name": "Rear",
+     "file": "horse/animations/rear.glb",
+     "hash": "b052846c446b4fe1",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 88,
+     "duration": 2.9,
+     "source": "rigs/horse/animation-horse-rear.blend"
+    },
+    {
+     "name": "Rest_Pose",
+     "file": "horse/animations/rest-pose.glb",
+     "hash": "8a80f2f94c88ca67",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 29,
+     "duration": 0.9333,
+     "source": "rigs/horse/animation-horse-rest-pose.blend"
+    },
+    {
+     "name": "Run",
+     "file": "horse/animations/run.glb",
+     "hash": "72a2a316ace776bf",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 14,
+     "duration": 0.4333,
+     "source": "rigs/horse/animation-horse-run.blend"
+    },
+    {
+     "name": "Sleep",
+     "file": "horse/animations/sleep.glb",
+     "hash": "dd794766bc65b247",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 60,
+     "duration": 1.9667,
+     "source": "rigs/horse/animation-horse-sleep.blend"
+    },
+    {
+     "name": "Trot",
+     "file": "horse/animations/trot.glb",
+     "hash": "0e92681cd48020f3",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 21,
+     "duration": 0.6667,
+     "source": "rigs/horse/animation-horse-trot.blend"
+    },
+    {
+     "name": "Turn_Left",
+     "file": "horse/animations/turn-left.glb",
+     "hash": "0ae51f6ca643fe33",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 140,
+     "duration": 4.6333,
+     "source": "rigs/horse/animation-horse-turn-left.blend"
+    },
+    {
+     "name": "Turn_Right",
+     "file": "horse/animations/turn-right.glb",
+     "hash": "7e09ed5583e9f02f",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 140,
+     "duration": 4.6333,
+     "source": "rigs/horse/animation-horse-turn-right.blend"
+    },
+    {
+     "name": "Walk",
+     "file": "horse/animations/walk.glb",
+     "hash": "f22c4f5c59af7e36",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 29,
+     "duration": 0.9333,
+     "source": "rigs/horse/animation-horse-walk.blend"
+    }
+   ]
+  },
+  "kaiju": {
+   "fps": 30,
+   "model": {
+    "file": "kaiju/model.glb",
+    "hash": "63dfb588899be26d"
+   },
+   "skeleton": {
+    "file": "kaiju/skeleton.glb",
+    "hash": "3eb7888242c2eada"
+   },
+   "variations": [
+    {
+     "name": "base",
+     "file": "kaiju/variations/base.glb",
+     "hash": "e4789ffa51bc8adf",
+     "source": "rig-variations/kaiju-base.blend"
+    },
+    {
+     "name": "trex",
+     "file": "kaiju/variations/trex.glb",
+     "hash": "d2e82cc285447bb7",
+     "source": "rig-variations/kaiju-trex.blend"
+    }
+   ],
+   "animations": [
+    {
+     "name": "Attack",
+     "file": "kaiju/animations/attack.glb",
+     "hash": "e3541a249c559727",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 32,
+     "duration": 1.0333,
+     "source": "rigs/kaiju/animation-kaiju-attack.blend"
+    },
+    {
+     "name": "Death",
+     "file": "kaiju/animations/death.glb",
+     "hash": "84a64ea296a3dc0e",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 137,
+     "duration": 4.5333,
+     "source": "rigs/kaiju/animation-kaiju-death.blend"
+    },
+    {
+     "name": "Hit",
+     "file": "kaiju/animations/hit.glb",
+     "hash": "6d9f9d77a791f285",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 30,
+     "duration": 0.9667,
+     "source": "rigs/kaiju/animation-kaiju-hit.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "kaiju/animations/idle.glb",
+     "hash": "ab52e19c4e78fd0f",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 72,
+     "duration": 2.3667,
+     "source": "rigs/kaiju/animation-kaiju-idle.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "kaiju/animations/rest-pose.glb",
+     "hash": "0ae9ff4db61b419c",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 15,
+     "duration": 0.4667,
+     "source": "rigs/kaiju/animation-kaiju-rest-pose.blend"
+    },
+    {
+     "name": "Roar",
+     "file": "kaiju/animations/roar.glb",
+     "hash": "620c88c33a7fe1a9",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 181,
+     "duration": 6,
+     "source": "rigs/kaiju/animation-kaiju-roar.blend"
+    },
+    {
+     "name": "Swim",
+     "file": "kaiju/animations/swim.glb",
+     "hash": "af538f2938b6ecd1",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 85,
+     "duration": 2.8,
+     "source": "rigs/kaiju/animation-kaiju-swim.blend"
+    },
+    {
+     "name": "Tail Attack",
+     "file": "kaiju/animations/tail-attack.glb",
+     "hash": "7cade22575ad0185",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 83,
+     "duration": 2.7333,
+     "source": "rigs/kaiju/animation-kaiju-tail-attack.blend"
+    },
+    {
+     "name": "Walk RM",
+     "file": "kaiju/animations/walk-rm.glb",
+     "hash": "6916fc94e3f56682",
+     "tags": [],
+     "loop": false,
+     "root_motion": true,
+     "fps": 30,
+     "frame_count": 102,
+     "duration": 3.3667,
+     "source": "rigs/kaiju/animation-kaiju-walk-rm.blend"
+    },
+    {
+     "name": "Walk",
+     "file": "kaiju/animations/walk.glb",
+     "hash": "f51dce2aadec741e",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 30,
+     "frame_count": 94,
+     "duration": 3.1,
+     "source": "rigs/kaiju/animation-kaiju-walk.blend"
+    }
+   ]
+  },
+  "shark": {
+   "fps": 24,
+   "model": {
+    "file": "shark/model.glb",
+    "hash": "7cd1436b8927fd6e"
+   },
+   "skeleton": {
+    "file": "shark/skeleton.glb",
+    "hash": "ecec9ab1c5f13137"
+   },
+   "variations": [
+    {
+     "name": "shark",
+     "file": "shark/variations/shark.glb",
+     "hash": "7cd1436b8927fd6e",
+     "source": "rig-variations/fish-shark.blend"
+    },
+    {
+     "name": "whale",
+     "file": "shark/variations/whale.glb",
+     "hash": "968a63ead6ae92c9",
+     "source": "rig-variations/fish-whale.blend"
+    }
+   ],
+   "animations": [
+    {
+     "name": "Bite",
+     "file": "shark/animations/bite.glb",
+     "hash": "e39710ebf7e6b383",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 72,
+     "duration": 2.9583,
+     "source": "rigs/shark/animation-shark-bite.blend"
+    },
+    {
+     "name": "Dead Floating",
+     "file": "shark/animations/dead-floating.glb",
+     "hash": "db83609c438d8744",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 80,
+     "duration": 3.2917,
+     "source": "rigs/shark/animation-shark-dead-floating.blend"
+    },
+    {
+     "name": "Hit",
+     "file": "shark/animations/hit.glb",
+     "hash": "6711090041a01561",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 20,
+     "duration": 0.7917,
+     "source": "rigs/shark/animation-shark-hit.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "shark/animations/idle.glb",
+     "hash": "2a5af58dfca8160e",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 61,
+     "duration": 2.5,
+     "source": "rigs/shark/animation-shark-idle.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "shark/animations/rest-pose.glb",
+     "hash": "96996bdaa04451c9",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 36,
+     "duration": 1.4583,
+     "source": "rigs/shark/animation-shark-rest-pose.blend"
+    },
+    {
+     "name": "Swim Horizontal",
+     "file": "shark/animations/swim-horizontal.glb",
+     "hash": "9854cc2dc272b6f0",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 33,
+     "duration": 1.3333,
+     "source": "rigs/shark/animation-shark-swim-horizontal.blend"
+    },
+    {
+     "name": "Swim Vertical",
+     "file": "shark/animations/swim-vertical.glb",
+     "hash": "5878c4e606669c00",
+     "tags": [],
+     "loop": true,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 81,
+     "duration": 3.3333,
+     "source": "rigs/shark/animation-shark-swim-vertical.blend"
+    }
+   ]
+  },
+  "snake": {
+   "fps": 24,
+   "model": {
+    "file": "snake/model.glb",
+    "hash": "265ee01b665e2165"
+   },
+   "skeleton": {
+    "file": "snake/skeleton.glb",
+    "hash": "fe67536ed3d49d2f"
+   },
+   "variations": [],
+   "animations": [
+    {
+     "name": "Bite",
+     "file": "snake/animations/bite.glb",
+     "hash": "61e615ce18a0f3fc",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 30,
+     "duration": 1.2083,
+     "source": "rigs/snake/animation-snake-bite.blend"
+    },
+    {
+     "name": "Coiled",
+     "file": "snake/animations/coiled.glb",
+     "hash": "1e7817fe48b63bdb",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 40,
+     "duration": 1.625,
+     "source": "rigs/snake/animation-snake-coiled.blend"
+    },
+    {
+     "name": "Dance",
+     "file": "snake/animations/dance.glb",
+     "hash": "43f414a09eeedf65",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 48,
+     "duration": 1.9583,
+     "source": "rigs/snake/animation-snake-dance.blend"
+    },
+    {
+     "name": "Death",
+     "file": "snake/animations/death.glb",
+     "hash": "0ae8e86ce8dcf7b6",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 55,
+     "duration": 2.25,
+     "source": "rigs/snake/animation-snake-death.blend"
+    },
+    {
+     "name": "Hit",
+     "file": "snake/animations/hit.glb",
+     "hash": "a9c8d0c14b8ca3d1",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 25,
+     "duration": 1,
+     "source": "rigs/snake/animation-snake-hit.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "snake/animations/idle.glb",
+     "hash": "3f7f6343ec1232af",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 55,
+     "duration": 2.25,
+     "source": "rigs/snake/animation-snake-idle.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "snake/animations/rest-pose.glb",
+     "hash": "8f4a8b214355575a",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 5,
+     "duration": 0.1667,
+     "source": "rigs/snake/animation-snake-rest-pose.blend"
+    },
+    {
+     "name": "Side winding",
+     "file": "snake/animations/sidewinding.glb",
+     "hash": "66aac3bac4e6d57c",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 45,
+     "duration": 1.8333,
+     "source": "rigs/snake/animation-snake-sidewinding.blend"
+    }
+   ]
+  },
+  "spider": {
+   "fps": 24,
+   "model": {
+    "file": "spider/model.glb",
+    "hash": "568d6284001bab00"
+   },
+   "skeleton": {
+    "file": "spider/skeleton.glb",
+    "hash": "4e24af4e495ece11"
+   },
+   "variations": [],
+   "animations": [
+    {
+     "name": "Attack",
+     "file": "spider/animations/attack.glb",
+     "hash": "ecffe9e2bb7fc052",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 30,
+     "duration": 1.2083,
+     "source": "rigs/spider/animation-spider-attack.blend"
+    },
+    {
+     "name": "Bite",
+     "file": "spider/animations/bite.glb",
+     "hash": "bac360279a80be3a",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 30,
+     "duration": 1.2083,
+     "source": "rigs/spider/animation-spider-bite.blend"
+    },
+    {
+     "name": "Death 2",
+     "file": "spider/animations/death-2.glb",
+     "hash": "d406af3f4a1e414f",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 30,
+     "duration": 1.2083,
+     "source": "rigs/spider/animation-spider-death-2.blend"
+    },
+    {
+     "name": "Death",
+     "file": "spider/animations/death.glb",
+     "hash": "a5cd2a0bb9709e2b",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 36,
+     "duration": 1.4583,
+     "source": "rigs/spider/animation-spider-death.blend"
+    },
+    {
+     "name": "Eating",
+     "file": "spider/animations/eating.glb",
+     "hash": "0fb07cfc5c7e5909",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 54,
+     "duration": 2.2083,
+     "source": "rigs/spider/animation-spider-eating.blend"
+    },
+    {
+     "name": "Hit",
+     "file": "spider/animations/hit.glb",
+     "hash": "5f69803406a322af",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 17,
+     "duration": 0.6667,
+     "source": "rigs/spider/animation-spider-hit.blend"
+    },
+    {
+     "name": "Idle",
+     "file": "spider/animations/idle.glb",
+     "hash": "1dc955819529cc76",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 78,
+     "duration": 3.2083,
+     "source": "rigs/spider/animation-spider-idle.blend"
+    },
+    {
+     "name": "Jump",
+     "file": "spider/animations/jump.glb",
+     "hash": "a45a332b565e119f",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 33,
+     "duration": 1.3333,
+     "source": "rigs/spider/animation-spider-jump.blend"
+    },
+    {
+     "name": "Rest Pose",
+     "file": "spider/animations/rest-pose.glb",
+     "hash": "7784c471d970df71",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 5,
+     "duration": 0.1667,
+     "source": "rigs/spider/animation-spider-rest-pose.blend"
+    },
+    {
+     "name": "Threat",
+     "file": "spider/animations/threat-display.glb",
+     "hash": "c3e2c754fd5c9942",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 72,
+     "duration": 2.9583,
+     "source": "rigs/spider/animation-spider-threat-display.blend"
+    },
+    {
+     "name": "Walk",
+     "file": "spider/animations/walk.glb",
+     "hash": "98ad8a38d1e399c6",
+     "tags": [],
+     "loop": false,
+     "root_motion": false,
+     "fps": 24,
+     "frame_count": 25,
+     "duration": 1,
+     "source": "rigs/spider/animation-spider-walk.blend"
+    }
+   ]
+  }
+ }
+}
