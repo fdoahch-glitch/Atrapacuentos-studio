@@ -14,7 +14,7 @@ async def main():
     print("items:",await pg.evaluate("Studio.proj.mundos[0].items.length"),"fondo:",await pg.evaluate("JSON.stringify(Studio.proj.mundos[0].fondo)"),"lienzo:",await pg.evaluate("JSON.stringify(Studio.proj.lienzo)"))
     # agregar decoración y personaje por UI
     await pg.click("text=Decoración");await pg.wait_for_timeout(300)
-    await pg.evaluate("document.querySelector('#lib .tile, .tile').click()");await pg.wait_for_timeout(400)
+    await pg.click("#libBody >> text=Árboles");await pg.wait_for_timeout(300);await pg.evaluate("document.querySelector('#lib .tile, .tile').click()");await pg.wait_for_timeout(400)
     print("items tras agregar:",await pg.evaluate("Studio.proj.mundos[0].items.length"))
     sel=await pg.evaluate("Serie.sel");print("seleccionado:",bool(sel))
     # entrada 'caer' desde el panel
