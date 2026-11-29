@@ -16,6 +16,13 @@ const BASE={
 };
 const NOMBRES={humanoide:"Humanoide",cuadrupedo:"Cuadrúpedo",bipedo:"Bípedo",reptil:"Reptil",serpiente:"Serpiente",sinhuesos:"Sin huesos"};
 
+/* volumen: luz desde arriba a la izquierda y sombra abajo, solo sobre lo ya dibujado de cada pieza (los ojos no) */
+function vol(cv,sin){
+  if(sin)return cv;const w=cv.width,h=cv.height,g=cv.getContext("2d");g.save();g.globalCompositeOperation="source-atop";
+  let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(255,255,255,.30)");gr.addColorStop(.42,"rgba(255,255,255,0)");gr.addColorStop(1,"rgba(30,16,40,.34)");g.fillStyle=gr;g.fillRect(0,0,w,h);
+  gr=g.createRadialGradient(w*.34,h*.28,0,w*.34,h*.28,Math.max(w,h)*.62);gr.addColorStop(0,"rgba(255,255,255,.22)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.restore();return cv;
+}
 /* relleno con patrón propio de criaturas */
 function fill(g,P,base,esc){
   const t=P.patron;if(!t||t==="liso")return base;
@@ -44,7 +51,7 @@ function bocaPieza(pcs,cx,cy,par){
 function cuadrupedo(P,reptil){
   const kL=clamp(P.cuerpo_largo||1,.75,1.35),kP=clamp(P.patas||1,.6,1.4),kG=clamp(P.grosor||1,.7,1.4);
   const W=820,H=470,GY=440,pcs=[];
-  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},!(ex&&(ex.rol==="ojo")))},ex||{}));
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:vol(pieza(w,h,g=>{g.translate(-x,-y);fn(g);},!(ex&&(ex.rol==="ojo"))),ex&&ex.rol==="ojo")},ex||{}));
   const L=(reptil?70:122)*kP,hipY=GY-L,rx=(reptil?138:122)*kL,ry=(reptil?44:62)*kG,bx=420,by=hipY-(reptil?-6:16);
   const hipH=bx-rx*.6,hipF=bx+rx*.62,sombra=-.22;
   const nPata=reptil?1:1;void nPata;
@@ -116,7 +123,7 @@ function cuadrupedo(P,reptil){
 function bipedo(P){
   const kL=clamp(P.cuerpo_largo||1,.75,1.35),kP=clamp(P.patas||1,.7,1.4),kG=clamp(P.grosor||1,.7,1.4);
   const W=820,H=560,GY=530,pcs=[];
-  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},!(ex&&(ex.rol==="ojo")))},ex||{}));
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:vol(pieza(w,h,g=>{g.translate(-x,-y);fn(g);},!(ex&&(ex.rol==="ojo"))),ex&&ex.rol==="ojo")},ex||{}));
   const L=190*kP,hipY=GY-L,hx=470,bx=hx-6,by=hipY-52*kG,rx=96*kL,ry=70*kG;
   const col=P.c1;
   const pata=(nom,off,ph,lejos)=>{
@@ -162,7 +169,7 @@ function bipedo(P){
 function serpiente(P){
   const kL=clamp(P.cuerpo_largo||1,.7,1.4),kG=clamp(P.grosor||1,.6,1.5);
   const W=880,H=300,GY=250,pcs=[];
-  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},!(ex&&(ex.rol==="ojo")))},ex||{}));
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:vol(pieza(w,h,g=>{g.translate(-x,-y);fn(g);},!(ex&&(ex.rol==="ojo"))),ex&&ex.rol==="ojo")},ex||{}));
   const hx=650,hy=GY-60*kG,len=400*kL,th=34*kG;
   add("cuerpo",hx-len-30,hy-th-60,len+70,th*2+130,[hx,hy],{wave:{x:hx,y:hy,amp:.15,len:130,mx:len+10,ph:.4},aw:.04,pw:0,ai:.05},g=>{
     const x0=hx-len;g.fillStyle=fill(g,P,P.c1);g.beginPath();g.moveTo(hx+10,hy-th);g.bezierCurveTo(hx-len*.4,hy-th*1.05,x0+len*.3,hy-th*.5,x0,hy-3);g.bezierCurveTo(x0+len*.3,hy+th*.5,hx-len*.4,hy+th*1.05,hx+10,hy+th);g.closePath();g.fill();

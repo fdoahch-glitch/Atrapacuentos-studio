@@ -233,9 +233,11 @@ async function miniatura(c){
   const def=construir(c.tipo||tipoDe(c.ref),Object.assign(c.tipo==="humanoide"||c.ref.startsWith("hum:")?Object.assign({},A.HUM_PRE.nino,{gorro:null}):{},c.pal));
   await Rig.prep(def);const cv=el("canvas");cv.width=cv.height=220;const g=cv.getContext("2d");g.fillStyle="#dfeef8";g.fillRect(0,0,220,220);
   const s=Math.min(.9*220/def.w,.88*220/def.h);
-  const tmp=el("canvas");tmp.width=tmp.height=220;
-  Rig.draw(tmp.getContext("2d"),def,{ax:110-(def.w/2-def.feet[0])*s,ay:205,s,flip:1,t:0,walk:0,speak:0,vis:0,hz:1,gait:{},run:false,stride:1,velFn:()=>0,acts:[],aim:null,fq:1,vient:0,expr:"",vista:"",fwd:0,rot:0,seed:1,alpha:1});
-  g.drawImage(tmp,0,0);try{Rig.liberar(def);}catch(e){}return cv;
+  /* se dibuja grande, se mide dónde quedó el dibujo y se encuadra para que llene la miniatura */
+  const tmp=el("canvas");tmp.width=tmp.height=660;const k3=3;
+  Rig.draw(tmp.getContext("2d"),def,{ax:330-(def.w/2-def.feet[0])*s*k3,ay:615,s:s*k3,flip:1,t:0,walk:0,speak:0,vis:0,hz:1,gait:{},run:false,stride:1,velFn:()=>0,acts:[],aim:null,fq:1,vient:0,expr:"",vista:"",fwd:0,rot:0,seed:1,alpha:1});
+  {const d=tmp.getContext("2d").getImageData(0,0,660,660).data;let x0=660,y0=660,x1=0,y1=0;for(let y=0;y<660;y+=2)for(let x=0;x<660;x+=2)if(d[(y*660+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+   if(x1>x0&&y1>y0){const bw=x1-x0,bh=y1-y0,m=Math.max(bw,bh)*1.12,cx=(x0+x1)/2,cy=(y0+y1)/2;g.drawImage(tmp,cx-m/2,cy-m/2,m,m,0,0,220,220);}else g.drawImage(tmp,0,0,660,660,0,0,220,220);}try{Rig.liberar(def);}catch(e){}return cv;
 }
 window.Creador={abrir,editarItem,agregar,borrar,miniatura,TIPOS,tipoDe,_editor:editor,_estado:()=>E};
 })();

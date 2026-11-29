@@ -371,6 +371,10 @@ function renderLib(){
       for(const c of proj.personajes){const t=tile(null,c.n,()=>window.Creador&&Creador.agregar(c.id),"act:creado:"+c.id);g.appendChild(t);
         const x=document.createElement("button");x.textContent="✕";x.title="Quitar de mi biblioteca";x.style.cssText="position:absolute;right:4px;top:4px;padding:1px 6px;font-size:11px;border-radius:6px;opacity:.75";x.onclick=ev=>{ev.stopPropagation();if(confirm("¿Quitar «"+c.n+"» de tu biblioteca? Los que ya pusiste en escenas se quedan."))Creador.borrar(c.id);};t.style.position="relative";t.appendChild(x);
         if(window.Creador)Creador.miniatura(c).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}
+    if(window.Catalogo&&window.Creador){const ic={Granja:"🐄",Mascotas:"🐶",Bosque:"🌲",Sabana:"🦁",Aves:"🐔",Reptiles:"🦎",Dinosaurios:"🦖"};
+      for(const c of Catalogo.CATS){const its=Catalogo.LISTA.filter(x=>x.cat===c);if(!its.length)continue;sec(ic[c]+" "+c+" · con boca y articulaciones");const gg=grid();
+        for(const m of its){const t=tile(null,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id);gg.appendChild(t);
+          Creador.miniatura({tipo:m.tipo,ref:"cr:"+m.tipo,pal:m.pal}).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
       for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"]]){
@@ -818,6 +822,7 @@ function wire(){
   fr.addEventListener("drop",e=>{e.preventDefault();fr.classList.remove("over");const d=e.dataTransfer.getData("text/plain");if(!d)return;const p=ptr(e),[k,...r]=d.split(":"),id=r.join(":");
     if(k==="dec")addDeco(id,Math.round(p.x),Math.round(p.y));else if(k==="img")addImg(id,Math.round(p.x),Math.round(p.y));
     else if(k==="act"&&id.startsWith("creado:")&&window.Creador){if(Creador.agregar(id.slice(7))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
+    else if(k==="act"&&id.startsWith("cat:")){if(window.Catalogo&&Catalogo.agregar(id.slice(4))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
     else if(k==="act"&&id.startsWith("m3d:")){cat3d().then(L=>{const mm=(L||[]).find(x=>x.id===id.slice(4));if(mm){addModelo3d(mm);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});}
     else if(k==="act"){addActor(id,id==="dino_nino"?"Dino y niño":(A.HUM_PRE[id.replace("hum:","")]||{n:"Personaje"}).n.split(" ")[0]);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});
   window.addEventListener("keydown",e=>{
