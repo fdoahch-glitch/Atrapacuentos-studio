@@ -96,6 +96,7 @@ function abrir(){
   document.body.appendChild(d);d.addEventListener("pointerdown",e=>{if(e.target===d)d.remove();});
   const g=d.querySelector("#crTipos");
   for(const t of TIPOS){const b=el("button","crT",`<big>${t.e}</big><b>${t.n}</b><span>${t.d}</span>`);b.onclick=()=>{d.remove();if(t.id==="sinhuesos")sinHuesos();else editor({tipo:t.id});};g.appendChild(b);}
+  if(window.AgregarPersonaje){const b=el("button","crT",`<big>📷</big><b>Agregar personaje</b><span>Sube una imagen: el programa sugiere esqueleto, especie y colores.</span>`);b.id="crAgregar";b.onclick=()=>{d.remove();window.AgregarPersonaje.abrir();};g.appendChild(b);}
   d.querySelector("#crX").onclick=()=>d.remove();
 }
 function sinHuesos(){
@@ -239,5 +240,5 @@ async function miniatura(c){
   {const d=tmp.getContext("2d").getImageData(0,0,660,660).data;let x0=660,y0=660,x1=0,y1=0;for(let y=0;y<660;y+=2)for(let x=0;x<660;x+=2)if(d[(y*660+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
    if(x1>x0&&y1>y0){const bw=x1-x0,bh=y1-y0,m=Math.max(bw,bh)*1.12,cx=(x0+x1)/2,cy=(y0+y1)/2;g.drawImage(tmp,cx-m/2,cy-m/2,m,m,0,0,220,220);}else g.drawImage(tmp,0,0,660,660,0,0,220,220);}try{Rig.liberar(def);}catch(e){}return cv;
 }
-window.Creador={abrir,editarItem,agregar,borrar,miniatura,TIPOS,tipoDe,_editor:editor,_estado:()=>E};
+window.Creador={abrir,editarItem,agregar,borrar,miniatura,TIPOS,tipoDe,_editor:editor,_sinHuesos:sinHuesos,_estado:()=>E};
 })();

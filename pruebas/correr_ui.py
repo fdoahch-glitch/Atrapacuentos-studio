@@ -31,6 +31,7 @@ PRUEBAS = {
     "elementos.py": ["elementos dibujados: 78 | fallos: []", "editor: True", "errores: []"],
     "elementos3d.py": ["elementos 3D: 78 de 78 | fallos: []", "motor GPU activo: True | elementos: 7 | panel Vista 3D: True | vista: frente", "errores: []"],
     "fondo_editable.py": ["panel Editar fondo: True | momento: noche | cielo: #ff00aa | árboles: 2", "cielos distintos: True", "motor GPU activo: True", "errores: []"],
+    "agregar_personaje.py": ["cuadrúpedo detectado: True | bípedo detectado: True | serpiente detectada: True", "editor abre con tipo y color: True", "errores: []"],
     "boca3d.py": ["slider Boca abierta: True | píxeles que cambian al abrir: True", "errores: []"],
     "gl2d.py": ["figuras: 12", "distintas: ninguna", "errores: []"],
     "ref_cuadros.py": ["escenas de referencia: 5", "cambiadas: ninguna", "errores: []"],
