@@ -1,0 +1,164 @@
+[
+ {
+  "id": "m3d_trex",
+  "n": "T-Rex",
+  "cat": "Dinosaurios",
+  "url": "assets/dinos3d/Trex.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_triceratops",
+  "n": "Triceratops",
+  "cat": "Dinosaurios",
+  "url": "assets/dinos3d/Triceratops.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_stegosaurus",
+  "n": "Estegosaurio",
+  "cat": "Dinosaurios",
+  "url": "assets/dinos3d/Stegosaurus.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_apatosaurus",
+  "n": "Apatosaurio",
+  "cat": "Dinosaurios",
+  "url": "assets/dinos3d/Apatosaurus.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_velociraptor",
+  "n": "Velociraptor",
+  "cat": "Dinosaurios",
+  "url": "assets/dinos3d/Velociraptor.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_parasaurolophus",
+  "n": "Parasaurolofo",
+  "cat": "Dinosaurios",
+  "url": "assets/dinos3d/Parasaurolophus.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_cow",
+  "n": "Vaca",
+  "cat": "Granja",
+  "url": "assets/animales3d/Cow.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_horse",
+  "n": "Caballo",
+  "cat": "Granja",
+  "url": "assets/animales3d/Horse.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_zebra",
+  "n": "Cebra",
+  "cat": "Granja",
+  "url": "assets/animales3d/Zebra.glb",
+  "anim": "Walk",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_pig",
+  "n": "Cerdo",
+  "cat": "Granja",
+  "url": "assets/animales3d/Pig.glb",
+  "anim": "Idle",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_sheep",
+  "n": "Oveja",
+  "cat": "Granja",
+  "url": "assets/animales3d/Sheep.glb",
+  "anim": "Idle",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_llama",
+  "n": "Llama",
+  "cat": "Granja",
+  "url": "assets/animales3d/Llama.glb",
+  "anim": "Idle",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_pug",
+  "n": "Pug",
+  "cat": "Animales",
+  "url": "assets/animales3d/Pug.glb",
+  "anim": "Idle",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ },
+ {
+  "id": "m3d_dog",
+  "n": "Perro",
+  "cat": "Animales",
+  "url": "assets/animales3d/Dog.glb",
+  "anim": "Walking",
+  "lic": "CC0 · Quaternius",
+  "ry": 180
+ },
+ {
+  "id": "m3d_cat",
+  "n": "Gato",
+  "cat": "Animales",
+  "url": "assets/animales3d/Cat.glb",
+  "anim": "Walking",
+  "lic": "CC0 · Quaternius",
+  "ry": 180
+ },
+ {
+  "id": "m3d_wolf",
+  "n": "Lobo",
+  "cat": "Animales",
+  "url": "assets/animales3d/Wolf.glb",
+  "anim": "Walking",
+  "lic": "CC0 · Quaternius",
+  "ry": 180
+ },
+ {
+  "id": "m3d_eagle",
+  "n": "Águila",
+  "cat": "Animales",
+  "url": "assets/animales3d/Eagle.glb",
+  "anim": "Flying",
+  "lic": "CC0 · Quaternius",
+  "ry": 180
+ },
+ {
+  "id": "m3d_piranha",
+  "n": "Piraña",
+  "cat": "Animales",
+  "url": "assets/animales3d/Piranha.glb",
+  "anim": "Swimming",
+  "lic": "CC0 · Quaternius",
+  "ry": 90
+ }
+]

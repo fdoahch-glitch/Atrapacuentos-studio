@@ -306,6 +306,19 @@ function draw(){
 }
 
 /* ---------------- biblioteca ---------------- */
+/* modelos 3D de la biblioteca (assets/catalogo3d.json): se agregan como «modelo3d» con su animación de caminar */
+let libTok=0,_cat3d=null;
+function cat3d(){if(!_cat3d)_cat3d=fetch("assets/catalogo3d.json").then(r=>r.json()).catch(()=>[]);return _cat3d;}
+function asegurarGpu(){
+  try{if(window.GPUEsc&&!GPUEsc.activo&&GPUEsc.estado!=="error"&&GPUEsc.elegir){const p=localStorage.getItem("atr_motor_grafico");GPUEsc.elegir(p&&p!=="2d"?p:"webgl2").then(()=>{draw();});}}catch(e){}
+}
+async function addModelo3d(m){
+  const id="c"+m.id.slice(4);if(!proj.modelos[id])proj.modelos[id]={n:m.n,url:m.url,anims:[],lic:m.lic};
+  const n=curScene().items.filter(i=>i.kind==="modelo3d").length;
+  addAt({kind:"modelo3d",ref:id,x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:55,h0:360,ry:m.ry==null?90:m.ry,vel:1,anim:"",animPref:m.anim||""});
+  asegurarGpu();
+}
+
 const RAIL=[["act","🎭","Personajes"],["fon","🏞","Fondos"],["dec","🌳","Decoración"],["img","🖼","Mis imágenes"],["tal","✂️","Taller"],["dib","✏️","Dibujo"]];
 function tile(cv,name,onclick,drag){
   const d=document.createElement("div");d.className="tile";d.draggable=!!drag;
@@ -358,6 +371,12 @@ function renderLib(){
       for(const c of proj.personajes){const t=tile(null,c.n,()=>window.Creador&&Creador.agregar(c.id),"act:creado:"+c.id);g.appendChild(t);
         const x=document.createElement("button");x.textContent="✕";x.title="Quitar de mi biblioteca";x.style.cssText="position:absolute;right:4px;top:4px;padding:1px 6px;font-size:11px;border-radius:6px;opacity:.75";x.onclick=ev=>{ev.stopPropagation();if(confirm("¿Quitar «"+c.n+"» de tu biblioteca? Los que ya pusiste en escenas se quedan."))Creador.borrar(c.id);};t.style.position="relative";t.appendChild(x);
         if(window.Creador)Creador.miniatura(c).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}
+    const tok=++libTok;
+    cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
+      for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"]]){
+        const its=L.filter(m=>m.cat===c);if(!its.length)continue;sec(tt);const gg=grid();
+        for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas3d/"+m.id+".webp";im.loading="lazy";
+          gg.appendChild(tile(im,m.n,()=>addModelo3d(m),"act:m3d:"+m.id));}}});
     g=grid();g.appendChild(up("🧬 Crear personaje",()=>window.Creador&&Creador.abrir()));g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
   }else if(rail==="fon"){title.textContent="Fondos";
     sec("Liso");let g=grid();g.appendChild(tile(null,"Color liso",()=>{const f=curScene().fondo;curScene().fondo={id:"blanco",color:(f&&f.color)||"#ffffff"};changed();renderProps();say("Fondo liso. Cambia el color en «Escena».");}));
@@ -423,7 +442,7 @@ function itemPanel(P,it){
   if(it.kind==="modelo3d"){
     const m3=proj.modelos[it.ref]||{},an=m3.anims||[];
     h+=`<div class="card"><h4>🧊 Modelo 3D</h4>${row("Giro",`<input id="m3R" type="range" min="-180" max="180" value="${it.ry||0}">`)}
-      ${row("Animación",`<select id="m3A"><option value="">${an.length?"(la primera)":"(sin animación)"}</option>${an.map(n=>`<option value="${esc(n)}" ${it.anim===n?"selected":""}>${esc(n)}</option>`).join("")}</select>`)}
+      ${row("Animación",`<select id="m3A"><option value="">${an.length?"(la primera)":"(sin animación)"}</option>${an.map(n=>`<option value="${esc(n)}" ${it.anim===n?"selected":""}>${esc(n.split("|").pop().replace(/_/g," "))}</option>`).join("")}</select>`)}
       ${row("Velocidad",`<input id="m3V" type="range" min="10" max="300" value="${Math.round((it.vel==null?1:it.vel)*100)}">`)}
       <div class="sub" style="font-size:11px;opacity:.7">Los modelos 3D se ven con el motor GPU (💾 Proyecto → Motor gráfico).</div></div>`;
   }
@@ -731,7 +750,7 @@ async function importText(txt){
   setProj(p);if(window.Dub){Dub.load(au);Dub.restore&&Dub.restore();}if(window.Subs)Subs.restore();changed(true);
 }
 function setProj(p){
-  migrar(p);p.imgs=p.imgs||{};p.actores=p.actores||[];p.modelos=p.modelos||{};p.personajes=p.personajes||[];p.estilo=["2d","25d","3d","hibrido"].includes(p.estilo)?p.estilo:"2d";p.mundo=clamp(p.mundo||0,0,p.mundos.length-1);
+  migrar(p);p.imgs=p.imgs||{};p.actores=p.actores||[];p.modelos=p.modelos||{};p.personajes=p.personajes||[];p.estilo=["2d","25d","3d","hibrido"].includes(p.estilo)?p.estilo:"2d";if(p.estilo!=="2d"||(p.mundos||[]).some(m=>(m.items||[]).some(i=>i.kind==="modelo3d")))setTimeout(asegurarGpu,0);p.mundo=clamp(p.mundo||0,0,p.mundos.length-1);
   for(const sc of p.mundos){sc.items=sc.items||[];sc.lineas=sc.lineas||[];sc.cam=sc.cam||{z0:1,z1:1,x0:0,x1:0};sc.dur=sc.dur||10;sc.nombre=sc.nombre||"Escena";}
   if(!p.tipo)p.tipo="serie";p.lienzo=lienzoDe(p);if(window.GPUEsc&&GPUEsc.limpiar)GPUEsc.limpiar();proj=p;Studio.proj=p;IMG={};aplicarLienzo();sel=null;edT=0;undo=[];redo=[];lastSnap=snapshot();loadImgs();$("pNombre").value=p.nombre||"";fullRender();
 }
@@ -799,6 +818,7 @@ function wire(){
   fr.addEventListener("drop",e=>{e.preventDefault();fr.classList.remove("over");const d=e.dataTransfer.getData("text/plain");if(!d)return;const p=ptr(e),[k,...r]=d.split(":"),id=r.join(":");
     if(k==="dec")addDeco(id,Math.round(p.x),Math.round(p.y));else if(k==="img")addImg(id,Math.round(p.x),Math.round(p.y));
     else if(k==="act"&&id.startsWith("creado:")&&window.Creador){if(Creador.agregar(id.slice(7))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
+    else if(k==="act"&&id.startsWith("m3d:")){cat3d().then(L=>{const mm=(L||[]).find(x=>x.id===id.slice(4));if(mm){addModelo3d(mm);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});}
     else if(k==="act"){addActor(id,id==="dino_nino"?"Dino y niño":(A.HUM_PRE[id.replace("hum:","")]||{n:"Personaje"}).n.split(" ")[0]);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});
   window.addEventListener("keydown",e=>{
     if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))||!$("exp").hidden)return;

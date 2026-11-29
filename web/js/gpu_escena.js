@@ -176,9 +176,9 @@ function cargarModelo(it){
   m={ref:it.ref,estado:"cargando",holder:new B.TransformNode("m3d",scene),meshes:[],groups:[],H0:1,anc:.6};m.holder.setEnabled(false);modelos.set(it.uid,m);
   B.SceneLoader.ImportMeshAsync("","",def.url,scene,null,".glb").then(res=>{
     const root=res.meshes[0];root.parent=m.holder;
-    const bb=root.getHierarchyBoundingVectors(true),H0=Math.max(1e-4,bb.max.y-bb.min.y);
+    const bb=root.getHierarchyBoundingVectors(true),ext=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),H0=Math.max(1e-4,bb.max.y-bb.min.y,ext*.55);   /* los animales largos se miden por su largo, no por su altura */
     root.position.set(-(bb.max.x+bb.min.x)/2,-bb.min.y,-(bb.max.z+bb.min.z)/2);   /* los pies quedan en el origen */
-    m.H0=H0;m.anc=(bb.max.x-bb.min.x)/H0;m.meshes=res.meshes;m.groups=res.animationGroups||[];
+    m.H0=H0;m.anc=ext/H0;m.meshes=res.meshes;m.groups=res.animationGroups||[];
     for(const g of m.groups){g.start(false,1,g.from,g.to,false);g.pause();}
     for(const me of res.meshes){me.alwaysSelectAsActiveMesh=true;me.isPickable=false;}
     def.anims=m.groups.map(g=>g.name);m.estado="listo";
@@ -196,7 +196,7 @@ function dibujarModelo(sc,it,t,cam0,sx){
   usoM.add(m);grp++;
   const sc3=hh/m.H0,h=m.holder;h.setEnabled(true);
   h.position.set(X-G.W/2,G.H/2-Y,0);h.scaling.set(sc3,sc3,sc3);h.rotation.y=((it.ry||0)+(it.flip?180:0))*Math.PI/180;h.rotation.z=-(P.r||0);
-  const g=m.groups.find(x=>x.name===it.anim)||m.groups[0];
+  const g=m.groups.find(x=>x.name===it.anim)||(it.animPref&&m.groups.find(x=>x.name===it.animPref||x.name.endsWith("_"+it.animPref)||x.name.endsWith("|"+it.animPref)))||m.groups[0];
   if(g){const ta=g.targetedAnimations[0],fps=ta&&ta.animation?ta.animation.framePerSecond:60,largo=Math.max(1,g.to-g.from),f=g.from+((t*(it.vel==null?1:it.vel)*fps)%largo);g.goToFrame(f);}
   for(const me of m.meshes){me.renderingGroupId=grp;if(me.visibility!==undefined)me.visibility=P.op==null?1:Math.max(0,Math.min(1,P.op));}
   grp++;
