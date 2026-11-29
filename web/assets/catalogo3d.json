@@ -150,7 +150,8 @@
   "url": "assets/animales3d/Eagle.glb",
   "anim": "Flying",
   "lic": "CC0 · Quaternius",
-  "ry": 180
+  "ry": 180,
+  "boca": false
  },
  {
   "id": "m3d_piranha",
@@ -159,6 +160,7 @@
   "url": "assets/animales3d/Piranha.glb",
   "anim": "Swimming",
   "lic": "CC0 · Quaternius",
-  "ry": 90
+  "ry": 90,
+  "boca": false
  }
 ]

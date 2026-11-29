@@ -181,6 +181,7 @@ function cargarModelo(it){
     m.H0=H0;m.anc=ext/H0;m.meshes=res.meshes;m.groups=res.animationGroups||[];
     for(const g of m.groups){g.start(false,1,g.from,g.to,false);g.pause();}
     for(const me of res.meshes){me.alwaysSelectAsActiveMesh=true;me.isPickable=false;}
+    try{if(def.boca!==false&&window.Boca3D)m.boca=window.Boca3D.preparar(B,res);}catch(e){}   /* mandíbula: se abre con el audio o con el control «Boca abierta» */
     def.anims=m.groups.map(g=>g.name);m.estado="listo";
     try{if(window.Studio){Studio.refit();if(window.Serie&&Serie.renderProps)Serie.renderProps();}}catch(e){}
   }).catch(e=>{m.estado="error";console.warn("Modelo 3D:",e);try{if(window.Studio)Studio.say("⚠ No pude leer ese modelo 3D: "+(e&&e.message||e));}catch(x){}});
@@ -198,6 +199,7 @@ function dibujarModelo(sc,it,t,cam0,sx){
   h.position.set(X-G.W/2,G.H/2-Y,0);h.scaling.set(sc3,sc3,sc3);h.rotation.y=((it.ry||0)+(it.flip?180:0))*Math.PI/180;h.rotation.z=-(P.r||0);
   const g=m.groups.find(x=>x.name===it.anim)||(it.animPref&&m.groups.find(x=>x.name===it.animPref||x.name.endsWith("_"+it.animPref)||x.name.endsWith("|"+it.animPref)))||m.groups[0];
   if(g){const ta=g.targetedAnimations[0],fps=ta&&ta.animation?ta.animation.framePerSecond:60,largo=Math.max(1,g.to-g.from),f=g.from+((t*(it.vel==null?1:it.vel)*fps)%largo);g.goToFrame(f);}
+  if(m.boca)m.boca.abrir(Math.max(it.bocaAbre||0,it.dubLv||0));
   for(const me of m.meshes){me.renderingGroupId=grp;if(me.visibility!==undefined)me.visibility=P.op==null?1:Math.max(0,Math.min(1,P.op));}
   grp++;
 }

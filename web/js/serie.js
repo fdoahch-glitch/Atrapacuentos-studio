@@ -315,7 +315,7 @@ function asegurarGpu(){
   try{if(window.GPUEsc&&!GPUEsc.activo&&GPUEsc.estado!=="error"&&GPUEsc.elegir){const p=localStorage.getItem("atr_motor_grafico");GPUEsc.elegir(p&&p!=="2d"?p:"webgl2").then(()=>{draw();});}}catch(e){}
 }
 async function addModelo3d(m){
-  const id="c"+m.id.slice(4);if(!proj.modelos[id])proj.modelos[id]={n:m.n,url:m.url,anims:[],lic:m.lic};
+  const id="c"+m.id.slice(4);if(!proj.modelos[id])proj.modelos[id]={n:m.n,url:m.url,anims:[],lic:m.lic,boca:m.boca};
   const n=curScene().items.filter(i=>i.kind==="modelo3d").length;
   addAt({kind:"modelo3d",ref:id,x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:55,h0:360,ry:m.ry==null?90:m.ry,vel:1,anim:"",animPref:m.anim||""});
   asegurarGpu();
@@ -455,6 +455,7 @@ function itemPanel(P,it){
   if(it.kind==="modelo3d"){
     const m3=proj.modelos[it.ref]||{},an=m3.anims||[];
     h+=`<div class="card"><h4>🧊 Modelo 3D</h4>${row("Giro",`<input id="m3R" type="range" min="-180" max="180" value="${it.ry||0}">`)}
+      ${m3.boca===false||!window.Boca3D?"":row("Boca abierta",`<input id="m3B" type="range" min="0" max="100" value="${Math.round((it.bocaAbre||0)*100)}">`)}
       ${row("Animación",`<select id="m3A"><option value="">${an.length?"(la primera)":"(sin animación)"}</option>${an.map(n=>`<option value="${esc(n)}" ${it.anim===n?"selected":""}>${esc(n.split("|").pop().replace(/_/g," "))}</option>`).join("")}</select>`)}
       ${row("Velocidad",`<input id="m3V" type="range" min="10" max="300" value="${Math.round((it.vel==null?1:it.vel)*100)}">`)}
       <div class="sub" style="font-size:11px;opacity:.7">Los modelos 3D se ven con el motor GPU (💾 Proyecto → Motor gráfico).</div></div>`;
@@ -527,6 +528,7 @@ function itemPanel(P,it){
   bind(P,"#pCrea","onclick",()=>{if(window.Creador)Creador.editarItem(it);});
   bind(P,"#pY25","oninput",e=>{it.yaw=+e.target.value||undefined;ch();draw();});
   bind(P,"#pV3","onchange",e=>{it.vista3d=e.target.value||undefined;ch();draw();});
+  {const rb=bind(P,"#m3B","oninput",e=>setv("bocaAbre",e.target.value/100));if(rb)rb.onchange=ch;}
   {const r3=bind(P,"#m3R","oninput",e=>setv("ry",+e.target.value));if(r3)r3.onchange=ch;const v3=bind(P,"#m3V","oninput",e=>setv("vel",e.target.value/100));if(v3)v3.onchange=ch;bind(P,"#m3A","onchange",e=>{it.anim=e.target.value;ch();});}
   const d=bind(P,"#pD","oninput",e=>setv("d",+e.target.value));if(d)d.onchange=ch;
   const o=bind(P,"#pO","oninput",e=>setv("op",e.target.value/100));if(o)o.onchange=ch;
@@ -877,7 +879,7 @@ function fitCanvas(){const c=$("cv");if(!c||Studio.exporting||fijo)return;const 
 function aplicarLienzo(){const f=$("frame");if(!f||!proj)return;const a=UW()/UH();f.style.aspectRatio=UW()+" / "+UH();f.style.setProperty("--asp",a);fitCanvas();}
 const Studio=window.Studio={proj:null,FORMATO,migrar,say,refit:()=>{fitCanvas();draw();},seleccion:()=>curItem(),recursos,grabarTrayecto,suavizarTrayecto,borrarTrayecto,grupoN:()=>grupo().length,gotoScene:i=>gotoScene(i),changed:()=>changed(),select:()=>{sel=null;renderProps();draw();},play:()=>play(false),playFrom:t=>play(false,t),get tNow(){return pv.t;},stopPlay:()=>stop(""),exporting:false,
   get placed(){const sc=curScene();return sc?sc.items.filter(i=>i.kind==="actor"):[];},get playing(){return pv.on;},beginExport,cancelExport,totalSeconds,exportText,importText,
-  rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,addDeco,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
+  rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,addDeco,addModelo3d,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
 window.__atr2={engine};
 window.Serie={setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
 
