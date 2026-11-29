@@ -8,7 +8,7 @@ async def main():
     pg.on("pageerror",lambda e:errs.append(str(e)[:250]));pg.on("dialog",lambda d:asyncio.ensure_future(d.accept()))
     pg.on("console",lambda m:errs.append("C:"+m.text[:200]) if m.type=="error" and "404" not in m.text else None)
     await pg.goto("http://localhost:8765/index.html");await pg.wait_for_timeout(2500)
-    await pg.click("#inNuevo");await pg.click("text=Animación"); await pg.click("[data-estilo=2d]");await pg.wait_for_timeout(300)
+    await pg.click("#inNuevo");await pg.click("text=Animación"); await pg.click("[data-estilo='2d']");await pg.wait_for_timeout(300)
     await pg.click("text=Crear lienzo en blanco");await pg.wait_for_timeout(1200)
     print("inicio cerrado:",await pg.evaluate("!document.getElementById('inicio')||getComputedStyle(document.getElementById('inicio')).display=='none'||document.getElementById('inicio').hidden"))
     print("items:",await pg.evaluate("Studio.proj.mundos[0].items.length"),"fondo:",await pg.evaluate("JSON.stringify(Studio.proj.mundos[0].fondo)"),"lienzo:",await pg.evaluate("JSON.stringify(Studio.proj.lienzo)"))

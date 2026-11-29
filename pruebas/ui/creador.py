@@ -9,7 +9,7 @@ async def main():
     pg.on("pageerror",lambda e:errs.append(str(e)[:250]))
     await pg.add_init_script("try{localStorage.atr_tutorial=1}catch(e){}")
     await pg.goto("http://localhost:8765/index.html"); await pg.wait_for_function("window.__serieReady",timeout=60000); await pg.wait_for_timeout(800)
-    await pg.click("#inNuevo"); await pg.click("#tAn"); await pg.click("[data-estilo=2d]"); await pg.click("text=Crear lienzo en blanco"); await pg.wait_for_timeout(600)
+    await pg.click("#inNuevo"); await pg.click("#tAn"); await pg.click("[data-estilo='2d']"); await pg.click("text=Crear lienzo en blanco"); await pg.wait_for_timeout(600)
     await pg.click("#libBody .tile.add:has-text('Crear personaje') >> nth=0"); await pg.wait_for_timeout(400)
     tipos=await pg.evaluate("[...document.querySelectorAll('#crTipos .crT b')].map(b=>b.textContent)")
     print("tipos que ofrece:", tipos)

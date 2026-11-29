@@ -24,7 +24,7 @@ async def main():
             except Exception: fallos.append(nombre)
         await pulsa("No, empezar de cero","text=No, empezar de cero")
         await pulsa("Asistente","#inAsis"); await pulsa("cuento","#inicio .hist .card:has-text('Caperucita')")
-        await pulsa("siguiente","text=Siguiente: formato"); await pulsa("estilo","[data-estilo=2d]"); await pulsa("crear","text=Crear con este cuento")
+        await pulsa("siguiente","text=Siguiente: formato"); await pulsa("estilo","[data-estilo='2d']"); await pulsa("crear","text=Crear con este cuento")
         await pg.wait_for_timeout(8500)   # aparecen la guía de bienvenida y el aviso de versión
         await pulsa("Exportar (barra)","#top button:has-text('Exportar') >> nth=0")
         await pulsa("Exportar MP4","#bExp"); await pg.wait_for_timeout(500)
