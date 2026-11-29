@@ -33,6 +33,7 @@ PRUEBAS = {
     "ventanas.py": ["Exportar, Exportar MP4, Crear video y Cerrar se pueden pulsar siempre: True", "errores: []"],
     "creador.py": ["todos tienen cabeza, ojos, boca y se dibujan: True", "cuadrúpedo/bípedo/reptil tienen patas con rodilla (IK) y cola que ondula: True | serpiente ondula: True", "textura de la polera: rayas", "textura pintada por mí: pintura:data:image/png", "al editar se guarda el cambio: True", "caminar, agacharse y dormir cambian el dibujo en todos: True", "el proyecto guarda los personajes creados y sus parámetros: True", "errores: []"],
     "csp.py": ["bloqueos de seguridad: 0", "pantalla de inicio centrada y a pantalla completa: True", "barra superior de una sola fila: True", "errores: []"],
+    "biblioteca3d.py": ["estilo guardado: 3d", "miniaturas 3D cargadas: 18", "motor GPU encendido solo: True", "la animación de caminar se mueve: True", "errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }
 def servidor_listo():
