@@ -4,13 +4,13 @@ import os,sys,asyncio,io
 from playwright.async_api import async_playwright
 IDS=(sys.argv[1] if len(sys.argv)>1 else "vaca,caballo,cerdo,oveja,cabra,perro,gato,conejo").split(",")
 JS="""(ids)=>{
- const out=document.createElement('canvas');const cw=360,ch=250,cols=4;out.width=cw*cols;out.height=ch*Math.ceil(ids.length/cols);
+ const out=document.createElement('canvas');const cw=360,ch=270,cols=4;out.width=cw*cols;out.height=ch*Math.ceil(ids.length/cols);
  const g=out.getContext('2d');g.fillStyle='#cfe8f5';g.fillRect(0,0,out.width,out.height);
  const res={};
  ids.forEach((id,k)=>{
   const c=Catalogo.porId(id);const d=CreadorArte.criatura(c.tipo,c.pal);
-  const ox=(k%cols)*cw,oy=Math.floor(k/cols)*ch,e=Math.min((cw-20)/d.w,(ch-20)/d.h);
-  g.save();g.translate(ox+10,oy+10);g.scale(e,e);g.fillStyle='#9ccf7a';g.fillRect(0,d.feet[1],d.w,d.h);
+  const ox=(k%cols)*cw,oy=Math.floor(k/cols)*ch;const my=Math.min(0,...d.piezas.map(p=>p.y)),mx=Math.min(0,...d.piezas.map(p=>p.x)),H=d.h-my,Wd=d.w-mx,e=Math.min((cw-20)/Wd,(ch-20)/H);
+  g.save();g.translate(ox+10,oy+10);g.scale(e,e);g.translate(-mx,-my);g.fillStyle='#9ccf7a';g.fillRect(0,d.feet[1],d.w,d.h);
   for(const p of d.piezas){const im=p.img;if(im)g.drawImage(im,p.x,p.y,p.w,p.h);}
   g.restore();g.fillStyle='#000';g.font='13px sans-serif';g.fillText(c.n,ox+8,oy+16);
   res[id]=d.piezas.map(p=>p.n);

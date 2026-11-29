@@ -10,14 +10,14 @@ const vaca={esp:"vaca",c1:"#f6f3ee",c2:"#f2c7c0",c3:"#2b2622",patron:"manchas",h
 L.push(R("ternero","Ternero","Granja","cuadrupedo",Object.assign({},vaca,{cuerpo_largo:.85,patas:.8,grosor:1}),.8),
  R("vaca","Vaca","Granja","cuadrupedo",vaca,1.15),
  R("vaca_cafe","Vaca café","Granja","cuadrupedo",Object.assign({},vaca,{c1:"#b9743c",c3:"#f1e6d6"}),1.15),
- R("toro","Toro","Granja","cuadrupedo",Object.assign({},vaca,{c1:"#3a2a22",c2:"#6a4a3a",c3:"#2a1e18",patron:"liso",grosor:1.4,cuerpo_largo:1.2,orejas:"puntiagudas"}),1.25),
+ R("toro","Toro","Granja","cuadrupedo",Object.assign({},vaca,{esp:"toro",c1:"#3a2a22",c2:"#6a4a3a",c3:"#2a1e18",patron:"liso",grosor:1.4,cuerpo_largo:1.2,orejas:"puntiagudas"}),1.25),
  R("caballo","Caballo","Granja","cuadrupedo",{esp:"caballo",c1:"#8a5a34",c2:"#c9a173",c3:"#3a2616",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:1.15,patas:1.35,grosor:1,ojo_color:"#2a1a10",nariz:"#3a2a22"},1.2),
  R("caballo_blanco","Caballo blanco","Granja","cuadrupedo",{esp:"caballo",c1:"#f2efe9",c2:"#e0dcd2",c3:"#b9b4a8",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:1.15,patas:1.35,grosor:1,ojo_color:"#2a1a10",nariz:"#9a8a82"},1.2),
  R("potro","Potro","Granja","cuadrupedo",{esp:"caballo",c1:"#a9743c",c2:"#d8b684",c3:"#4a3018",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:.85,patas:1.2,grosor:.85,ojo_color:"#2a1a10",nariz:"#3a2a22"},.85),
  R("oveja","Oveja","Granja","cuadrupedo",{esp:"oveja",c1:"#f4f1ea",c2:"#3a3430",c3:"#d6d0c4",patron:"puntos",hocico:"corto",orejas:"caidas",cola:"corta",cuerpo_largo:1,patas:.75,grosor:1.45,ojo_color:"#2a1a10",nariz:"#3a3430"},.9),
  R("cerdo","Cerdo","Granja","cuadrupedo",{esp:"cerdo",c1:"#f4b6c4",c2:"#f9d3dc",c3:"#e58aa4",patron:"liso",hocico:"redondo",orejas:"caidas",cola:"corta",cuerpo_largo:1.1,patas:.6,grosor:1.4,ojo_color:"#2a1a10",nariz:"#e58aa4"},.95),
  R("cabra","Cabra","Granja","cuadrupedo",{esp:"cabra",c1:"#d8d2c6",c2:"#f1ece2",c3:"#8a8478",patron:"manchas",hocico:"medio",orejas:"puntiagudas",cola:"corta",cuerpo_largo:.95,patas:1,grosor:.9,ojo_color:"#c89a20",pupila:"horizontal",nariz:"#6a6458"},.9),
- R("burro","Burro","Granja","cuadrupedo",{c1:"#9c9690",c2:"#d8d2ca",c3:"#6a645e",patron:"liso",hocico:"medio",orejas:"puntiagudas",cola:"larga",cuerpo_largo:1,patas:1,grosor:1.1,ojo_color:"#2a1a10",nariz:"#4a4440"},1));
+ R("burro","Burro","Granja","cuadrupedo",{esp:"burro",c1:"#9c9690",c2:"#d8d2ca",c3:"#6a645e",patron:"liso",hocico:"medio",orejas:"puntiagudas",cola:"larga",cuerpo_largo:1,patas:1,grosor:1.1,ojo_color:"#2a1a10",nariz:"#4a4440"},1));
 /* ---- mascotas ---- */
 const perro={esp:"perro",c1:"#d8b27a",c2:"#f1dcb8",c3:"#8a5a2a",patron:"liso",hocico:"medio",orejas:"caidas",cola:"larga",cuerpo_largo:1,patas:1,grosor:1,ojo_color:"#2a1a10",nariz:"#2a1a1a"};
 L.push(R("perro","Perro","Mascotas","cuadrupedo",perro,.9),
@@ -28,20 +28,20 @@ L.push(R("perro","Perro","Mascotas","cuadrupedo",perro,.9),
  R("gato_negro","Gato negro","Mascotas","cuadrupedo",{esp:"gato",c1:"#2a2a32",c2:"#4a4a54",c3:"#16161c",patron:"liso",hocico:"corto",orejas:"puntiagudas",cola:"larga",cuerpo_largo:.85,patas:.8,grosor:.85,ojo_color:"#e8c820",pupila:"rendija",nariz:"#d88a8a"},.65),
  R("conejo","Conejo","Mascotas","cuadrupedo",{esp:"conejo",c1:"#e8e2d8",c2:"#fffaf2",c3:"#b9b0a0",patron:"liso",hocico:"corto",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:.75,patas:.7,grosor:1.1,ojo_color:"#8a2a3a",nariz:"#e8908a"},.55));
 /* ---- bosque ---- */
-L.push(R("lobo","Lobo","Bosque","cuadrupedo",{c1:"#8d8f9a",c2:"#d8dae2",c3:"#4a4c58",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:1.1,patas:1.1,grosor:1,ojo_color:"#d8a82a",pupila:"redonda",nariz:"#1a1a20"},1),
- R("zorro","Zorro","Bosque","cuadrupedo",{c1:"#d9702a",c2:"#fbf1e2",c3:"#6a3a18",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:.95,patas:.85,grosor:.85,ojo_color:"#8a5a18",nariz:"#2a1a1a"},.75),
- R("oso","Oso","Bosque","cuadrupedo",{c1:"#7a4e2a",c2:"#a9784a",c3:"#4a2e16",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:1.1,patas:.8,grosor:1.45,ojo_color:"#2a1a10",nariz:"#1a1210"},1.3),
- R("osito","Osito","Bosque","cuadrupedo",{c1:"#b98656",c2:"#e0b98a",c3:"#7a4e2a",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:.8,patas:.7,grosor:1.2,ojo_color:"#2a1a10",nariz:"#1a1210"},.7),
- R("ciervo","Ciervo","Bosque","cuadrupedo",{c1:"#b9743c",c2:"#f1dcc0",c3:"#fffaf0",patron:"puntos",hocico:"medio",orejas:"puntiagudas",cola:"corta",cuerpo_largo:1,patas:1.35,grosor:.85,ojo_color:"#2a1a10",nariz:"#2a1a1a"},1.05),
- R("jabali","Jabalí","Bosque","cuadrupedo",{c1:"#5a4a3c",c2:"#8a7a68",c3:"#2a2018",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"corta",cuerpo_largo:1.05,patas:.65,grosor:1.3,ojo_color:"#1a1210",nariz:"#2a1e18"},.9),
- R("raton","Ratoncito","Bosque","cuadrupedo",{c1:"#bdb6b0",c2:"#e8e2dc",c3:"#8a847e",patron:"liso",hocico:"largo",orejas:"redondas",cola:"larga",cuerpo_largo:.75,patas:.6,grosor:.8,ojo_color:"#1a1210",nariz:"#e8908a"},.45));
+L.push(R("lobo","Lobo","Bosque","cuadrupedo",{esp:"lobo",c1:"#8d8f9a",c2:"#d8dae2",c3:"#4a4c58",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:1.1,patas:1.1,grosor:1,ojo_color:"#d8a82a",pupila:"redonda",nariz:"#1a1a20"},1),
+ R("zorro","Zorro","Bosque","cuadrupedo",{esp:"zorro",c1:"#d9702a",c2:"#fbf1e2",c3:"#6a3a18",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"esponjosa",cuerpo_largo:.95,patas:.85,grosor:.85,ojo_color:"#8a5a18",nariz:"#2a1a1a"},.75),
+ R("oso","Oso","Bosque","cuadrupedo",{esp:"oso",c1:"#7a4e2a",c2:"#a9784a",c3:"#4a2e16",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:1.1,patas:.8,grosor:1.45,ojo_color:"#2a1a10",nariz:"#1a1210"},1.3),
+ R("osito","Osito","Bosque","cuadrupedo",{esp:"oso",c1:"#b98656",c2:"#e0b98a",c3:"#7a4e2a",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:.8,patas:.7,grosor:1.2,ojo_color:"#2a1a10",nariz:"#1a1210"},.7),
+ R("ciervo","Ciervo","Bosque","cuadrupedo",{esp:"ciervo",c1:"#b9743c",c2:"#f1dcc0",c3:"#fffaf0",patron:"puntos",hocico:"medio",orejas:"puntiagudas",cola:"corta",cuerpo_largo:1,patas:1.35,grosor:.85,ojo_color:"#2a1a10",nariz:"#2a1a1a"},1.05),
+ R("jabali","Jabalí","Bosque","cuadrupedo",{esp:"jabali",c1:"#5a4a3c",c2:"#8a7a68",c3:"#2a2018",patron:"liso",hocico:"largo",orejas:"puntiagudas",cola:"corta",cuerpo_largo:1.05,patas:.65,grosor:1.3,ojo_color:"#1a1210",nariz:"#2a1e18"},.9),
+ R("raton","Ratoncito","Bosque","cuadrupedo",{esp:"raton",c1:"#bdb6b0",c2:"#e8e2dc",c3:"#8a847e",patron:"liso",hocico:"largo",orejas:"redondas",cola:"larga",cuerpo_largo:.75,patas:.6,grosor:.8,ojo_color:"#1a1210",nariz:"#e8908a"},.45));
 /* ---- sabana ---- */
-L.push(R("leon","León","Sabana","cuadrupedo",{c1:"#e5b062",c2:"#f3d9a6",c3:"#8a5a1a",patron:"liso",hocico:"medio",orejas:"redondas",cola:"larga",cuerpo_largo:1.15,patas:1,grosor:1.2,ojo_color:"#8a5a18",nariz:"#6a3a28"},1.15),
- R("tigre","Tigre","Sabana","cuadrupedo",{c1:"#e08a2a",c2:"#fbf0dc",c3:"#2a1e16",patron:"rayas",hocico:"medio",orejas:"redondas",cola:"larga",cuerpo_largo:1.2,patas:.95,grosor:1.1,ojo_color:"#d8b82a",nariz:"#c87a6a"},1.1),
- R("cebra","Cebra","Sabana","cuadrupedo",{c1:"#f4f2ee",c2:"#e8e4de",c3:"#26262a",patron:"rayas",hocico:"largo",orejas:"puntiagudas",cola:"larga",cuerpo_largo:1.1,patas:1.25,grosor:1,ojo_color:"#2a1a10",nariz:"#3a3a40"},1.1),
- R("jirafa","Jirafa","Sabana","cuadrupedo",{c1:"#e8b84a",c2:"#f6e2a6",c3:"#8a4a1a",patron:"manchas",hocico:"medio",orejas:"redondas",cola:"larga",cuerpo_largo:.95,patas:1.4,grosor:.8,ojo_color:"#2a1a10",nariz:"#6a3a18"},1.35),
- R("elefante","Elefante","Sabana","cuadrupedo",{c1:"#9aa0aa",c2:"#bfc4cc",c3:"#6a6e78",patron:"liso",hocico:"largo",orejas:"redondas",cola:"corta",cuerpo_largo:1.2,patas:.8,grosor:1.4,ojo_color:"#2a1a10",nariz:"#7a7e88"},1.5),
- R("hipopotamo","Hipopótamo","Sabana","cuadrupedo",{c1:"#8a7a8e",c2:"#b9a9be",c3:"#5a4a5e",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:1.1,patas:.55,grosor:1.4,ojo_color:"#2a1a10",nariz:"#5a4a5e"},1.2));
+L.push(R("leon","León","Sabana","cuadrupedo",{esp:"leon",c1:"#e5b062",c2:"#f3d9a6",c3:"#8a5a1a",patron:"liso",hocico:"medio",orejas:"redondas",cola:"larga",cuerpo_largo:1.15,patas:1,grosor:1.2,ojo_color:"#8a5a18",nariz:"#6a3a28"},1.15),
+ R("tigre","Tigre","Sabana","cuadrupedo",{esp:"tigre",c1:"#e08a2a",c2:"#fbf0dc",c3:"#2a1e16",patron:"rayas",hocico:"medio",orejas:"redondas",cola:"larga",cuerpo_largo:1.2,patas:.95,grosor:1.1,ojo_color:"#d8b82a",nariz:"#c87a6a"},1.1),
+ R("cebra","Cebra","Sabana","cuadrupedo",{esp:"cebra",c1:"#f4f2ee",c2:"#e8e4de",c3:"#26262a",patron:"rayas",hocico:"largo",orejas:"puntiagudas",cola:"larga",cuerpo_largo:1.1,patas:1.25,grosor:1,ojo_color:"#2a1a10",nariz:"#3a3a40"},1.1),
+ R("jirafa","Jirafa","Sabana","cuadrupedo",{esp:"jirafa",c1:"#e8b84a",c2:"#f6e2a6",c3:"#8a4a1a",patron:"manchas",hocico:"medio",orejas:"redondas",cola:"larga",cuerpo_largo:.95,patas:1.4,grosor:.8,ojo_color:"#2a1a10",nariz:"#6a3a18"},1.35),
+ R("elefante","Elefante","Sabana","cuadrupedo",{esp:"elefante",c1:"#9aa0aa",c2:"#bfc4cc",c3:"#6a6e78",patron:"liso",hocico:"largo",orejas:"redondas",cola:"corta",cuerpo_largo:1.2,patas:.8,grosor:1.4,ojo_color:"#2a1a10",nariz:"#7a7e88"},1.5),
+ R("hipopotamo","Hipopótamo","Sabana","cuadrupedo",{esp:"hipopotamo",c1:"#8a7a8e",c2:"#b9a9be",c3:"#5a4a5e",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:1.1,patas:.55,grosor:1.4,ojo_color:"#2a1a10",nariz:"#5a4a5e"},1.2));
 /* ---- aves (bípedos con pico) ---- */
 const ave=(c1,c2,c3,x)=>Object.assign({c1,c2,c3,patron:"liso",hocico:"medio",orejas:"ninguna",cola:"corta",cuerpo_largo:.85,patas:.85,grosor:1,cresta:"ninguna",brazos:false,pico:true,ojo_color:"#2a1a10",nariz:"#c87a18"},x||{});
 L.push(R("gallina","Gallina","Aves","bipedo",ave("#f6efe2","#fff","#e8c24c",{cola:"esponjosa",hocico:"corto"}),.55),
