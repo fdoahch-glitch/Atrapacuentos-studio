@@ -51,12 +51,12 @@ L.push(R("gallina","Gallina","Aves","bipedo",ave("#f6efe2","#fff","#e8c24c",{esp
  R("pavo","Pavo","Aves","bipedo",ave("#6a4a2e","#a9784a","#3a2a18",{esp:"pavo",cola:"esponjosa",patas:.95,grosor:1.2}),.75),
  R("avestruz","Avestruz","Aves","bipedo",ave("#3a3a42","#e8e2dc","#26262c",{esp:"avestruz",hocico:"largo",patas:1.25,cuerpo_largo:1,cola:"esponjosa"}),1.1));
 /* ---- reptiles y serpientes ---- */
-L.push(R("lagarto","Lagarto","Reptiles","reptil",{c1:"#6aa84f",c2:"#d9ea9a",c3:"#2f6a3a",patron:"escamas",hocico:"medio",cola:"larga",cuerpo_largo:1,patas:1,grosor:.9,cresta:"espinas",ojo_color:"#e8b400",pupila:"rendija",nariz:"#254a2a"},.6),
- R("cocodrilo","Cocodrilo","Reptiles","reptil",{c1:"#4a7a3a",c2:"#d8d89a",c3:"#2a4a22",patron:"escamas",hocico:"largo",cola:"larga",cuerpo_largo:1.3,patas:.7,grosor:1.2,cresta:"espinas",ojo_color:"#d8b82a",pupila:"rendija",nariz:"#1f3a1a"},1.1),
- R("iguana","Iguana","Reptiles","reptil",{c1:"#8fbf3a",c2:"#d8e8a0",c3:"#4a7a1a",patron:"rombos",hocico:"corto",cola:"larga",cuerpo_largo:1,patas:.85,grosor:.85,cresta:"espinas",ojo_color:"#e8a020",pupila:"rendija",nariz:"#3a5a1a"},.7),
- R("serpiente","Serpiente verde","Reptiles","serpiente",{c1:"#8fbf3a",c2:"#f4f0a0",c3:"#3d6a1a",patron:"rombos",hocico:"corto",cuerpo_largo:1,grosor:1,ojo_color:"#222",pupila:"rendija",nariz:"#2a3a10"},1),
- R("cobra","Cobra","Reptiles","serpiente",{c1:"#c9a24a",c2:"#f1e2b0",c3:"#6a4a18",patron:"rayas",hocico:"corto",cuerpo_largo:1.1,grosor:1.1,ojo_color:"#222",pupila:"rendija",nariz:"#3a2a10"},1),
- R("piton","Pitón","Reptiles","serpiente",{c1:"#b9a24a",c2:"#f4eac0",c3:"#4a3a18",patron:"manchas",hocico:"medio",cuerpo_largo:1.3,grosor:1.5,ojo_color:"#222",pupila:"rendija",nariz:"#2a2410"},1.1));
+L.push(R("lagarto","Lagarto","Reptiles","reptil",{esp:"lagarto",c1:"#6aa84f",c2:"#d9ea9a",c3:"#2f6a3a",patron:"escamas",hocico:"medio",cola:"larga",cuerpo_largo:1,patas:1,grosor:.9,cresta:"espinas",ojo_color:"#e8b400",pupila:"rendija",nariz:"#254a2a"},.6),
+ R("cocodrilo","Cocodrilo","Reptiles","reptil",{esp:"cocodrilo",c1:"#4a7a3a",c2:"#d8d89a",c3:"#2a4a22",patron:"escamas",hocico:"largo",cola:"larga",cuerpo_largo:1.3,patas:.7,grosor:1.2,cresta:"espinas",ojo_color:"#d8b82a",pupila:"rendija",nariz:"#1f3a1a"},1.1),
+ R("iguana","Iguana","Reptiles","reptil",{esp:"iguana",c1:"#8fbf3a",c2:"#d8e8a0",c3:"#4a7a1a",patron:"rombos",hocico:"corto",cola:"larga",cuerpo_largo:1,patas:.85,grosor:.85,cresta:"espinas",ojo_color:"#e8a020",pupila:"rendija",nariz:"#3a5a1a"},.7),
+ R("serpiente","Serpiente verde","Reptiles","serpiente",{esp:"serpiente",c1:"#8fbf3a",c2:"#f4f0a0",c3:"#3d6a1a",patron:"rombos",hocico:"corto",cuerpo_largo:1,grosor:1,ojo_color:"#222",pupila:"rendija",nariz:"#2a3a10"},1),
+ R("cobra","Cobra","Reptiles","serpiente",{esp:"cobra",c1:"#c9a24a",c2:"#f1e2b0",c3:"#6a4a18",patron:"rayas",hocico:"corto",cuerpo_largo:1.1,grosor:1.1,ojo_color:"#222",pupila:"rendija",nariz:"#3a2a10"},1),
+ R("piton","Pitón","Reptiles","serpiente",{esp:"piton",c1:"#b9a24a",c2:"#f4eac0",c3:"#4a3a18",patron:"manchas",hocico:"medio",cuerpo_largo:1.3,grosor:1.5,ojo_color:"#222",pupila:"rendija",nariz:"#2a2410"},1.1));
 /* ---- dinosaurios ---- */
 L.push(R("trex","T-Rex","Dinosaurios","bipedo",{c1:"#5a7a3a",c2:"#c8d89a",c3:"#2f4a22",patron:"liso",hocico:"largo",cola:"larga",cuerpo_largo:1.25,patas:1.25,grosor:1.25,cresta:"ninguna",brazos:true,pico:false,ojo_color:"#e8b400",pupila:"rendija",nariz:"#1f2a14"},1.5),
  R("raptor","Velociraptor","Dinosaurios","bipedo",{c1:"#9a5a2a",c2:"#e8c89a",c3:"#4a2a12",patron:"rayas",hocico:"largo",cola:"larga",cuerpo_largo:.9,patas:1.1,grosor:.8,cresta:"ninguna",brazos:true,pico:false,ojo_color:"#e8b400",pupila:"rendija",nariz:"#2a1a10"},.85),
