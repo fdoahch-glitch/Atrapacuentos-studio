@@ -18,7 +18,7 @@ function UH(){return FMT[lienzoDe(proj).fmt].h;}
 function dim(){return {w:UW(),h:UH(),asp:UW()/UH(),lienzo:lienzoDe(proj)};}
 /* Proyecto nuevo y vacío: una escena sin nada, con fondo liso blanco. */
 function newProj(o){
-  o=o||{};const tipo=o.tipo==="serie"?"serie":o.tipo==="cuento"?"cuento":"animacion",estilo=["2d","25d","3d","hibrido"].includes(o.estilo)?o.estilo:"25d";
+  o=o||{};const tipo=o.tipo==="serie"?"serie":o.tipo==="cuento"?"cuento":"animacion",estilo=["2d","25d","3d","hibrido"].includes(o.estilo)?o.estilo:"2d";
   const sc=newScene(tipo==="serie"?"Capítulo 1":"Escena 1",{id:"blanco",color:"#ffffff"});
   return {v:3,nombre:o.nombre||(tipo==="serie"?"Mi serie":tipo==="cuento"?"Mi cuento":"Mi animación"),tipo,estilo,lienzo:lienzoDe({lienzo:o.lienzo}),mundo:0,mundos:[sc],actores:[],imgs:{}};
 }
@@ -377,8 +377,10 @@ function renderLib(){
         if(window.Creador)Creador.miniatura(c).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}
     if(window.Catalogo&&window.Creador){const ic={Granja:"🐄",Mascotas:"🐶",Bosque:"🌲",Sabana:"🦁",Aves:"🐔",Reptiles:"🦎",Dinosaurios:"🦖"};
       for(const c of Catalogo.CATS){const its=Catalogo.LISTA.filter(x=>x.cat===c);if(!its.length)continue;sec(ic[c]+" "+c+" · con boca y articulaciones");const gg=grid();
-        for(const m of its){const t=tile(null,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id);gg.appendChild(t);
-          Creador.miniatura({tipo:m.tipo,ref:"cr:"+m.tipo,pal:m.pal}).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}}
+        /* miniaturas ya generadas (herramientas/miniaturas_catalogo.py): no se dibuja nada al abrir el programa */
+        for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas_cat/"+m.id+".webp";im.loading="lazy";
+          im.onerror=()=>{im.onerror=null;im.removeAttribute("src");Creador.miniatura({tipo:m.tipo,ref:"cr:"+m.tipo,pal:m.pal}).then(cv=>{im.src=cv.toDataURL();}).catch(()=>{});};
+          gg.appendChild(tile(im,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id));}}}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
       for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"]]){
