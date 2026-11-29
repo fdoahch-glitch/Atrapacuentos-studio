@@ -168,16 +168,26 @@ function deform(p,P,t,po){
 /* Calcula, para el instante t, dónde queda cada vértice de cada pieza (en píxeles del lienzo) y qué imagen le toca.
    Es la parte «matemática» del dibujo: la usan tanto el dibujo clásico (draw, abajo) como el compositor GPU (gpu_escena.js).
    Cada resultado: {p: pieza, ms: malla, out: Float32Array(x,y,...), key: ""|"2"|"a:<nombre>" (qué imagen de la pieza usar)}. */
+/* 2,5D: cada pieza tiene una profundidad según su papel (patas y brazos lejanos atrás, cercanos adelante, cabeza un poco adelante, cola atrás);
+   al girar el personaje se desplazan en horizontal en proporción a esa profundidad y se siente el volumen. */
+function profundidad(p){
+  const n=p.n||"",lejos=p.lado==="i"||/lejos|_i$/.test(n),cerca=p.lado==="d"||/cerca|_d$/.test(n);
+  if(p.rol==="pata"||p.rol==="brazo"||p.rol==="saluda"||/^(muslo|canilla)/.test(n))return lejos?-1:cerca?1:0;
+  if(p.rol==="cabeza"||p.rol==="mandibula"||p.rol==="ojo"||/^(boca|oreja)/.test(n))return .6;
+  if(p.rol==="cola")return -.5;return 0;
+}
 function partes(def0,o){
   let def=def0;if(o.vista&&def0.vistas&&def0.vistas[o.vista])def=def0.vistas[o.vista];
   if(!def0._ok)return null;
   const po=pose(def,o.t,o);po.walk=o.walk||0;po.hz=o.hz;po.run=o.run;
+  const yw=o.yaw||0,cyw=Math.max(.45,Math.cos(yw)),syw=Math.sin(yw),dep=def.h*.16;
   const fx=def.feet[0],fy=def.feet[1],fl=(o.flip<0?-1:1)*(def.face||1),s=o.s,ra=o.rot||0,S=po.S,R=[];
   for(const p of def.piezas){
     if(!p._mesh||!p._t)continue;const ms=p._mesh,P=Float32Array.from(ms.pos),pp=po.parts[p.n];
     deform(p,P,o.t,po);
     const par=p.m&&p.m.par?po.parts[p.m.par]:null,rt=po.root;
     const out=new Float32Array(ms.nv*2);
+    const zd=profundidad(p);
     for(let i=0;i<ms.nv;i++){
       let x=P[i*2],y=P[i*2+1];
       if(pp.sx!==1||pp.sy!==1){x=pp.pv[0]+(x-pp.pv[0])*pp.sx;y=pp.pv[1]+(y-pp.pv[1])*pp.sy;}
@@ -185,6 +195,7 @@ function partes(def0,o){
       y+=pp.dy;
       if(par){if(par.a){const r=rot(x,y,par.pv[0],par.pv[1],par.a);x=r[0];y=r[1];}y+=par.dy;}
       const r2=rot(x,y,rt.pv[0],rt.pv[1],rt.a);x=r2[0];y=r2[1]+rt.dy;
+      if(yw){x=fx+(x-fx)*cyw+zd*dep*syw;}
       let X=o.ax+(x-fx)*s*fl,Y=o.ay+(y-fy)*s;
       if(ra){const r3=rot(X,Y,o.ax,o.ay,ra);X=r3[0];Y=r3[1];}
       out[i*2]=X;out[i*2+1]=Y;
