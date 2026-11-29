@@ -44,12 +44,12 @@ L.push(R("leon","León","Sabana","cuadrupedo",{esp:"leon",c1:"#e5b062",c2:"#f3d9
  R("hipopotamo","Hipopótamo","Sabana","cuadrupedo",{esp:"hipopotamo",c1:"#8a7a8e",c2:"#b9a9be",c3:"#5a4a5e",patron:"liso",hocico:"redondo",orejas:"redondas",cola:"corta",cuerpo_largo:1.1,patas:.55,grosor:1.4,ojo_color:"#2a1a10",nariz:"#5a4a5e"},1.2));
 /* ---- aves (bípedos con pico) ---- */
 const ave=(c1,c2,c3,x)=>Object.assign({c1,c2,c3,patron:"liso",hocico:"medio",orejas:"ninguna",cola:"corta",cuerpo_largo:.85,patas:.85,grosor:1,cresta:"ninguna",brazos:false,pico:true,ojo_color:"#2a1a10",nariz:"#c87a18"},x||{});
-L.push(R("gallina","Gallina","Aves","bipedo",ave("#f6efe2","#fff","#e8c24c",{cola:"esponjosa",hocico:"corto"}),.55),
- R("gallo","Gallo","Aves","bipedo",ave("#c8501a","#e8a02a","#d83a2a",{cola:"esponjosa",hocico:"corto",patas:1}),.65),
- R("pato","Pato","Aves","bipedo",ave("#f4e27a","#fff6b8","#e9cf4a",{hocico:"medio",patas:.6,cola:"corta"}),.5),
- R("cisne","Cisne","Aves","bipedo",ave("#fbfbff","#ffffff","#e2e6f6",{hocico:"largo",patas:1.1,cuerpo_largo:1}),.75),
- R("pavo","Pavo","Aves","bipedo",ave("#6a4a2e","#a9784a","#3a2a18",{cola:"esponjosa",patas:.95,grosor:1.2}),.75),
- R("avestruz","Avestruz","Aves","bipedo",ave("#3a3a42","#e8e2dc","#26262c",{hocico:"largo",patas:1.4,cuerpo_largo:1,cola:"esponjosa"}),1.1));
+L.push(R("gallina","Gallina","Aves","bipedo",ave("#f6efe2","#fff","#e8c24c",{esp:"gallina",cola:"esponjosa",hocico:"corto"}),.55),
+ R("gallo","Gallo","Aves","bipedo",ave("#c8501a","#e8a02a","#d83a2a",{esp:"gallo",cola:"esponjosa",hocico:"corto",patas:1}),.65),
+ R("pato","Pato","Aves","bipedo",ave("#f4e27a","#fff6b8","#e9cf4a",{esp:"pato",hocico:"medio",patas:.6,cola:"corta"}),.5),
+ R("cisne","Cisne","Aves","bipedo",ave("#fbfbff","#ffffff","#e2e6f6",{esp:"cisne",hocico:"largo",patas:1.1,cuerpo_largo:1}),.75),
+ R("pavo","Pavo","Aves","bipedo",ave("#6a4a2e","#a9784a","#3a2a18",{esp:"pavo",cola:"esponjosa",patas:.95,grosor:1.2}),.75),
+ R("avestruz","Avestruz","Aves","bipedo",ave("#3a3a42","#e8e2dc","#26262c",{esp:"avestruz",hocico:"largo",patas:1.25,cuerpo_largo:1,cola:"esponjosa"}),1.1));
 /* ---- reptiles y serpientes ---- */
 L.push(R("lagarto","Lagarto","Reptiles","reptil",{c1:"#6aa84f",c2:"#d9ea9a",c3:"#2f6a3a",patron:"escamas",hocico:"medio",cola:"larga",cuerpo_largo:1,patas:1,grosor:.9,cresta:"espinas",ojo_color:"#e8b400",pupila:"rendija",nariz:"#254a2a"},.6),
  R("cocodrilo","Cocodrilo","Reptiles","reptil",{c1:"#4a7a3a",c2:"#d8d89a",c3:"#2a4a22",patron:"escamas",hocico:"largo",cola:"larga",cuerpo_largo:1.3,patas:.7,grosor:1.2,cresta:"espinas",ojo_color:"#d8b82a",pupila:"rendija",nariz:"#1f3a1a"},1.1),
