@@ -371,5 +371,5 @@ function criatura(tipo,pal){
   if(tipo==="serpiente")return serpiente(P);
   return cuadrupedo(P,false);
 }
-window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null};
+window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null,TABLAS:{ESP,ER,EB,ESS}};
 })();
