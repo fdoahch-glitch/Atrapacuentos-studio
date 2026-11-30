@@ -163,11 +163,11 @@ async fn instalar_actualizacion(app: AppHandle, url: String, archivo: String) ->
 
 // ---------- Módulos de IA (se descargan a pedido y quedan guardados en el PC) ----------
 #[derive(Serialize)]
-struct IaEstado { id: String, nombre: String, detalle: String, licencia: String, mb: u32, instalado: bool }
+struct IaEstado { accion: String, id: String, nombre: String, detalle: String, licencia: String, mb: u32, instalado: bool }
 #[tauri::command]
 async fn ia_lista(app: AppHandle) -> R<Vec<IaEstado>> {
     let base = carpeta_datos(&app);
-    Ok(atrapa_core::ia::MODULOS.iter().map(|m| IaEstado { id: m.id.into(), nombre: m.nombre.into(), detalle: m.detalle.into(), licencia: m.licencia.into(), mb: m.mb, instalado: atrapa_core::ia::instalado(&base, m.id) }).collect())
+    Ok(atrapa_core::ia::MODULOS.iter().map(|m| IaEstado { accion: m.accion.into(), id: m.id.into(), nombre: m.nombre.into(), detalle: m.detalle.into(), licencia: m.licencia.into(), mb: m.mb, instalado: atrapa_core::ia::instalado(&base, m.id) }).collect())
 }
 #[tauri::command]
 async fn ia_instalar(app: AppHandle, id: String) -> R<()> {
@@ -192,6 +192,15 @@ async fn ia_mejorar(app: AppHandle, entrada: String) -> R<String> {
     Ok(sal.to_string_lossy().into())
 }
 
+/// Convierte la imagen a SVG y lo guarda como «nombre.svg» junto a la original. `fiel` conserva más colores.
+#[tauri::command]
+async fn ia_vectorizar(app: AppHandle, entrada: String, fiel: bool) -> R<String> {
+    let base = carpeta_datos(&app); let ent = PathBuf::from(&entrada);
+    let nombre = ent.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "imagen".into());
+    let sal = ent.with_file_name(format!("{nombre}.svg")); let s2 = sal.clone();
+    tauri::async_runtime::spawn_blocking(move || atrapa_core::ia::vectorizar(&base, &ent, &s2, fiel).map_err(|x| x.to_string())).await.map_err(e)??;
+    Ok(sal.to_string_lossy().into())
+}
 /// Abre una página de GitHub en el navegador (solo direcciones de github.com).
 #[tauri::command]
 fn abrir_enlace(app: AppHandle, url: String) -> R<()> {
@@ -288,7 +297,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar])
+        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar])
         .build(tauri::generate_context!())
         .expect("no se pudo abrir Atrapacuentos Studio")
         .run(|app, ev| {

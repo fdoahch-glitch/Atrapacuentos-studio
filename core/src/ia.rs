@@ -10,6 +10,7 @@ pub struct Modulo {
     pub detalle: &'static str,
     pub licencia: &'static str,
     pub mb: u32,
+    pub accion: &'static str,
     pub url_windows: &'static str,
     pub url_linux: &'static str,
 }
@@ -20,16 +21,30 @@ pub const MODULOS: &[Modulo] = &[Modulo {
     detalle: "Sube la resolución de dibujos y deja las líneas nítidas. Usa tu tarjeta de video (AMD, Nvidia o Intel).",
     licencia: "MIT",
     mb: 46,
+    accion: "🖼 Mejorar una imagen…",
     url_windows: "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip",
     url_linux: "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip",
+},
+Modulo {
+    id: "vtracer",
+    nombre: "Convertir a vector (VTracer)",
+    detalle: "Pasa un dibujo a SVG: se puede agrandar sin perder calidad. Ideal para dibujos de colores planos y línea gruesa.",
+    licencia: "MIT",
+    mb: 2,
+    accion: "✏️ Convertir una imagen a vector…",
+    url_windows: "https://github.com/visioncortex/vtracer/releases/download/1.0.0-alpha.4/vtracer-x86_64-pc-windows-msvc.zip",
+    url_linux: "https://github.com/visioncortex/vtracer/releases/download/1.0.0-alpha.4/vtracer-x86_64-unknown-linux-musl.tar.gz",
 }];
 
 pub fn modulo(id: &str) -> Option<&'static Modulo> { MODULOS.iter().find(|m| m.id == id) }
 pub fn carpeta(base: &Path, id: &str) -> PathBuf { base.join("ia").join(id) }
 fn exe(base: &Path) -> PathBuf { carpeta(base, "realesrgan").join(if cfg!(windows) { "realesrgan-ncnn-vulkan.exe" } else { "realesrgan-ncnn-vulkan" }) }
 
+fn exe_vt(base: &Path) -> PathBuf { carpeta(base, "vtracer").join(if cfg!(windows) { "vtracer.exe" } else { "vtracer" }) }
+
 pub fn instalado(base: &Path, id: &str) -> bool {
     match id {
+        "vtracer" => exe_vt(base).exists(),
         "realesrgan" => exe(base).exists() && carpeta(base, id).join("models/realesrgan-x4plus-anime.bin").exists() && carpeta(base, id).join("models/realesrgan-x4plus-anime.param").exists(),
         _ => false,
     }
@@ -48,7 +63,7 @@ pub fn instalar(base: &Path, id: &str, progreso: impl FnMut(u64, u64)) -> Result
     let url = if cfg!(windows) { m.url_windows } else { m.url_linux };
     let dir = carpeta(base, id);
     std::fs::create_dir_all(&dir)?;
-    let zip_ruta = dir.join("descarga.zip");
+    let zip_ruta = dir.join(if url.ends_with(".tar.gz") { "descarga.tar.gz" } else { "descarga.zip" });
     crate::actualizar::descargar(url, &zip_ruta, progreso)?;
     desde_zip(base, id, &zip_ruta)
 }
@@ -57,7 +72,7 @@ pub fn instalar(base: &Path, id: &str, progreso: impl FnMut(u64, u64)) -> Result
 pub fn desde_zip(base: &Path, id: &str, zip_ruta: &Path) -> Result<()> {
     let dir = carpeta(base, id);
     std::fs::create_dir_all(&dir)?;
-    let r = extraer(zip_ruta, &dir);
+    let r = if zip_ruta.to_string_lossy().ends_with(".tar.gz") { extraer_tgz(zip_ruta, &dir) } else { extraer(zip_ruta, &dir) };
     let _ = std::fs::remove_file(zip_ruta);
     r?;
     if !instalado(base, id) { let _ = std::fs::remove_dir_all(&dir); return Err(anyhow!("el archivo descargado no traía lo esperado")); }
@@ -77,6 +92,36 @@ fn extraer(zip_ruta: &Path, dir: &Path) -> Result<()> {
         f.read_to_end(&mut buf)?;
         std::fs::write(&destino, &buf)?;
         #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; let _ = std::fs::set_permissions(&destino, std::fs::Permissions::from_mode(0o755)); }
+    }
+    Ok(())
+}
+
+fn extraer_tgz(ruta: &Path, dir: &Path) -> Result<()> {
+    let mut a = tar::Archive::new(flate2::read::GzDecoder::new(std::fs::File::open(ruta)?));
+    for e in a.entries()? {
+        let mut e = e?;
+        if !e.header().entry_type().is_file() { continue; }
+        let Some(nombre) = e.path()?.file_name().map(|n| n.to_owned()) else { continue };
+        let destino = dir.join(nombre);
+        let mut buf = Vec::new(); e.read_to_end(&mut buf)?;
+        std::fs::write(&destino, &buf)?;
+        #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; let _ = std::fs::set_permissions(&destino, std::fs::Permissions::from_mode(0o755)); }
+    }
+    Ok(())
+}
+
+/// Convierte `entrada` en SVG. `fiel` = más colores y degradados (archivo más pesado); si no, colores planos.
+pub fn vectorizar(base: &Path, entrada: &Path, salida: &Path, fiel: bool) -> Result<()> {
+    if !instalado(base, "vtracer") { return Err(anyhow!("Falta descargar el módulo «Convertir a vector»")); }
+    if !entrada.exists() { return Err(anyhow!("no encuentro la imagen")); }
+    let mut c = std::process::Command::new(exe_vt(base));
+    c.arg("-i").arg(entrada).arg("-o").arg(salida).args(["-m", "spline"]);
+    if fiel { c.args(["-f", "3", "-p", "8", "-g", "8"]); } else { c.args(["-f", "8", "-p", "6", "-g", "16"]); }
+    #[cfg(windows)] { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
+    let o = c.output()?;
+    if !o.status.success() || !salida.exists() {
+        let t = String::from_utf8_lossy(&o.stderr);
+        return Err(anyhow!("no se pudo convertir a vector: {}", t.lines().last().unwrap_or("error desconocido")));
     }
     Ok(())
 }
@@ -122,7 +167,7 @@ mod pruebas {
         assert!(!instalado(&d, "realesrgan")); assert!(mejorar(&d, Path::new("x.png"), Path::new("y.png")).is_err());
         assert!(instalar(&d, "otro", |_, _| {}).is_err());
     }
-    /// Prueba real con internet: ATRAPA_PRUEBA_RED=1 ATRAPA_ZIP=x.zip ATRAPA_IMG=y.png cargo test ia_real -- --nocapture
+    /// Prueba real con internet: ATRAPA_PRUEBA_RED=1 ATRAPA_TGZ=v.tar.gz ATRAPA_ZIP=x.zip ATRAPA_IMG=y.png cargo test ia_real -- --nocapture
     #[test] fn ia_real() {
         if std::env::var("ATRAPA_PRUEBA_RED").is_err() { return; }
         let d = std::env::temp_dir().join("atr_ia_real"); let _ = std::fs::remove_dir_all(&d);
@@ -133,5 +178,10 @@ mod pruebas {
         mejorar(&d, Path::new(&ent), &sal).unwrap();
         assert!(std::fs::metadata(&sal).unwrap().len() > 1000);
         borrar(&d, "realesrgan").unwrap(); assert!(!instalado(&d, "realesrgan"));
+        let tz = d.join("v.tar.gz"); std::fs::create_dir_all(&d).unwrap(); std::fs::copy(std::env::var("ATRAPA_TGZ").unwrap(), &tz).unwrap();
+        desde_zip(&d, "vtracer", &tz).unwrap(); assert!(instalado(&d, "vtracer"));
+        let svg = d.join("s.svg"); vectorizar(&d, Path::new(&ent), &svg, false).unwrap();
+        assert!(std::fs::read_to_string(&svg).unwrap().contains("<svg"));
+        let svg2 = d.join("s2.svg"); vectorizar(&d, Path::new(&ent), &svg2, true).unwrap(); assert!(svg2.exists());
     }
 }
