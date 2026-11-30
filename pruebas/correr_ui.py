@@ -55,6 +55,9 @@ PRUEBAS = {
     "ia_modelos.py": ["paquete detectado: True","derecha opaca: True","fuera intacto: True","ventana: borró y ofrece guardar: True","errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }
+# Pruebas que dependen de la tarjeta gráfica: en el servidor de GitHub (sin GPU) solo avisan.
+INFORMATIVAS = {"rigs3d.py"}
+
 def servidor_listo():
     try: urllib.request.urlopen("http://localhost:8765/index.html", timeout=2); return True
     except Exception: return False
@@ -77,7 +80,9 @@ def main():
             ok = r.returncode == 0 and "Traceback" not in salida and not faltan
             print(("OK   " if ok else "FALLA"), nombre, f"({time.time()-t0:.0f} s)", "" if ok else f"faltan: {faltan}")
             if not ok:
-                fallos.append(nombre); print(salida[-1500:])
+                print(salida[-1500:])
+                if nombre in INFORMATIVAS and os.environ.get("CI"): print("AVISO", nombre, "es informativa en el servidor de GitHub (sin GPU): no frena la publicación"); continue
+                fallos.append(nombre)
     finally:
         if srv: srv.terminate()
     print(f"\n{len(elegidas)-len(fallos)} de {len(elegidas)} pruebas buenas")
