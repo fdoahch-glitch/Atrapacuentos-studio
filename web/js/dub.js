@@ -49,7 +49,7 @@ async function attach(ln,blob){
   const end=ln.t0+au.dur+.3;if(end>(w.dur||6)){w.dur=Math.min(120,Math.ceil(end));}
   S().changed();
 }
-function dump(){const o={};if(AUD[MK]&&S().proj.musica)o[MK]=AUD[MK].data;for(const w of S().proj.mundos)for(const l of lines(w))if(AUD[l.id])o[l.id]=AUD[l.id].data;return Object.keys(o).length?o:undefined;}
+function dump(){const o={};const P=S()&&S().proj;if(!P)return o;if(AUD[MK]&&P.musica)o[MK]=AUD[MK].data;for(const w of P.mundos)for(const l of lines(w))if(AUD[l.id])o[l.id]=AUD[l.id].data;return Object.keys(o).length?o:undefined;}
 async function load(map){if(!map)return;for(const id in map){try{await setAudio(id,map[id]);idbPut(id,map[id]);}catch(e){}}}
 async function restore(){
   if(!AUD[MK]&&S().proj.musica){const d=await idbGet(MK);if(d){try{await setAudio(MK,d);}catch(e){}}}
