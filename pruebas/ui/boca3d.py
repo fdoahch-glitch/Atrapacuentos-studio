@@ -15,7 +15,7 @@ JS="""async(ids)=>{
   const r=await B.SceneLoader.ImportMeshAsync('','',c.url,sc,null,'.glb');const root=r.meshes[0];
   const bo=Boca3D.preparar(B,r);info[c.id]=bo?{cabeza:bo.cabeza,v:bo.vertices}:null;
   root.rotation=new B.Vector3(0,0,0);const pv=new B.TransformNode('pv',sc);root.parent=pv;pv.rotation.y=(c.ry||0)*Math.PI/180;
-  r.animationGroups.forEach(x=>x.stop());const g0=null;
+  r.animationGroups.forEach(x=>x.stop());const g0=null;{const w=r.animationGroups.find(x=>x.name==='Walk')||r.animationGroups.find(x=>/idle/i.test(x.name));if(c.url.includes('huellas')&&w){w.start(false,1,w.from,w.to,false);w.pause();w.goToFrame(w.from);}}
   const bb=root.getHierarchyBoundingVectors(true),w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),hh=bb.max.y-bb.min.y,sz=Math.max(w,hh),dist=sz/(2*Math.tan(cam.fov/2))*1.1;
   const ctr=new B.Vector3((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2);
   let hc=ctr,dd=dist;if(bo){if(g0){g0.pause();g0.goToFrame(g0.from);}E.beginFrame();sc.render();E.endFrame();const tn=bo.hueso.getTransformNode&&bo.hueso.getTransformNode();if(tn){tn.computeWorldMatrix(true);hc=tn.getAbsolutePosition().clone();}else{const hp=bo.hueso.getAbsolutePosition(),mw=r.meshes.find(m=>m.skeleton).getWorldMatrix();hc=B.Vector3.TransformCoordinates(hp,mw);}dd=dist*.42;}
