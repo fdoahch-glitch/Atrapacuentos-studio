@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 D=os.path.dirname(__file__);IDS=sys.argv[1].split(",") if len(sys.argv)>1 else None
 JS="""async(ids)=>{
  Inicio.cerrar();const P=Studio.newProj({tipo:'animacion',estilo:'3d',lienzo:{fmt:'16:9',base:720,fps:30}});await Studio.importText(JSON.stringify(P));await new Promise(r=>setTimeout(r,600));
- const cat=await (await fetch('assets/catalogo3d.json')).json(),L=cat.filter(c=>c.id.startsWith('m3d_rig_')&&(!ids||ids.includes(c.id)));
+ const cat=await (await fetch('assets/catalogo3d.json')).json(),L=cat.filter(c=>c.id.startsWith(window.__PF||'m3d_rig_')&&(!ids||ids.includes(c.id)));
  Studio.serie.proj().estilo='3d';Studio.rerender();
  for(let i=0;i<60&&!GPUEsc.activo;i++)await new Promise(r=>setTimeout(r,200));
  const cv=document.getElementById('cv'),cols=4,W=320,H=180,out=document.createElement('canvas');out.width=W*cols;out.height=H*Math.ceil(L.length/cols);const g=out.getContext('2d');
@@ -35,6 +35,7 @@ async def main():
     pg.on("console",lambda m:errs.append(m.text[:200]) if m.type=="warning" and "rig" in m.text.lower() else None)
     await pg.add_init_script("try{localStorage.atr_tutorial=1}catch(e){}")
     await pg.goto("http://localhost:8765/index.html");await pg.wait_for_function("window.__serieReady",timeout=60000);await pg.wait_for_timeout(800)
+    await pg.evaluate("window.__PF=%s"%json.dumps(os.environ.get("PREFIX","m3d_rig_")))
     info=await pg.evaluate(JS,IDS)
     open(os.path.join(D,"rigs3d.png"),"wb").write(base64.b64decode((await pg.evaluate("window.__g")).split(",")[1]))
     if os.environ.get("MINI"):

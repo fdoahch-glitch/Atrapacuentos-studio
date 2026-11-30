@@ -18,7 +18,7 @@ JS="""async(ids)=>{
   r.animationGroups.forEach(x=>x.stop());const g0=null;
   const bb=root.getHierarchyBoundingVectors(true),w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),hh=bb.max.y-bb.min.y,sz=Math.max(w,hh),dist=sz/(2*Math.tan(cam.fov/2))*1.1;
   const ctr=new B.Vector3((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2);
-  let hc=ctr,dd=dist;if(bo){if(g0){g0.pause();g0.goToFrame(g0.from);}E.beginFrame();sc.render();E.endFrame();const hp=bo.hueso.getAbsolutePosition(),mw=r.meshes.find(m=>m.skeleton).getWorldMatrix();hc=B.Vector3.TransformCoordinates(hp,mw);dd=dist*.42;}
+  let hc=ctr,dd=dist;if(bo){if(g0){g0.pause();g0.goToFrame(g0.from);}E.beginFrame();sc.render();E.endFrame();const tn=bo.hueso.getTransformNode&&bo.hueso.getTransformNode();if(tn){tn.computeWorldMatrix(true);hc=tn.getAbsolutePosition().clone();}else{const hp=bo.hueso.getAbsolutePosition(),mw=r.meshes.find(m=>m.skeleton).getWorldMatrix();hc=B.Vector3.TransformCoordinates(hp,mw);}dd=dist*.42;}
   for(let k=0;k<2;k++){if(bo)bo.abrir(window.__K!=null?window.__K[k]:(k?1:0));cam.position.set(hc.x,hc.y,hc.z-dd);cam.setTarget(hc);
    for(let i=0;i<8;i++){if(g0){g0.pause();g0.goToFrame(g0.from);}E.beginFrame();sc.render();E.endFrame();await new Promise(q=>setTimeout(q,30));}
    g.drawImage(cv,((n%2)*2+k)*260,Math.floor(n/2)*190);}

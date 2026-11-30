@@ -338,5 +338,53 @@
   "lic": "CC0 · Mesh2Motion",
   "ry": 90,
   "boca": false
+ },
+ {
+  "id": "m3d_hu_gonkoken",
+  "n": "Gonkoken",
+  "cat": "Chilenos",
+  "url": "assets/huellas/gonkoken.glb",
+  "anim": "Walk",
+  "lic": "Propio · libro Huellas",
+  "ry": 0
+ },
+ {
+  "id": "m3d_hu_atacama_titan",
+  "n": "Atacama Titán",
+  "cat": "Chilenos",
+  "url": "assets/huellas/atacama_titan.glb",
+  "anim": "Walk",
+  "lic": "Propio · libro Huellas",
+  "ry": 0,
+  "boca": false
+ },
+ {
+  "id": "m3d_hu_stegourus",
+  "n": "Stegourus",
+  "cat": "Chilenos",
+  "url": "assets/huellas/stegourus.glb",
+  "anim": "Walk",
+  "lic": "Propio · libro Huellas",
+  "ry": 0,
+  "boca": false
+ },
+ {
+  "id": "m3d_hu_chilesaurio",
+  "n": "Chilesaurio",
+  "cat": "Chilenos",
+  "url": "assets/huellas/chilesaurio.glb",
+  "anim": "Walk",
+  "lic": "Propio · libro Huellas",
+  "ry": 0,
+  "boca": false
+ },
+ {
+  "id": "m3d_hu_arackar",
+  "n": "Arackar",
+  "cat": "Chilenos",
+  "url": "assets/huellas/arackar.glb",
+  "anim": "Walk",
+  "lic": "Propio · libro Huellas",
+  "ry": -90
  }
 ]

@@ -383,7 +383,7 @@ function renderLib(){
           gg.appendChild(tile(im,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id));}}}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
-      for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"],["Rigs","🦴 Rigs con muchas animaciones (CC0 · Mesh2Motion)"]]){
+      for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"],["Chilenos","🦕 Dinosaurios chilenos · libro Huellas"],["Rigs","🦴 Rigs con muchas animaciones (CC0 · Mesh2Motion)"]]){
         const its=L.filter(m=>m.cat===c);if(!its.length)continue;sec(tt);const gg=grid();
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas3d/"+m.id+".webp";im.loading="lazy";
           gg.appendChild(tile(im,m.n+" 3D",()=>addModelo3d(m),"act:m3d:"+m.id));}}});
