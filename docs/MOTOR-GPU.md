@@ -43,3 +43,8 @@ Se cambia en **💾 Proyecto → Motor gráfico**: *Clásico*, *GPU · WebGL2* o
 - WebGPU: el motor se crea, pero no se pudo ejecutar la escena completa en el entorno de desarrollo.
 - Velocidad: con GPU simulada no hay números válidos. Compara en tu PC exportando lo mismo con *Clásico* y con *GPU*
   (el informe de la exportación muestra los cuadros por segundo).
+
+## Piezas Babylon añadidas (bundle 4,7 MB, antes 2,9 MB)
+`window.BabylonMotor` ahora incluye: ParticleSystem / GPUParticleSystem / SolidParticleSystem, DefaultRenderingPipeline (bloom, DOF, FXAA, grano, aberración cromática, sharpen, viñeta, ColorCurves), SSAO2, Lens, MotionBlur, rayos volumétricos, GlowLayer, HighlightLayer, GizmoManager, cámaras (ArcRotate, Follow, Universal), luces y sombras, SpriteManager, PBR/Node/Cell(toon)/Fire/Water/Sky/Gradient/Fur, texturas (ruido, video, render target, cubo), animación (grupos, easings), huesos (IK, LookAt), morph targets, curvas/tubos/decals (MeshBuilder), instancias, SceneOptimizer, exportar GLB (GLTF2Export), loaders OBJ/STL, GUI 2D y física Havok.
+Havok va aparte: `web/vendor/havok/havok.js` + `HavokPhysics.wasm` (`npm run build:havok`). Uso: `const H=await HavokPhysics({locateFile:()=>"vendor/havok/HavokPhysics.wasm"}); scene.enablePhysics(g,new BabylonMotor.HavokPlugin(true,H))`.
+Reconstruir: `cd herramientas/babylon && npm ci && npm run build:motor && npm run build:havok`. Prueba: `pruebas/ui/babylon_extras.py`.

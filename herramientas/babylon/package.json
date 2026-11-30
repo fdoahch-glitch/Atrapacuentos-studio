@@ -5,12 +5,16 @@
   "description": "Empaqueta Babylon.js para usarlo sin internet dentro del programa.",
   "scripts": {
     "build:etapa1": "esbuild src/etapa1.js --bundle --minify --format=iife --target=chrome120 --outfile=../../pruebas/gpu/babylon-etapa1.js",
-    "build:motor": "esbuild src/motor.js --bundle --minify --format=iife --target=chrome120 --outfile=../../web/vendor/babylon-motor.js"
+    "build:motor": "esbuild src/motor.js --bundle --minify --format=iife --target=chrome120 --outfile=../../web/vendor/babylon-motor.js",
+    "build:havok": "esbuild src/havok.js --bundle --minify --format=iife --target=chrome120 --outfile=../../web/vendor/havok/havok.js"
   },
   "dependencies": {
     "@babylonjs/core": "8.56.2",
     "@babylonjs/loaders": "^8.56.2",
-    "@babylonjs/materials": "8.56.2"
+    "@babylonjs/materials": "8.56.2",
+    "@babylonjs/gui": "8.56.2",
+    "@babylonjs/serializers": "8.56.2",
+    "@babylonjs/havok": "1.3.14"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
