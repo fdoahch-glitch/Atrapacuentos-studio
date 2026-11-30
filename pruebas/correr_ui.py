@@ -33,6 +33,7 @@ PRUEBAS = {
     "fondo_editable.py": ["panel Editar fondo: True | momento: noche | cielo: #ff00aa | árboles: 2", "cielos distintos: True", "motor GPU activo: True", "errores: []"],
     "agregar_personaje.py": ["cuadrúpedo detectado: True | bípedo detectado: True | serpiente detectada: True", "editor abre con tipo y color: True", "errores: []"],
     "rigs3d.py": ["rigs con modelo visible y lista de animaciones: 16 de 16", "rigs que se mueven entre cuadros: 16 de 16", "errores: []"],
+    "modulos_ia.py": ["botón en Ayuda: True", "antes de descargar: True", "después de descargar: True", "mejorar: True True", "quitar vuelve a pedir descarga: True", "errores: []"],
     "dino_toon.py": ["vistas con dibujo: 8 de 8", "la boca cambia el dibujo: True | camina cambia el dibujo: True", "errores: []"],
     "boca3d.py": ["slider Boca abierta: True | píxeles que cambian al abrir: True", "errores: []"],
     "gl2d.py": ["figuras: 12", "distintas: ninguna", "errores: []"],

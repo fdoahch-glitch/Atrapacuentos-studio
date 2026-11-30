@@ -152,11 +152,46 @@ async fn instalar_actualizacion(app: AppHandle, url: String, archivo: String) ->
     tauri::async_runtime::spawn_blocking(move || atrapa_core::actualizar::descargar(&url, &d2, |n, t| { let _ = ap.emit("actualizar-progreso", serde_json::json!({"n": n, "total": t})); }).map_err(|x| x.to_string())).await.map_err(e)??;
     #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; let _ = std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o755)); }
     if nombre.to_lowercase().ends_with(".deb") { tauri_plugin_opener::reveal_item_in_dir(&dest).map_err(e)?; return Ok(()); }
-    std::process::Command::new(&dest).spawn().map_err(e)?;
+    // En Windows el instalador puede pedir permiso de administrador: se abre con el sistema (como un doble clic), no como proceso hijo.
+    if let Err(x1) = tauri_plugin_opener::open_path(&dest, None::<&str>) {
+        std::process::Command::new(&dest).spawn().map_err(|x2| format!("no pude abrir el instalador ({x1}; {x2}). Está guardado en {}", dest.display()))?;
+    }
     let ap2 = app.clone();
     std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_millis(900)); ap2.exit(0); });
     Ok(())
 }
+
+// ---------- Módulos de IA (se descargan a pedido y quedan guardados en el PC) ----------
+#[derive(Serialize)]
+struct IaEstado { id: String, nombre: String, detalle: String, licencia: String, mb: u32, instalado: bool }
+#[tauri::command]
+async fn ia_lista(app: AppHandle) -> R<Vec<IaEstado>> {
+    let base = carpeta_datos(&app);
+    Ok(atrapa_core::ia::MODULOS.iter().map(|m| IaEstado { id: m.id.into(), nombre: m.nombre.into(), detalle: m.detalle.into(), licencia: m.licencia.into(), mb: m.mb, instalado: atrapa_core::ia::instalado(&base, m.id) }).collect())
+}
+#[tauri::command]
+async fn ia_instalar(app: AppHandle, id: String) -> R<()> {
+    let base = carpeta_datos(&app); let ap = app.clone(); let id2 = id.clone();
+    tauri::async_runtime::spawn_blocking(move || atrapa_core::ia::instalar(&base, &id2, |n, t| { let _ = ap.emit("ia-progreso", serde_json::json!({"id": id2, "n": n, "total": t})); }).map_err(|x| x.to_string())).await.map_err(e)?
+}
+#[tauri::command]
+async fn ia_borrar(app: AppHandle, id: String) -> R<()> { atrapa_core::ia::borrar(&carpeta_datos(&app), &id).map_err(e) }
+#[tauri::command]
+async fn ia_elegir_imagen(app: AppHandle) -> R<Option<String>> {
+    let Some(p) = app.dialog().file().add_filter("Imagen", &["png", "jpg", "jpeg", "webp"]).set_title("Elige la imagen a mejorar").blocking_pick_file() else { return Ok(None) };
+    Ok(Some(p.into_path().map_err(e)?.to_string_lossy().into()))
+}
+/// Sube ×4 la resolución y guarda «nombre_x4.png» junto a la original. Devuelve la ruta nueva.
+#[tauri::command]
+async fn ia_mejorar(app: AppHandle, entrada: String) -> R<String> {
+    let base = carpeta_datos(&app); let ent = PathBuf::from(&entrada);
+    let nombre = ent.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "imagen".into());
+    let sal = ent.with_file_name(format!("{nombre}_x4.png"));
+    let s2 = sal.clone();
+    tauri::async_runtime::spawn_blocking(move || atrapa_core::ia::mejorar(&base, &ent, &s2).map_err(|x| x.to_string())).await.map_err(e)??;
+    Ok(sal.to_string_lossy().into())
+}
+
 /// Abre una página de GitHub en el navegador (solo direcciones de github.com).
 #[tauri::command]
 fn abrir_enlace(app: AppHandle, url: String) -> R<()> {
@@ -253,7 +288,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto])
+        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar])
         .build(tauri::generate_context!())
         .expect("no se pudo abrir Atrapacuentos Studio")
         .run(|app, ev| {
