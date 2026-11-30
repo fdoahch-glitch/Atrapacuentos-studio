@@ -85,7 +85,7 @@ function doRender(){
   const elegidos=soloSel&&S().quedan?new Set(S().quedan().map(i=>i.uid)):null;
   const vis=sc.items.filter(i=>elegidos&&elegidos.size?elegidos.has(i.uid):(i.kind==='actor'||S().sel===i.uid||(i.kf&&i.kf.length))).sort((a,b)=>(b.kind==='actor')-(a.kind==='actor'));
   for(const it of vis){
-    const r=row((it.kind==="actor"?"🎭 ":it.kind==="deco"?"🌳 ":"🖼 ")+esc(S().itemName(it)),W,it);
+    const r=row((it.kind==="actor"||it.kind==="poses"?"🎭 ":it.kind==="deco"?"🌳 ":"🖼 ")+esc(S().itemName(it)),W,it);
     if(S().sel===it.uid)r.row.classList.add("sel");
     /* caminata */
     if(it.go){const a=it.go.t0||0,b=it.go.t1||a+3,g=el("div","blk go","🚶 camina");g.style.cssText=`left:${a*pps}px;width:${Math.max(16,(b-a)*pps)}px;background:${COL.go}`;

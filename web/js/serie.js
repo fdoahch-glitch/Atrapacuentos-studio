@@ -247,6 +247,10 @@ function drawItemIn(g,sc,it,t,cam,sx,opt){
   }else if(it.kind==="img"){
     const o=IMG[it.ref];if(!o||!o.ok)return;const pr=proj.imgs[it.ref]||{};let im=o.img;if(o.fr&&o.fr.length){const f=o.fr[Math.floor(t*(pr.fps||8))%o.fr.length];if(f&&f.complete&&f.naturalWidth)im=f;}const hh=(it.h0||300)*k,ww=hh*im.width/im.height;
     const rot=it.mov==="mecer"?.03*Math.sin(TAU*.4*t):0;g.translate(X,Y);if(rot+P.r)g.rotate(rot+P.r);{const L=it.rel&&!(o.fr&&o.fr.length)?capasDe(it.ref):null;if(L)drawRelieve(g,L,-ww/2,-hh,ww,hh,it.rel,t,cam);else g.drawImage(im,-ww/2,-hh,ww,hh);}bb={x:X-ww/2,y:Y-hh,w:ww,h:hh};
+  }else if(it.kind==="poses"&&window.ActorPoses){
+    /* dibujo por poses: girar cambia de vista, camina con sus pasos y la boca sigue el doblaje */
+    let wk=P.walk;if(it.go){const a=it.go.t0||0,b=Math.max(a+.1,it.go.t1||a+3);wk*=clamp(Math.min(t-a,b-t)/.4,0,1);}
+    bb=ActorPoses.draw(g,it,{X,Y,k,t:t+hash(it.uid)%7,wk,fl:(it.flip?-1:1)*P.dir,speak:it.dubLv||0});
   }else if(it.kind==="modelo3d"){
     /* sin el motor GPU un modelo 3D no se puede dibujar: se muestra una caja con su nombre para poder moverlo igual */
     const hh=(it.h0||360)*k,ww=hh*.6,m=(proj.modelos&&proj.modelos[it.ref])||{};
@@ -338,6 +342,7 @@ async function thumbActor(def){
 function addAt(item){
   const sc=curScene();item.uid=uid();sc.items.push(item);sel=item.uid;changed();renderProps();say("Agregado. Arrástralo para moverlo; la esquina naranja cambia el tamaño.");
 }
+function addPoses(){if(!window.ActorPoses)return;const n=curScene().items.filter(i=>i.kind==="poses").length;addAt(Object.assign(ActorPoses.nuevo(),{x:Math.round(UW()*.3+(n*UW()*.2)%(UW()*.5)),y:650}));}
 function addActor(ref,nombre,pal){
   const n=curScene().items.filter(i=>i.kind==="actor").length;
   addAt({kind:"actor",ref,ficha:{nombre:nombre||"Personaje"},x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:60,flip:0,pal:pal||undefined,paso:1});
@@ -381,6 +386,7 @@ function renderLib(){
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas_cat/"+m.id+".webp";im.loading="lazy";
           im.onerror=()=>{im.onerror=null;im.removeAttribute("src");Creador.miniatura({tipo:m.tipo,ref:"cr:"+m.tipo,pal:m.pal}).then(cv=>{im.src=cv.toDataURL();}).catch(()=>{});};
           gg.appendChild(tile(im,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id));}}}
+    if(window.ActorPoses){sec("🦕 Dinosaurios chilenos · dibujo (varios ángulos, con boca)");const gp=grid();const im=document.createElement("img");im.src="assets/arackar/w/p03.webp";gp.appendChild(tile(im,"Arackar",()=>addPoses(),"act:poses:arackar"));}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
       for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"],["Chilenos","🦕 Dinosaurios chilenos · libro Huellas"],["Rigs","🦴 Rigs con muchas animaciones (CC0 · Mesh2Motion)"]]){
@@ -442,12 +448,13 @@ function renderProps(){
 function bind(P,sel2,ev,fn){const e=P.querySelector(sel2);if(e)e[ev]=fn;return e;}
 function itemPanel(P,it){
   const sp=it.kind==="deco"?SPD[it.ref]:null,def=it.kind==="actor"?defOf(it):null;
-  const nm=it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="modelo3d"?"🧊 "+((proj.modelos[it.ref]||{}).n||"Modelo 3D"):sp?sp.n:(proj.imgs[it.ref]||{}).n||"Imagen";
+  const nm=it.kind==="actor"||it.kind==="poses"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="modelo3d"?"🧊 "+((proj.modelos[it.ref]||{}).n||"Modelo 3D"):sp?sp.n:(proj.imgs[it.ref]||{}).n||"Imagen";
   let h=`<h3>${esc(nm)}</h3><div class="sub">Arrastra en el cuadro para moverlo.</div>`;
   if(it.kind==="actor"&&window.Creador&&(it.ref.startsWith("hum:")||it.ref.startsWith("cr:")))h+=`<div class="card"><h4>🧬 Creador de personajes</h4><div class="btns"><button id="pCrea" class="pri">🧬 Editar en el creador</button></div><div class="sub" style="font-size:11px;opacity:.7">Cambia la cabeza, el cuerpo, la ropa, los colores y las texturas de este personaje.</div></div>`;
   if(it.kind==="actor"&&(proj.estilo==="25d"||proj.estilo==="hibrido"))h+=`<div class="card"><h4>🎞 Profundidad 2,5D</h4><div class="row"><span>Giro</span><input id="pY25" type="range" min="0" max="60" value="${it.yaw||0}"></div><div class="sub" style="font-size:11px;opacity:.7">Las piezas se separan por capas (patas lejanas atrás, cabeza adelante) y el personaje se siente con volumen al girar.</div></div>`;
   if(it.kind==="actor"&&it.ref.startsWith("cr:")&&(proj.estilo==="3d"||proj.estilo==="hibrido")){const vs=[["perfil","Perfil"],["tres_cuartos","¾"],["frente","Frente"],["espalda","Espalda"]];
     h+=`<div class="card"><h4>🧊 Vista 3D</h4><select id="pV3" style="width:100%;padding:7px;border-radius:8px;background:#12141c;color:#fff;border:1px solid #343a58">${proj.estilo==="hibrido"?`<option value="" ${it.vista3d?"":"selected"}>Dibujo 2D</option>`:""}${vs.map(([v,n])=>`<option value="${v}" ${(it.vista3d||(proj.estilo==="3d"?"perfil":""))===v?"selected":""}>${n}</option>`).join("")}</select><div class="sub" style="font-size:11px;opacity:.7">Es el mismo personaje, armado en 3D con sus mismos colores y rasgos.</div></div>`;}
+  if(it.kind==="poses"&&window.ActorPoses)h+=ActorPoses.panel(it);
   if(it.kind==="actor")h+=`<div class="card"><h4>👤 Nombre (sale en el estudio de grabación)</h4><input id="pNom" type="text" value="${esc(nm)}" style="width:100%;background:#12141c;border:1px solid #343a58;color:#fff;border-radius:8px;padding:7px"></div>`;
   h+=`<div class="card"><h4>📐 Tamaño y lugar</h4>${row("Tamaño",`<input id="pS" type="range" min="10" max="400" value="${Math.round((it.s||1)*100)}">`)}
    ${row("Lejos ↔ Cerca",`<input id="pD" type="range" min="0" max="100" value="${it.d==null?60:it.d}">`)}
@@ -534,6 +541,7 @@ function itemPanel(P,it){
   {const r3=bind(P,"#m3R","oninput",e=>setv("ry",+e.target.value));if(r3)r3.onchange=ch;const v3=bind(P,"#m3V","oninput",e=>setv("vel",e.target.value/100));if(v3)v3.onchange=ch;bind(P,"#m3A","onchange",e=>{it.anim=e.target.value;ch();});}
   const d=bind(P,"#pD","oninput",e=>setv("d",+e.target.value));if(d)d.onchange=ch;
   const o=bind(P,"#pO","oninput",e=>setv("op",e.target.value/100));if(o)o.onchange=ch;
+  if(it.kind==="poses"&&window.ActorPoses)ActorPoses.enlazar(P,it,{changed:()=>changed(),renderProps,redraw:draw});
   bind(P,"#pF","onclick",()=>{it.flip=it.flip?0:1;ch();renderProps();});bind(P,"#pFr","onclick",()=>{it.d=Math.min(100,Math.max(...curScene().items.map(i=>i.d==null?60:i.d))+1);ch();renderProps();});
   bind(P,"#pAt","onclick",()=>{it.d=Math.max(0,Math.min(...curScene().items.map(i=>i.d==null?60:i.d))-1);ch();renderProps();});
   bind(P,"#gOn","onclick",()=>{it.go={x1:clamp(it.x+320,60,1220),y1:it.y,t0:0,t1:Math.max(3,curScene().dur-1)};ch();renderProps();});
@@ -602,7 +610,7 @@ async function ambiente(sc,k,v){
   await Dub.setAudio(id,d);Dub.idbPut(id,d);ls.push({id,txt:"",quien:"",t0:0,sfx:true,amb:true,nombre:"Ambiente: "+fx.nombre,voz:true});
   sc.amb={k,v:vol};changed();say("Ambiente listo: dale ▶ para oírlo.");
 }
-function nombreItem(it){if(it.kind==="actor")return (it.ficha&&it.ficha.nombre)||"Personaje";if(it.kind==="img")return ((proj.imgs[it.ref]||{}).n)||"Imagen";if(it.kind==="deco")return "Decoración "+(it.ref||"");return it.kind||"Elemento";}
+function nombreItem(it){if(it.kind==="actor"||it.kind==="poses")return (it.ficha&&it.ficha.nombre)||"Personaje";if(it.kind==="img")return ((proj.imgs[it.ref]||{}).n)||"Imagen";if(it.kind==="deco")return "Decoración "+(it.ref||"");return it.kind||"Elemento";}
 function multiPanel(P){
   const g=grupo();
   P.innerHTML=`<h3>${g.length} elementos elegidos</h3><div class="sub">Shift o Ctrl + clic suma o quita. Arrastra uno y se mueven todos.</div>
@@ -856,6 +864,7 @@ function wire(){
     if(k==="dec")addDeco(id,Math.round(p.x),Math.round(p.y));else if(k==="img")addImg(id,Math.round(p.x),Math.round(p.y));
     else if(k==="act"&&id.startsWith("creado:")&&window.Creador){if(Creador.agregar(id.slice(7))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
     else if(k==="act"&&id.startsWith("cat:")){if(window.Catalogo&&Catalogo.agregar(id.slice(4))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
+    else if(k==="act"&&id==="poses:arackar"){addPoses();const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();draw();}}
     else if(k==="act"&&id.startsWith("m3d:")){cat3d().then(L=>{const mm=(L||[]).find(x=>x.id===id.slice(4));if(mm){addModelo3d(mm);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});}
     else if(k==="act"){addActor(id,id==="dino_nino"?"Dino y niño":(A.HUM_PRE[id.replace("hum:","")]||{n:"Personaje"}).n.split(" ")[0]);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});
   window.addEventListener("keydown",e=>{
@@ -880,10 +889,11 @@ const engine={fijar(W,H){fijo={W,H};const c=$("cv");c.width=W;c.height=H;},solta
 function fitCanvas(){const c=$("cv");if(!c||Studio.exporting||fijo)return;const dpr=Math.min(2,window.devicePixelRatio||1)*(window.PrevQ||1),w=Math.max(320,Math.round(c.clientWidth*dpr/2)*2);const h=Math.round(w*UH()/UW());if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}
 function aplicarLienzo(){const f=$("frame");if(!f||!proj)return;const a=UW()/UH();f.style.aspectRatio=UW()+" / "+UH();f.style.setProperty("--asp",a);fitCanvas();}
 const Studio=window.Studio={proj:null,FORMATO,migrar,say,refit:()=>{fitCanvas();draw();},seleccion:()=>curItem(),recursos,grabarTrayecto,suavizarTrayecto,borrarTrayecto,grupoN:()=>grupo().length,gotoScene:i=>gotoScene(i),changed:()=>changed(),select:()=>{sel=null;renderProps();draw();},play:()=>play(false),playFrom:t=>play(false,t),get tNow(){return pv.t;},stopPlay:()=>stop(""),exporting:false,
-  get placed(){const sc=curScene();return sc?sc.items.filter(i=>i.kind==="actor"):[];},get playing(){return pv.on;},beginExport,cancelExport,totalSeconds,exportText,importText,
+  get placed(){const sc=curScene();return sc?sc.items.filter(i=>i.kind==="actor"||i.kind==="poses"):[];},get playing(){return pv.on;},beginExport,cancelExport,totalSeconds,exportText,importText,
   rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,addDeco,addModelo3d,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
 window.__atr2={engine};
-window.Serie={setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
+if(window.ActorPoses){ActorPoses.alCargar=()=>draw();ActorPoses.precargar();}
+window.Serie={setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="poses"?((it.ficha&&it.ficha.nombre)||"Personaje"):it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
 
 async function init(){
   if(!Rig.ok()){$("status").hidden=false;$("status").textContent="Este navegador no puede usar WebGL: actívalo para ver los personajes.";}
