@@ -893,7 +893,7 @@ const Studio=window.Studio={proj:null,FORMATO,migrar,say,refit:()=>{fitCanvas();
   get placed(){const sc=curScene();return sc?sc.items.filter(i=>i.kind==="actor"||i.kind==="poses"):[];},get playing(){return pv.on;},beginExport,cancelExport,totalSeconds,exportText,importText,
   rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,addDeco,addModelo3d,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
 window.__atr2={engine};
-if(window.ActorPoses){ActorPoses.alCargar=()=>draw();ActorPoses.precargar();}
+if(window.ActorPoses){ActorPoses.alCargar=()=>{try{if(proj&&proj.mundos)draw();}catch(e){}};ActorPoses.precargar();}
 window.Serie={subirUrl,setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="poses"?((it.ficha&&it.ficha.nombre)||"Personaje"):it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
 
 async function init(){
