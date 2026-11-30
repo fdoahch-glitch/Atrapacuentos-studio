@@ -1,0 +1,7 @@
+Pasar una hoja de poses de Gemini (una imagen con varias poses) a dibujos sueltos para ActorPoses:
+ 1) seg.py   separa cada pose de la hoja (componentes conectados) y borra las etiquetas.
+ 2) proc.py  recorta y ordena las poses en p01..pNN.
+ 3) enh2.py  quita el fondo blanco (recorte()) y sube la resolución con Real-ESRGAN (módulo de IA del Studio).
+Luego convertir a webp en web/assets/<especie>/w/ y registrar la especie con ActorPoses.registrar(id,{n,icono}).
+Las rutas de entrada/salida están escritas dentro de cada script (/tmp/arc/...): ajustarlas a la nueva hoja.
+Nota: scripts de trabajo, probados solo con la hoja del Arackar.

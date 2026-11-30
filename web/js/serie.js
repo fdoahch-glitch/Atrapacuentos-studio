@@ -342,7 +342,7 @@ async function thumbActor(def){
 function addAt(item){
   const sc=curScene();item.uid=uid();sc.items.push(item);sel=item.uid;changed();renderProps();say("Agregado. Arrástralo para moverlo; la esquina naranja cambia el tamaño.");
 }
-function addPoses(){if(!window.ActorPoses)return;const n=curScene().items.filter(i=>i.kind==="poses").length;addAt(Object.assign(ActorPoses.nuevo(),{x:Math.round(UW()*.3+(n*UW()*.2)%(UW()*.5)),y:650}));}
+function addPoses(esp){if(!window.ActorPoses)return;const n=curScene().items.filter(i=>i.kind==="poses").length;addAt(Object.assign(ActorPoses.nuevo(0,0,esp),{x:Math.round(UW()*.3+(n*UW()*.2)%(UW()*.5)),y:650}));}
 function addActor(ref,nombre,pal){
   const n=curScene().items.filter(i=>i.kind==="actor").length;
   addAt({kind:"actor",ref,ficha:{nombre:nombre||"Personaje"},x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:60,flip:0,pal:pal||undefined,paso:1});
@@ -386,7 +386,7 @@ function renderLib(){
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas_cat/"+m.id+".webp";im.loading="lazy";
           im.onerror=()=>{im.onerror=null;im.removeAttribute("src");Creador.miniatura({tipo:m.tipo,ref:"cr:"+m.tipo,pal:m.pal}).then(cv=>{im.src=cv.toDataURL();}).catch(()=>{});};
           gg.appendChild(tile(im,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id));}}}
-    if(window.ActorPoses){sec("🦕 Dinosaurios chilenos · dibujo (varios ángulos, con boca)");const gp=grid();const im=document.createElement("img");im.src="assets/arackar/w/p03.webp";gp.appendChild(tile(im,"Arackar",()=>addPoses(),"act:poses:arackar"));}
+    if(window.ActorPoses){sec("🦕 Dinosaurios chilenos · dibujo (varios ángulos, con boca)");const gp=grid();for(const e of ActorPoses.lista()){const im=document.createElement("img");im.src=e.icono;gp.appendChild(tile(im,e.n,()=>addPoses(e.id),"act:poses:"+e.id));}}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
       for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"],["Chilenos","🦕 Dinosaurios chilenos · libro Huellas"],["Rigs","🦴 Rigs con muchas animaciones (CC0 · Mesh2Motion)"]]){
@@ -864,7 +864,7 @@ function wire(){
     if(k==="dec")addDeco(id,Math.round(p.x),Math.round(p.y));else if(k==="img")addImg(id,Math.round(p.x),Math.round(p.y));
     else if(k==="act"&&id.startsWith("creado:")&&window.Creador){if(Creador.agregar(id.slice(7))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
     else if(k==="act"&&id.startsWith("cat:")){if(window.Catalogo&&Catalogo.agregar(id.slice(4))){const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}}
-    else if(k==="act"&&id==="poses:arackar"){addPoses();const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();draw();}}
+    else if(k==="act"&&id.startsWith("poses:")){addPoses(id.slice(6));const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();draw();}}
     else if(k==="act"&&id.startsWith("m3d:")){cat3d().then(L=>{const mm=(L||[]).find(x=>x.id===id.slice(4));if(mm){addModelo3d(mm);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});}
     else if(k==="act"){addActor(id,id==="dino_nino"?"Dino y niño":(A.HUM_PRE[id.replace("hum:","")]||{n:"Personaje"}).n.split(" ")[0]);const it=curItem();if(it){it.x=Math.round(p.x);it.y=Math.round(p.y);changed();}}});
   window.addEventListener("keydown",e=>{
