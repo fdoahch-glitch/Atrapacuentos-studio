@@ -150,12 +150,12 @@
    "nombre": "Recorte fino (BiRefNet lite)",
    "detalle": "Quita el fondo con bordes más limpios que el recorte actual.",
    "licencia": "MIT",
-   "mb": 115,
+   "mb": 224,
    "verificado": true,
    "archivos": [
     {
-     "url": "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model_fp16.onnx",
-     "destino": "onnx/model_fp16.onnx"
+     "url": "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model.onnx",
+     "destino": "onnx/model.onnx"
     }
    ]
   },

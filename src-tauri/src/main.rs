@@ -169,6 +169,13 @@ async fn paquetes_descargar(app: AppHandle, id: String) -> R<Vec<atrapa_core::pa
     let base = carpeta_datos(&app); let ap = app.clone();
     tauri::async_runtime::spawn_blocking(move || atrapa_core::paquetes::descargar(&base, &id, |p, a, n, t| { let _ = ap.emit("paq-progreso", serde_json::json!({"id": p, "archivo": a, "n": n, "total": t})); })).await.map_err(e)
 }
+/// Entrega los bytes de un modelo ya descargado (los usa la interfaz con onnxruntime-web).
+#[tauri::command]
+async fn paquetes_leer(app: AppHandle, id: String, archivo: String) -> R<Response> {
+    let ruta = atrapa_core::paquetes::ruta(&carpeta_datos(&app), &id, &archivo).map_err(e)?;
+    let b = tauri::async_runtime::spawn_blocking(move || std::fs::read(&ruta).map_err(|x| x.to_string())).await.map_err(e)??;
+    Ok(Response::new(b))
+}
 #[tauri::command]
 async fn paquetes_elegir_archivo(app: AppHandle, nombre: String) -> R<Option<String>> {
     let Some(p) = app.dialog().file().set_title(format!("Elige el archivo «{nombre}» que descargaste")).blocking_pick_file() else { return Ok(None) };
@@ -333,7 +340,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release])
+        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_leer, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release])
         .build(tauri::generate_context!())
         .expect("no se pudo abrir Atrapacuentos Studio")
         .run(|app, ev| {

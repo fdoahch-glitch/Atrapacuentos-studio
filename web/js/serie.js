@@ -430,6 +430,7 @@ function subirModelo(){
     r.readAsDataURL(file);};
   f.click();
 }
+function subirUrl(n,url,tipo){const id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,4);proj.imgs[id]={n:String(n||"imagen").slice(0,24),tipo:tipo||"elemento",url};loadImgs();renderLib();changed();say("Imagen guardada en tus imágenes.");return id;}
 function subirImg(tipo){
   const f=$("fUp");f.accept="image/*";f.multiple=true;f.onchange=async()=>{
     for(const file of f.files){const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file);});
@@ -893,7 +894,7 @@ const Studio=window.Studio={proj:null,FORMATO,migrar,say,refit:()=>{fitCanvas();
   rerender:()=>fullRender(),dim,newProj,setProject:p=>{setProj(p);changed(true);},loadAuto,aplicarLienzo,FMT,BASES,lienzoDe,get serie(){return {proj:()=>proj,defOf,addActor,addDeco,addModelo3d,IMG:()=>IMG,changed,renderLib,uid,loadImgs,say};},foto};
 window.__atr2={engine};
 if(window.ActorPoses){ActorPoses.alCargar=()=>draw();ActorPoses.precargar();}
-window.Serie={setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="poses"?((it.ficha&&it.ficha.nombre)||"Personaje"):it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
+window.Serie={subirUrl,setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="poses"?((it.ficha&&it.ficha.nombre)||"Personaje"):it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
 
 async function init(){
   if(!Rig.ok()){$("status").hidden=false;$("status").textContent="Este navegador no puede usar WebGL: actívalo para ver los personajes.";}

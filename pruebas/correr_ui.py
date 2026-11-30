@@ -52,6 +52,7 @@ PRUEBAS = {
     "babylon_extras.py": ["constructores: []","errores: []"],
     "look_gpu.py": ["GPU sigue activo: True","errores: []"],
     "paquetes_ia.py": ["nombra el que falló: True","agregar manual: True True","exportar: True","errores: []"],
+    "ia_modelos.py": ["paquete detectado: True","derecha opaca: True","fuera intacto: True","ventana: borró y ofrece guardar: True","errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }
 def servidor_listo():

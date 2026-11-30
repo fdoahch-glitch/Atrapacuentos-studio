@@ -9,3 +9,10 @@ Ventana «Módulos de IA» → sección **Modelos de IA (paquetes)**.
 
 Orígenes permitidos: huggingface.co, github.com y objects.githubusercontent.com. Para agregar un modelo nuevo basta una entrada en `catalogo_ia.json` (`url`, `destino`, `sha256` opcional). Entradas con `"verificado": false` tienen nombres de archivo supuestos y se marcan «enlace sin verificar» en pantalla.
 Pruebas: `cargo test -p atrapa-core paquetes` y `pruebas/ui/paquetes_ia.py`.
+
+## IAs ya conectadas al Studio
+- **Recorte fino (BiRefNet lite)**: si el paquete está descargado, al subir una imagen con fondo se usa en lugar del recorte ISNet. Si no, todo sigue como antes.
+- **Borrar objeto (LaMa)**: en el paquete «Borrar objetos» aparece «🧽 Borrar objeto…». Pintas lo que sobra y la IA rellena. Se puede agregar a «Mis imágenes» o descargar.
+- Depth Anything (relieve) ya existía en `core/src/relieve.rs`.
+Pruebas: `pruebas/ui/ia_modelos.py` usa modelos de juguete con las mismas entradas y salidas: comprueba la tubería, no la calidad de los modelos reales.
+Pendientes (necesitan código propio y modelos reales para probar): SAM 2 (recorte por clic), Kokoro/Piper (necesitan fonemizador), Whisper small, Demucs y DeepFilterNet (necesitan STFT), RIFE (ejecutable ncnn).

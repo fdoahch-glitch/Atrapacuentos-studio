@@ -33,6 +33,8 @@ fn sha_hex(ruta: &Path) -> Result<String> {
     sha256_archivo(ruta)
 }
 
+pub fn ruta(base: &Path, id: &str, archivo: &str) -> Result<PathBuf> { let d = destino_seguro(base, id, archivo)?; if d.exists() { Ok(d) } else { Err(anyhow!("el modelo {id}/{archivo} no está descargado")) } }
+
 pub fn lista(base: &Path) -> Vec<Estado> {
     paquetes().into_iter().map(|p| {
         let faltan: Vec<String> = p.archivos.iter().filter(|a| !destino_seguro(base, &p.id, &a.destino).map(|d| d.exists()).unwrap_or(false)).map(|a| a.destino.clone()).collect();

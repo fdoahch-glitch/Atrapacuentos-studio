@@ -21,6 +21,7 @@ const cv=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;r
 function tieneAlfa(img){const w=img.width||img.naturalWidth,h=img.height||img.naturalHeight,s=Math.min(1,160/Math.max(w,h)),c=cv(Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))),g=c.getContext("2d");g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<250)n++;return n/(d.length/4)>.02;}
 /* quita el fondo: devuelve un canvas RGBA del mismo tamaño */
 async function quitarFondo(img,prog){
+  if(window.IAM){const fino=await IAM.recorteFino(img,prog).catch(e=>{console.warn("Recorte fino:",e);return null;});if(fino)return fino;}
   const S=await modelo(prog),o=window.ort,w=img.width||img.naturalWidth,h=img.height||img.naturalHeight,R=1024;
   prog&&prog("Pensando qué es fondo y qué es personaje…");
   const c=cv(R,R),g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(img,0,0,R,R);const px=g.getImageData(0,0,R,R).data,n=R*R,f=new Float32Array(3*n);
@@ -77,5 +78,5 @@ async function rhubarb(audioBuffer,texto,prog){
 /* formas de Rhubarb → las 5 bocas del estudio (0 reposo, 1 a, 2 o, 3 e, 4 s/f) */
 const RMAP={A:0,X:0,B:3,C:1,D:1,E:2,F:2,G:4,H:3};
 function visDeCues(cues,n,hop,sr){const v=new Uint8Array(n);for(const c of cues){const k=RMAP[c.value]==null?0:RMAP[c.value],a=Math.max(0,Math.floor(c.start*sr/hop)),b=Math.min(n,Math.ceil(c.end*sr/hop));for(let i=a;i<b;i++)v[i]=k;}return v;}
-window.IA={ok,NOTA,quitarFondo,tieneAlfa,transcribir,rhubarb,visDeCues,precargar:modelo};
+window.IA={ort,ok,NOTA,quitarFondo,tieneAlfa,transcribir,rhubarb,visDeCues,precargar:modelo};
 })();
