@@ -51,6 +51,7 @@ PRUEBAS = {
     "catalogo.py": ["catálogo: 50 personajes", "con boca de visemas: 50", "fallas: []", "secciones en la biblioteca: 7", "errores: []"],
     "babylon_extras.py": ["constructores: []","errores: []"],
     "look_gpu.py": ["GPU sigue activo: True","errores: []"],
+    "paquetes_ia.py": ["nombra el que falló: True","agregar manual: True True","exportar: True","errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }
 def servidor_listo():

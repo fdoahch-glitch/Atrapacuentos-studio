@@ -4,3 +4,4 @@ pub mod relieve;
 pub mod autoguardado;
 pub mod actualizar;
 pub mod ia;
+pub mod paquetes;

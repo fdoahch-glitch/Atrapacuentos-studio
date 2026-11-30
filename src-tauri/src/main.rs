@@ -161,6 +161,42 @@ async fn instalar_actualizacion(app: AppHandle, url: String, archivo: String) ->
     Ok(())
 }
 
+// ---------- Paquetes de modelos de IA (descarga a pedido, agregar a mano, exportar zip para GitHub) ----------
+#[tauri::command]
+async fn paquetes_lista(app: AppHandle) -> R<Vec<atrapa_core::paquetes::Estado>> { Ok(atrapa_core::paquetes::lista(&carpeta_datos(&app))) }
+#[tauri::command]
+async fn paquetes_descargar(app: AppHandle, id: String) -> R<Vec<atrapa_core::paquetes::Fallo>> {
+    let base = carpeta_datos(&app); let ap = app.clone();
+    tauri::async_runtime::spawn_blocking(move || atrapa_core::paquetes::descargar(&base, &id, |p, a, n, t| { let _ = ap.emit("paq-progreso", serde_json::json!({"id": p, "archivo": a, "n": n, "total": t})); })).await.map_err(e)
+}
+#[tauri::command]
+async fn paquetes_elegir_archivo(app: AppHandle, nombre: String) -> R<Option<String>> {
+    let Some(p) = app.dialog().file().set_title(format!("Elige el archivo «{nombre}» que descargaste")).blocking_pick_file() else { return Ok(None) };
+    Ok(Some(p.into_path().map_err(e)?.to_string_lossy().into()))
+}
+#[tauri::command]
+async fn paquetes_agregar(app: AppHandle, id: String, destino: String, origen: String) -> R<()> { atrapa_core::paquetes::agregar_manual(&carpeta_datos(&app), &id, &destino, &PathBuf::from(origen)).map_err(e) }
+/// Junta todos los modelos en «modelos-ia.zip» (para subirlo a GitHub Releases). Devuelve la ruta y cuántos archivos.
+#[tauri::command]
+async fn paquetes_exportar(app: AppHandle) -> R<Option<(String, usize)>> {
+    let Some(p) = app.dialog().file().add_filter("Pack de modelos", &["zip"]).set_file_name("modelos-ia.zip").set_title("Guardar el pack de modelos").blocking_save_file() else { return Ok(None) };
+    let ruta = p.into_path().map_err(e)?; let base = carpeta_datos(&app); let r2 = ruta.clone();
+    let n = tauri::async_runtime::spawn_blocking(move || atrapa_core::paquetes::exportar_zip(&base, &r2).map_err(|x| x.to_string())).await.map_err(e)??;
+    Ok(Some((ruta.to_string_lossy().into(), n)))
+}
+#[tauri::command]
+async fn paquetes_importar(app: AppHandle) -> R<Option<usize>> {
+    let Some(p) = app.dialog().file().add_filter("Pack de modelos", &["zip"]).set_title("Elige modelos-ia.zip").blocking_pick_file() else { return Ok(None) };
+    let ruta = p.into_path().map_err(e)?; let base = carpeta_datos(&app);
+    Ok(Some(tauri::async_runtime::spawn_blocking(move || atrapa_core::paquetes::importar_zip(&base, &ruta).map_err(|x| x.to_string())).await.map_err(e)??))
+}
+/// Baja el pack completo desde el Release de GitHub.
+#[tauri::command]
+async fn paquetes_desde_release(app: AppHandle) -> R<usize> {
+    let base = carpeta_datos(&app); let ap = app.clone();
+    tauri::async_runtime::spawn_blocking(move || atrapa_core::paquetes::desde_release(&base, |n, t| { let _ = ap.emit("paq-progreso", serde_json::json!({"id": "pack", "archivo": "modelos-ia.zip", "n": n, "total": t})); }).map_err(|x| x.to_string())).await.map_err(e)?
+}
+
 // ---------- Módulos de IA (se descargan a pedido y quedan guardados en el PC) ----------
 #[derive(Serialize)]
 struct IaEstado { accion: String, id: String, nombre: String, detalle: String, licencia: String, mb: u32, instalado: bool }
@@ -297,7 +333,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar])
+        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release])
         .build(tauri::generate_context!())
         .expect("no se pudo abrir Atrapacuentos Studio")
         .run(|app, ev| {

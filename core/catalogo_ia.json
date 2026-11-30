@@ -1,0 +1,206 @@
+{
+ "pack_release": "https://github.com/fdoahch-glitch/Atrapacuentos-studio/releases/download/modelos-ia/modelos-ia.zip",
+ "paquetes": [
+  {
+   "id": "depth",
+   "nombre": "Profundidad real 2.5D (Depth Anything V2 small)",
+   "detalle": "Calcula la profundidad de un dibujo o foto para separar capas con relieve real.",
+   "licencia": "Apache-2.0",
+   "mb": 0,
+   "verificado": true,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_q4f16.onnx",
+     "destino": "onnx/model_q4f16.onnx"
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/config.json",
+     "destino": "config.json"
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/preprocessor_config.json",
+     "destino": "preprocessor_config.json"
+    }
+   ]
+  },
+  {
+   "id": "sam2",
+   "nombre": "Recorte por clic (SAM 2.1 tiny)",
+   "detalle": "Haces clic sobre una parte del dibujo y la recorta sola.",
+   "licencia": "Apache-2.0",
+   "mb": 111,
+   "verificado": true,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/vietanhdev/segment-anything-2.1-onnx-models/resolve/main/sam2.1_hiera_tiny_20260221.zip",
+     "destino": "sam2.1_hiera_tiny_20260221.zip"
+    }
+   ]
+  },
+  {
+   "id": "kokoro",
+   "nombre": "Voz en off (Kokoro TTS)",
+   "detalle": "Convierte texto en voz natural, sin internet.",
+   "licencia": "Apache-2.0",
+   "mb": 0,
+   "verificado": false,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_q4f16.onnx",
+     "destino": "onnx/model_q4f16.onnx"
+    },
+    {
+     "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin",
+     "destino": "voices/af_heart.bin"
+    }
+   ]
+  },
+  {
+   "id": "piper-es",
+   "nombre": "Voz en español (Piper, es_MX ald)",
+   "detalle": "Voz en español de Latinoamérica para narrar cuentos, sin internet.",
+   "licencia": "MIT",
+   "mb": 63,
+   "verificado": true,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/es_MX-ald-medium.onnx",
+     "destino": "es/es_MX/ald/medium/es_MX-ald-medium.onnx"
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json",
+     "destino": "es/es_MX/ald/medium/es_MX-ald-medium.onnx.json"
+    }
+   ]
+  },
+  {
+   "id": "whisper-small",
+   "nombre": "Subtítulos más precisos (Whisper small)",
+   "detalle": "Transcribe el doblaje con más exactitud que el modelo tiny.",
+   "licencia": "MIT",
+   "mb": 0,
+   "verificado": false,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/config.json",
+     "destino": "config.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/generation_config.json",
+     "destino": "generation_config.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/preprocessor_config.json",
+     "destino": "preprocessor_config.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/tokenizer.json",
+     "destino": "tokenizer.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/tokenizer_config.json",
+     "destino": "tokenizer_config.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/vocab.json",
+     "destino": "vocab.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/merges.txt",
+     "destino": "merges.txt"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/added_tokens.json",
+     "destino": "added_tokens.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/normalizer.json",
+     "destino": "normalizer.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/special_tokens_map.json",
+     "destino": "special_tokens_map.json"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/onnx/encoder_model_quantized.onnx",
+     "destino": "onnx/encoder_model_quantized.onnx"
+    },
+    {
+     "url": "https://huggingface.co/Xenova/whisper-small/resolve/main/onnx/decoder_model_merged_quantized.onnx",
+     "destino": "onnx/decoder_model_merged_quantized.onnx"
+    }
+   ]
+  },
+  {
+   "id": "lama",
+   "nombre": "Borrar objetos (LaMa)",
+   "detalle": "Borra algo de un dibujo y rellena el fondo.",
+   "licencia": "Apache-2.0",
+   "mb": 208,
+   "verificado": true,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx",
+     "destino": "lama_fp32.onnx"
+    }
+   ]
+  },
+  {
+   "id": "birefnet",
+   "nombre": "Recorte fino (BiRefNet lite)",
+   "detalle": "Quita el fondo con bordes más limpios que el recorte actual.",
+   "licencia": "MIT",
+   "mb": 115,
+   "verificado": true,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/resolve/main/onnx/model_fp16.onnx",
+     "destino": "onnx/model_fp16.onnx"
+    }
+   ]
+  },
+  {
+   "id": "dfn3",
+   "nombre": "Quitar ruido de la voz (DeepFilterNet3)",
+   "detalle": "Limpia el ruido de fondo de una grabación.",
+   "licencia": "MIT / Apache-2.0",
+   "mb": 16,
+   "verificado": true,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/kimtos-labs/denoiser-dfn3/resolve/main/denoiser_model.onnx",
+     "destino": "denoiser_model.onnx",
+     "sha256": "fe5eb64fa2e4154c83f8e4935e82871c850c154387ee892e0ab65fe179e7d8c9"
+    }
+   ]
+  },
+  {
+   "id": "demucs",
+   "nombre": "Separar voz y música (Demucs)",
+   "detalle": "Separa la voz, batería, bajo y otros de una canción.",
+   "licencia": "MIT",
+   "mb": 0,
+   "verificado": false,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs.onnx",
+     "destino": "htdemucs.onnx"
+    }
+   ]
+  },
+  {
+   "id": "rife",
+   "nombre": "Fotogramas intermedios (RIFE, Vulkan)",
+   "detalle": "Crea cuadros entre dos imágenes para animar más suave. Funciona con tu tarjeta AMD.",
+   "licencia": "MIT",
+   "mb": 0,
+   "verificado": false,
+   "archivos": [
+    {
+     "url": "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-windows.zip",
+     "destino": "rife-ncnn-vulkan-20221029-windows.zip"
+    }
+   ]
+  }
+ ]
+}
