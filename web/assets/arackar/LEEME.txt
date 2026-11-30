@@ -1,4 +1,4 @@
-Arackar estilo Chitabú. 20 poses recortadas de la hoja 1 de Gemini, fondo transparente, subidas 4x.
+Arackar estilo Chitabú. 20 poses recortadas de la hoja 1 de Gemini, fondo transparente, subidas 4x con Real-ESRGAN (modelo anime).
 01 frente | 02 frente boca abierta | 03 3/4 frontal | 04 3/4 frontal abierta | 05 3/4 trasero | 06 espalda | 07 desde arriba
 08-11 caminando de perfil (4 pasos) | 12-13 corriendo hacia cámara | 14-16 cabeza perfil (cerrada, media, abierta)
 17-19 cabeza frente (cerrada, media, abierta) | 20 cabeza frente ojos cerrados
