@@ -50,6 +50,7 @@ PRUEBAS = {
     "biblioteca3d.py": ["estilo guardado: 3d", "miniaturas 3D cargadas: 39", "motor GPU encendido solo: True", "la animación de caminar se mueve: True", "errores: []"],
     "catalogo.py": ["catálogo: 50 personajes", "con boca de visemas: 50", "fallas: []", "secciones en la biblioteca: 7", "errores: []"],
     "babylon_extras.py": ["constructores: []","errores: []"],
+    "look_gpu.py": ["GPU sigue activo: True","errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }
 def servidor_listo():

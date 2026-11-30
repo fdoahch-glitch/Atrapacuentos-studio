@@ -377,6 +377,7 @@ G.render=function(sc,t,W,H,cam0,cam1,orden,opt){
     return false;
   }
 };
+G._ctx=()=>({B,E,scene,cam});
 G._top=()=>scene.meshes.filter(m=>m.isEnabled()).sort((a,b)=>b.alphaIndex-a.alphaIndex).slice(0,3).map(m=>[m.name,m.alphaIndex,m.material&&m.material.name,m.isReady(true),m.visibility]);
 G._dbg2=()=>({piezas:todosPz.length,activos:scene.meshes.filter(m=>m.isEnabled()).length,pz:scene.meshes.filter(m=>m.name==="pz"&&m.isEnabled()).map(m=>[!!m.material,m.visibility,m.alphaIndex,m.getTotalVertices(),m.isReady(true),m.material&&m.material.isReady(m)]).slice(0,5)});
 G._dbg=()=>({scene:scene.isReady(),meshes:scene.meshes.map(m=>[m.name,m.isEnabled(),m.isReady(true),m.material&&m.material.isReady(m)]),pend:scene._pendingData&&scene._pendingData.length,texturas:scene.textures.map(t=>[t.name,t.isReady()])});
