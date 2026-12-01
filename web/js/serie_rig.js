@@ -183,23 +183,31 @@ function partes(def0,o){
   const po=pose(def,o.t,o);po.walk=o.walk||0;po.hz=o.hz;po.run=o.run;
   const yw=o.yaw||0,cyw=Math.max(.45,Math.cos(yw)),syw=Math.sin(yw),dep=def.h*.16;
   const fx=def.feet[0],fy=def.feet[1],fl=(o.flip<0?-1:1)*(def.face||1),s=o.s,ra=o.rot||0,S=po.S,R=[];
+  const byN={};for(const q of def.piezas)byN[q.n]=q;
+  /* transformación completa (pose, padre, raíz, giro y cámara) de un punto del dibujo base según la pieza q */
+  const TF=(q,x,y)=>{const pp=po.parts[q.n],par=q.m&&q.m.par?po.parts[q.m.par]:null,rt=po.root,zd=profundidad(q);
+    if(pp.sx!==1||pp.sy!==1){x=pp.pv[0]+(x-pp.pv[0])*pp.sx;y=pp.pv[1]+(y-pp.pv[1])*pp.sy;}
+    if(pp.a){const r=rot(x,y,pp.pv[0],pp.pv[1],pp.a);x=r[0];y=r[1];}
+    y+=pp.dy;
+    if(par){if(par.a){const r=rot(x,y,par.pv[0],par.pv[1],par.a);x=r[0];y=r[1];}y+=par.dy;}
+    const r2=rot(x,y,rt.pv[0],rt.pv[1],rt.a);x=r2[0];y=r2[1]+rt.dy;
+    if(yw){x=fx+(x-fx)*cyw+zd*dep*syw;}
+    let X=o.ax+(x-fx)*s*fl,Y=o.ay+(y-fy)*s;
+    if(ra){const r3=rot(X,Y,o.ax,o.ay,ra);X=r3[0];Y=r3[1];}
+    return [X,Y];};
   for(const p of def.piezas){
-    if(!p._mesh||!p._t)continue;const ms=p._mesh,P=Float32Array.from(ms.pos),pp=po.parts[p.n];
+    if(!p._mesh||!p._t)continue;const ms=p._mesh,P=Float32Array.from(ms.pos);
     deform(p,P,o.t,po);
-    const par=p.m&&p.m.par?po.parts[p.m.par]:null,rt=po.root;
     const out=new Float32Array(ms.nv*2);
-    const zd=profundidad(p);
+    /* rodilla flexible: muslo y canilla comparten una zona de mezcla alrededor de la articulación, así la pierna se dobla como una sola pieza y no se corta */
+    let pareja=null,rol2=0,ky=0,zz=0;
+    if(p.m&&p.m.ik&&byN[p.m.ik.shin]){const sh=byN[p.m.ik.shin];pareja=sh;rol2=0;ky=sh.pv[1];zz=Math.max(6,(sh.pv[1]-p.pv[1])*.14);}
+    else{for(const q of def.piezas)if(q.m&&q.m.ik&&q.m.ik.shin===p.n&&q._mesh){pareja=q;rol2=1;ky=p.pv[1];zz=Math.max(6,(p.pv[1]-q.pv[1])*.14);break;}}
     for(let i=0;i<ms.nv;i++){
-      let x=P[i*2],y=P[i*2+1];
-      if(pp.sx!==1||pp.sy!==1){x=pp.pv[0]+(x-pp.pv[0])*pp.sx;y=pp.pv[1]+(y-pp.pv[1])*pp.sy;}
-      if(pp.a){const r=rot(x,y,pp.pv[0],pp.pv[1],pp.a);x=r[0];y=r[1];}
-      y+=pp.dy;
-      if(par){if(par.a){const r=rot(x,y,par.pv[0],par.pv[1],par.a);x=r[0];y=r[1];}y+=par.dy;}
-      const r2=rot(x,y,rt.pv[0],rt.pv[1],rt.a);x=r2[0];y=r2[1]+rt.dy;
-      if(yw){x=fx+(x-fx)*cyw+zd*dep*syw;}
-      let X=o.ax+(x-fx)*s*fl,Y=o.ay+(y-fy)*s;
-      if(ra){const r3=rot(X,Y,o.ax,o.ay,ra);X=r3[0];Y=r3[1];}
-      out[i*2]=X;out[i*2+1]=Y;
+      const x=P[i*2],y=P[i*2+1];let r=TF(p,x,y);
+      if(pareja&&pareja._mesh){let t=(y-(ky-zz))/(2*zz);t=t<0?0:t>1?1:t;let sm2=t*t*(3-2*t);if(rol2)sm2=1-sm2;
+        if(sm2>0){const r2=TF(pareja,x,y);r=[r[0]+(r2[0]-r[0])*sm2,r[1]+(r2[1]-r[1])*sm2];}}
+      out[i*2]=r[0];out[i*2+1]=r[1];
     }
     let key="";
     if(p._ta){let sp="";if(S.speak>.12){if(p._ta["v"+(S.vis||1)])sp="a:v"+(S.vis||1);else if(p._t2)sp="2";}

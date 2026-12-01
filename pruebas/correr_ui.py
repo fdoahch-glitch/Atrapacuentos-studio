@@ -35,6 +35,7 @@ PRUEBAS = {
     "rigs3d.py": ["rigs con modelo visible y lista de animaciones: 16 de 16", "rigs que se mueven entre cuadros: 16 de 16", "errores: []"],
     "mandibula.py": ["perfil cerrado/hablando (id,mandíbula):", "la boca cambia píxeles: True", "dar la vuelta: vistas distintas 8 True", "editor guarda: True", "poses marcadas en el personaje: 1", "errores: []"],
     "partes_editar.py": ["partes listadas: 11","plantilla: plantilla-partes.png","restaurada, reemplazos: 0","errores: []"],
+    "colecciones.py": ["errores: []"],
     "sauro_procedural.py": ["errores: []"],
     "mesh2d_actor.py": ["juntas: 26","actores con malla en el proyecto: 1","boca: al hablar cambia la cabeza","en la escena:","errores: []"],
     "arackar_boca_perfil.py": ["abre con los 4 dibujos abiertos: True","cierra con los 4 cerrados: True","los 4 archivos existen: True","errores: []"],

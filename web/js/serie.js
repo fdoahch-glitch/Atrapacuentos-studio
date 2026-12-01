@@ -6,7 +6,7 @@
 const {A,Rig,$,esc,uid,lerp,clamp,ease,TAU,hash,SPD,BGS,DEPTH,FMT,BASES,rdp,VEST_PRE,FORMATO,MIG,migrar}=window.SerieBase;
 const {sm01,EASE,bez,easeFn,kfVal,physSim,posAt,itemPos,PLANOS,corteAt}=window.SerieMotor;
 
-let proj=null,IMG={},sel=null,edT=0,rail="act",decCat="plantas",tmr=0,saveTmr=0,thumbTmr=0,redo=[],undo=[],lastSnap="";
+let libCol="",proj=null,IMG={},sel=null,edT=0,rail="act",decCat="plantas",tmr=0,saveTmr=0,thumbTmr=0,redo=[],undo=[],lastSnap="";
 const pv={on:false,all:false,t:0,exp:null,last:0};
 
 /* ---------------- proyecto ---------------- */
@@ -335,9 +335,13 @@ function tile(cv,name,onclick,drag){
 function thumbOf(sp){const s=A.sprite(sp,.5),c=document.createElement("canvas");c.width=c.height=110;const g=c.getContext("2d");g.fillStyle="#dfeef8";g.fillRect(0,0,110,110);
   const k=Math.min(100/s.cv.width,100/s.cv.height);g.drawImage(s.cv,55-s.cv.width*k/2,55-s.cv.height*k/2,s.cv.width*k,s.cv.height*k);return c;}
 async function thumbActor(def){
+  /* la miniatura se dibuja con el mismo motor que el lienzo (en pose de reposo), así se ve igual en la biblioteca y en la escena */
   await Rig.prep(def);const c=document.createElement("canvas");c.width=c.height=110;const g=c.getContext("2d");g.fillStyle="#dfeef8";g.fillRect(0,0,110,110);
-  const ims=await Promise.all(def.piezas.map(p=>new Promise(ok=>{if(typeof p.img!=="string")return ok(p.img);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=p.img;})));
-  const k=Math.min(100/def.w,100/def.h);g.save();g.translate(55-def.w*k/2,55-def.h*k/2);g.scale(k,k);def.piezas.forEach((p,i)=>{if(ims[i])g.drawImage(ims[i],p.x,p.y,p.w,p.h);});g.restore();return c;
+  const N=330,tmp=document.createElement("canvas");tmp.width=tmp.height=N;const s=Math.min(.8*N/def.w,.8*N/def.h);
+  try{Rig.draw(tmp.getContext("2d"),def,{ax:N/2-(def.w/2-def.feet[0])*s,ay:N*.9,s,flip:1,t:0,walk:0,speak:0,vis:0,hz:1,gait:{},acts:[],expr:"",rot:0,seed:1,alpha:1});}catch(e){}
+  const d=tmp.getContext("2d").getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2)if(d[(y*N+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1>x0&&y1>y0){const m=Math.max(x1-x0,y1-y0)*1.14,cx=(x0+x1)/2,cy=(y0+y1)/2;g.drawImage(tmp,cx-m/2,cy-m/2,m,m,0,0,110,110);}else g.drawImage(tmp,0,0,N,N,0,0,110,110);
+  return c;
 }
 function addAt(item){
   const sc=curScene();item.uid=uid();sc.items.push(item);sel=item.uid;changed();renderProps();say("Agregado. Arrástralo para moverlo; la esquina naranja cambia el tamaño.");
@@ -371,6 +375,28 @@ function renderLib(){
   const sec=t=>{const s=document.createElement("div");s.className="sec";s.textContent=t;body.appendChild(s);};
   const up=(txt,fn)=>{const t=document.createElement("div");t.className="tile add";t.innerHTML=`<big>＋</big>${txt}`;t.onclick=fn;return t;};
   if(rail==="act"){title.textContent="Personajes";
+    /* categorías de personajes: «Genéricos» (los de siempre) y las que tú creas o importas (ej. Huellas serie) */
+    if(window.Colecciones){const C=Colecciones,bar=document.createElement("div");bar.className="chips";bar.style.marginBottom="8px";
+      const chip=(t,on,fn)=>{const c=document.createElement("span");c.className="chip"+(on?" on":"");c.textContent=t;c.style.cursor="pointer";c.onclick=fn;bar.appendChild(c);return c;};
+      chip("Genéricos",!libCol,()=>{libCol="";renderLib();});
+      for(const c of C.lista())chip("📁 "+c.n,libCol===c.id,()=>{libCol=c.id;renderLib();});
+      chip("＋ Categoría",false,()=>{const n=prompt("Nombre de la categoría (ej.: Chitabú, Huellas serie):");if(n&&n.trim()){libCol=C.crear(n.trim()).id;renderLib();}});
+      chip("⬇ Importar",false,()=>{const f=$("fUp");f.accept=".json";f.multiple=false;f.onchange=()=>{const file=f.files[0];if(!file)return;f.value="";C.importar(file).then(c=>{libCol=c.id;renderLib();say("Categoría importada: "+c.n);}).catch(e=>say(e.message||"No pude importar ese archivo."));};f.click();});
+      body.appendChild(bar);
+      const col=libCol&&C.porId(libCol);
+      if(col){
+        const hd=document.createElement("div");hd.className="btns";hd.style.marginBottom="6px";
+        const bt=(t,fn)=>{const x=document.createElement("button");x.textContent=t;x.onclick=fn;hd.appendChild(x);};
+        bt("⬆ Exportar",()=>C.exportar(col.id));bt("✏ Renombrar",()=>{const n=prompt("Nuevo nombre:",col.n);if(n&&n.trim()){C.renombrar(col.id,n.trim());renderLib();}});
+        bt("🗑 Borrar categoría",()=>{if(confirm("¿Borrar la categoría «"+col.n+"»? Los personajes que ya pusiste en escenas se quedan."))  {C.borrar(col.id);libCol="";renderLib();}});
+        body.appendChild(hd);
+        for(const [gk,gt] of C.GRUPOS){sec(gt);const gg=grid(),its=(col.grupos[gk]||[]);
+          if(!its.length){const e=document.createElement("div");e.className="sub";e.style.cssText="font-size:11px;opacity:.65;grid-column:1/-1";e.textContent=gk==="malla"?"Aquí van los que armes en «Personaje 2D con malla» y guardes en esta categoría.":gk==="td"?"Aquí van tus personajes 3D de esta categoría.":"Aquí van tus personajes procedurales. Ponlos desde la escena con «Guardar en categoría».";gg.appendChild(e);}
+          for(const it of its){const t=tile(null,it.n,()=>C.usar(it));t.style.position="relative";
+            const x=document.createElement("button");x.textContent="✕";x.title="Quitar de esta categoría";x.style.cssText="position:absolute;right:4px;top:4px;padding:1px 6px;font-size:11px;border-radius:6px;opacity:.75";x.onclick=ev=>{ev.stopPropagation();C.quitar(col.id,gk,it.id);renderLib();};t.appendChild(x);gg.appendChild(t);
+            if(it.tipo==="mesh2d"&&it.def&&it.def.mesh2d){const im=new Image();im.src=it.def.mesh2d.img;im.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#dfeef8;border-radius:7px";t.insertBefore(im,t.firstChild);}
+            else if(window.Creador)Creador.miniatura({tipo:(it.ref||"cr:cuadrupedo").slice(3),ref:it.ref,pal:it.pal}).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}
+        return;}}
     sec("Tu ilustración");let g=grid();const t0=tile(null,"Dino con niño",()=>addActor("dino_nino","Dino y niño"),"act:dino_nino");g.appendChild(t0);
     thumbActor(window.ACTOR_DINO).then(c=>{c.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t0.insertBefore(c,t0.firstChild);});
     sec("Personajes con piezas (editables)");g=grid();
@@ -452,6 +478,7 @@ function itemPanel(P,it){
   const nm=it.kind==="actor"||it.kind==="poses"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="modelo3d"?"🧊 "+((proj.modelos[it.ref]||{}).n||"Modelo 3D"):sp?sp.n:(proj.imgs[it.ref]||{}).n||"Imagen";
   let h=`<h3>${esc(nm)}</h3><div class="sub">Arrastra en el cuadro para moverlo.</div>`;
   if(it.kind==="actor"&&window.Creador&&(it.ref.startsWith("hum:")||it.ref.startsWith("cr:")))h+=`<div class="card"><h4>🧬 Creador de personajes</h4><div class="btns"><button id="pCrea" class="pri">🧬 Editar en el creador</button></div><div class="sub" style="font-size:11px;opacity:.7">Cambia la cabeza, el cuerpo, la ropa, los colores y las texturas de este personaje.</div></div>`;
+  if(it.kind==="actor"&&window.Colecciones&&(it.ref.startsWith("cr:")||((proj.actores||[]).find(a=>a.id===it.ref)||{}).mesh2d))h+=`<div class="card"><h4>📁 Guardar en categoría</h4><div class="row"><select id="pColSel" style="flex:1">${Colecciones.lista().map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join("")}</select><select id="pColGr"><option value="proc">Procedural</option><option value="td">3D</option></select></div><div class="btns"><button id="pColOk">📁 Guardar aquí</button></div><div class="sub" style="font-size:11px;opacity:.7">Así lo tienes en todos tus proyectos, dentro de esa categoría.</div></div>`;
   if(it.kind==="actor"&&(proj.estilo==="25d"||proj.estilo==="hibrido"))h+=`<div class="card"><h4>🎞 Profundidad 2,5D</h4><div class="row"><span>Giro</span><input id="pY25" type="range" min="0" max="60" value="${it.yaw||0}"></div><div class="sub" style="font-size:11px;opacity:.7">Las piezas se separan por capas (patas lejanas atrás, cabeza adelante) y el personaje se siente con volumen al girar.</div></div>`;
   if(it.kind==="actor"&&it.ref.startsWith("cr:")&&(proj.estilo==="3d"||proj.estilo==="hibrido")){const vs=[["perfil","Perfil"],["tres_cuartos","¾"],["frente","Frente"],["espalda","Espalda"]];
     h+=`<div class="card"><h4>🧊 Vista 3D</h4><select id="pV3" style="width:100%;padding:7px;border-radius:8px;background:#12141c;color:#fff;border:1px solid #343a58">${proj.estilo==="hibrido"?`<option value="" ${it.vista3d?"":"selected"}>Dibujo 2D</option>`:""}${vs.map(([v,n])=>`<option value="${v}" ${(it.vista3d||(proj.estilo==="3d"?"perfil":""))===v?"selected":""}>${n}</option>`).join("")}</select><div class="sub" style="font-size:11px;opacity:.7">Es el mismo personaje, armado en 3D con sus mismos colores y rasgos.</div></div>`;}
@@ -536,6 +563,7 @@ function itemPanel(P,it){
   const nom=bind(P,"#pNom","onchange",e=>{it.ficha={nombre:e.target.value||"Personaje"};ch();renderProps();});void nom;
   const s=bind(P,"#pS","oninput",e=>setv("s",e.target.value/100));if(s)s.onchange=ch;
   bind(P,"#pCrea","onclick",()=>{if(window.Creador)Creador.editarItem(it);});
+  bind(P,"#pColOk","onclick",()=>{const c=P.querySelector("#pColSel").value,g=P.querySelector("#pColGr").value;const ok=Colecciones.desdeItem(c,g,it,proj);say(ok?"Guardado en la categoría «"+Colecciones.porId(c).n+"».":"Ya estaba en esa categoría (o no se pudo guardar).");if(libCol===c)renderLib();});
   bind(P,"#pY25","oninput",e=>{it.yaw=+e.target.value||undefined;ch();draw();});
   bind(P,"#pV3","onchange",e=>{it.vista3d=e.target.value||undefined;ch();draw();});
   {const rb=bind(P,"#m3B","oninput",e=>setv("bocaAbre",e.target.value/100));if(rb)rb.onchange=ch;}
