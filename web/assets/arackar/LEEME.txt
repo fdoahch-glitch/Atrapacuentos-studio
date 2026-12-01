@@ -3,3 +3,6 @@ Arackar estilo Chitabú. 20 poses recortadas de la hoja 1 de Gemini, fondo trans
 08-11 caminando de perfil (4 pasos) | 12-13 corriendo hacia cámara | 14-16 cabeza perfil (cerrada, media, abierta)
 17-19 cabeza frente (cerrada, media, abierta) | 20 cabeza frente ojos cerrados
 Las cabezas 14-20 vienen cortadas en el borde inferior/derecho por la hoja original.
+
+po08-po11 (en w/): perfil caminando con la boca abierta. Son los cuerpos originales 08-11 con la cabeza abierta de la pose 16 pegada (costura suavizada).
+Si algún día hay dibujos de perfil abiertos hechos por Gemini idénticos a los originales, basta reemplazar esos 4 archivos.
