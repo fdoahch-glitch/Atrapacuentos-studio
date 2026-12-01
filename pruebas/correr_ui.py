@@ -53,6 +53,7 @@ PRUEBAS = {
     "look_gpu.py": ["GPU sigue activo: True","errores: []"],
     "paquetes_ia.py": ["nombra el que falló: True","agregar manual: True True","exportar: True","errores: []"],
     "ia_modelos.py": ["paquete detectado: True","derecha opaca: True","fuera intacto: True","ventana: borró y ofrece guardar: True","errores: []"],
+    "mas_cuadros.py": ["círculo a medio camino y entero: True","marcado como añadido y velocidad duplicada: True","quitar los añadidos vuelve a 2 cuadros: True","errores: []"],
     "recorte_clic.py": ["recorta bien, entiende 1 vez y decodifica 2: True","ofrece guardar: True","errores: []"],
     "gpu.py": ["motor GPU activo: True", "todas menores a 4: True", "modelo 3D: animaciones: ['caminar'] | se mueve: True | motor sigue activo: True", "errores: []"],
 }

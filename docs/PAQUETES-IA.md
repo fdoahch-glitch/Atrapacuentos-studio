@@ -21,3 +21,7 @@ Pendientes (necesitan código propio y modelos reales para probar): SAM 2 (recor
 Panel de paquetes → «✂ Recorte por clic…». Clic = sumar, clic derecho o Shift+clic = quitar. Solo en el programa instalado (motor nativo, `paquetes_onnx`).
 La imagen se codifica una vez (encoder) y cada clic corre solo el decoder. El zip del paquete se extrae solo la primera vez (`paquete.zip!entrada.onnx`).
 Verificado: modelo real en Rust (`PRUEBA_SAM2=<carpeta> ATRAPA_ORT_LIB=<libonnxruntime> cargo test sam2_real`) y la ventana con un Tauri falso (`pruebas/ui/recorte_clic.py`).
+
+## ✨ Más cuadros (interpolación, sin modelo)
+En el Dibujo cuadro a cuadro: «✨ Más cuadros» (×2 o ×3) crea cuadros intermedios con flujo óptico propio (`web/js/interp.js`). No descarga nada.
+Límite conocido: si algo se mueve entre dos cuadros más que su propio tamaño, el cuadro intermedio queda con fundido. Los añadidos se marcan y se quitan con «🗑».

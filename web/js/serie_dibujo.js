@@ -87,7 +87,7 @@ function ui(){
   <div class="dz"><div class="tl">${TOOLS.map(([k,e,n])=>`<button data-t="${k}" title="${n}" class="${D.tool===k?"on":""}">${e}</button>`).join("")}</div>
   <div><div style="background:#0e1016;border-radius:10px;padding:6px;text-align:center"><canvas id="dCv" width="${W}" height="${H}" style="max-width:100%;touch-action:none;background:#fff;border-radius:6px"></canvas></div>
    <div class="btns" style="margin-top:8px;align-items:center"><button id="dUn">↶</button><button id="dRe">↷</button><button id="dPrev">◀</button><b id="dN"></b><button id="dNext">▶</button><button id="dAdd" class="pri">➕ Cuadro</button><button id="dDup">⧉ Copiar</button><button id="dDel">🗑 Quitar</button>
-   <span style="margin-left:10px">Velocidad</span><input id="dFps" type="range" min="2" max="24" value="${D.fps}" style="width:90px"><b id="dFpsT">${D.fps}</b><button id="dPlay">▶ Ver</button><button id="dOn" class="${D.onion?"on":""}">🧅 Papel cebolla</button></div>
+   <span style="margin-left:10px">Velocidad</span><input id="dFps" type="range" min="2" max="24" value="${D.fps}" style="width:90px"><b id="dFpsT">${D.fps}</b><button id="dPlay">▶ Ver</button><button id="dOn" class="${D.onion?"on":""}">🧅 Papel cebolla</button><button id="dMas" title="Crea cuadros intermedios siguiendo el movimiento, para que se vea más fluido">✨ Más cuadros</button><select id="dMasN" title="Cuántos cuadros por cada uno"><option value="2">×2</option><option value="3">×3</option></select><button id="dMasQ" title="Quita los cuadros que creó ✨" style="display:none">🗑 Quitar los añadidos</button></div>
    <div class="strip" id="dStrip"></div></div>
   <div><div class="ly" id="dLy"></div><div class="btns" style="margin-top:6px"><button id="lyR">➕ Pintura</button><button id="lyV">➕ Vector</button><button id="lyU">⬆</button><button id="lyD">⬇</button><button id="lyX" class="danger">🗑</button><button id="lyM" title="Unir con la capa de abajo">⤓ Unir</button></div></div></div>
   <div class="wnav"><input id="dNom" type="text" value="${D.nombre}" style="width:190px"><button id="dSvg" title="Descarga solo las capas vectoriales de este cuadro">⬇ SVG</button><button id="dSave" class="go">Guardar en Mis imágenes</button><button id="dExit">Cerrar</button></div></div>`;
@@ -96,6 +96,17 @@ function ui(){
   $("dPrev").onclick=()=>irA(D.i-1);$("dNext").onclick=()=>irA(D.i+1);
   $("dAdd").onclick=()=>{soltar();const f=FR();f.layers=cur().layers.map(l=>l.t==="v"?{n:l.n,t:"v",sh:[],v:1,o:l.o}:{n:l.n,t:"r",c:mk(),v:1,o:l.o});f.act=cur().act;D.frames.splice(D.i+1,0,f);D.i++;ui();};
   $("dDup").onclick=()=>{soltar();const f={act:cur().act,layers:cur().layers.map(l=>l.t==="v"?{n:l.n,t:"v",sh:JSON.parse(JSON.stringify(l.sh)),v:l.v,o:l.o}:{n:l.n,t:"r",c:(()=>{const c=mk();c.getContext("2d").drawImage(l.c,0,0);return c;})(),v:l.v,o:l.o})};D.frames.splice(D.i+1,0,f);D.i++;ui();};
+  const hayAuto=()=>D.frames.some(f=>f.auto);const botQ=()=>{const b=$("dMasQ");if(b)b.style.display=hayAuto()?"":"none";};
+  $("dMas").onclick=async()=>{soltar();if(!window.Interp){S2("Falta el módulo de cuadros.");return;}if(D.frames.length<2){S2("Dibuja al menos 2 cuadros.");return;}
+    if(hayAuto()){S2("Ya hay cuadros añadidos. Quítalos primero (🗑) si quieres rehacerlos.");return;}
+    const n=+$("dMasN").value,ts=[];for(let k=1;k<n;k++)ts.push(k/n);const viejos=D.frames,nuevos=[];$("dMas").disabled=true;
+    try{for(let k=0;k<viejos.length;k++){nuevos.push(viejos[k]);if(k<viejos.length-1){S2("Creando cuadros… "+(k+1)+" de "+(viejos.length-1));await new Promise(r=>setTimeout(r,20));
+        const A=flat(viejos[k],W,H),B=flat(viejos[k+1],W,H);for(const c of Interp.entre(A,B,ts,W,H)){const f=FR();f.auto=true;f.layers[0].c.getContext("2d").drawImage(c,0,0);nuevos.push(f);}}}
+      D.frames=nuevos;D.i=Math.min(D.i*n,D.frames.length-1);D.fps=Math.min(24,D.fps*n);const sl=$("dFps");if(sl){sl.value=D.fps;$("dFpsT").textContent=D.fps;}
+      S2("Listo: "+(nuevos.length-viejos.length)+" cuadros nuevos. Dale ▶ para verlo; si no te gusta, 🗑 Quitar los añadidos.");}
+    catch(e){S2("No pude crear los cuadros: "+(e&&e.message||e));}
+    $("dMas").disabled=false;ui();botQ();};
+  $("dMasQ").onclick=()=>{soltar();D.frames=D.frames.filter(f=>!f.auto);if(!D.frames.length)D.frames=[FR()];D.i=Math.min(D.i,D.frames.length-1);ui();botQ();S2("Quité los cuadros añadidos.");};
   $("dDel").onclick=()=>{soltar();if(D.frames.length<2)D.frames[0]=FR();else{D.frames.splice(D.i,1);D.i=Math.min(D.i,D.frames.length-1);}ui();};
   $("dFps").oninput=e=>{D.fps=+e.target.value;$("dFpsT").textContent=D.fps;};$("dPlay").onclick=()=>D.play?stopPlay():startPlay();$("dOn").onclick=()=>{D.onion=!D.onion;$("dOn").classList.toggle("on",D.onion);paint();};
   $("dNom").onchange=e=>{D.nombre=e.target.value||"Mi dibujo";};$("dSave").onclick=guardar;$("dExit").onclick=cerrar;$("dSvg").onclick=exportSvg;
