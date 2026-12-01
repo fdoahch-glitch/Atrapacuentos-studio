@@ -18,7 +18,7 @@ async def main():
     antes=await pg.evaluate("Creador._estado().def.piezas.map(p=>p.n+':'+p.w+'x'+p.h).join('|')")
     async with pg.expect_file_chooser() as fc:
         await pg.locator("#crCtl .crRow button:has-text('Reemplazar')").first.click()
-    await (await fc.value).set_files("pruebas/ui/ata_perfil.png");await pg.wait_for_timeout(1500)
+    await (await fc.value).set_files(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"ata_perfil.png"));await pg.wait_for_timeout(1500)
     r=await pg.evaluate("(()=>{const E=Creador._estado();const rem=Object.keys(E.P.reemplazos||{});const p=E.def.piezas.find(x=>x.n===rem[0]);return {rem,img:typeof p.img,listo:E.listo,ok:E.def._ok}})()")
     print("reemplazada:",r);assert r["rem"] and r["img"]=="string" and r["ok"],"la pieza debe quedar con la imagen del usuario"
     await pg.click("#crTabs button:has-text('Partes')");await pg.wait_for_timeout(300)
