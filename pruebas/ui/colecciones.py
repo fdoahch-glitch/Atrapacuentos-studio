@@ -1,4 +1,4 @@
-"""Categorías de personajes: Genéricos + «Huellas serie» (con el Atacamatitán procedural), crear categoría, poner el personaje en la escena.
+"""Categorías de personajes: Genéricos + «Huellas serie» (con el Aracar procedural), crear categoría, poner el personaje en la escena.
    Uso: python3 pruebas/ui/colecciones.py"""
 import os,asyncio
 from playwright.async_api import async_playwright
@@ -12,10 +12,10 @@ async def main():
     chips=await pg.eval_on_selector_all("#libBody .chips .chip","e=>e.map(x=>x.textContent)");print("chips:",chips)
     assert "Genéricos" in chips and "📁 Huellas serie" in chips
     await pg.click("#libBody .chip:has-text('Huellas serie')");await pg.wait_for_timeout(1500)
-    nm=await pg.eval_on_selector_all("#libBody .tile .nm","e=>e.map(x=>x.textContent)");print("en Huellas:",nm);assert "Atacamatitán" in nm
+    nm=await pg.eval_on_selector_all("#libBody .tile .nm","e=>e.map(x=>x.textContent)");print("en Huellas:",nm);assert "Aracar" in nm
     await pg.screenshot(path="/tmp/tal/col_huellas.png")
     n0=await pg.evaluate("Serie.curScene().items.length")
-    await pg.click("#libBody .tile:has-text('Atacamatitán')");await pg.wait_for_timeout(1200)
+    await pg.click("#libBody .tile:has-text('Aracar')");await pg.wait_for_timeout(1200)
     n1=await pg.evaluate("Serie.curScene().items.length");print("items en escena:",n0,"->",n1);assert n1==n0+1
     await pg.click("#libBody .chip:has-text('Categoría')");await pg.wait_for_timeout(600)
     chips=await pg.eval_on_selector_all("#libBody .chips .chip","e=>e.map(x=>x.textContent)");print("chips:",chips);assert "📁 Chitabú" in chips

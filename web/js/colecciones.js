@@ -12,8 +12,8 @@ function cargar(){if(cols)return cols;try{cols=JSON.parse(localStorage.getItem(K
   if(!Array.isArray(cols))cols=[];
   /* primera vez: la categoría «Huellas serie» con los personajes nuevos del estilo de la serie */
   let sem=false;try{sem=localStorage.getItem(KS)==="1";}catch(e){}
-  if(!sem){const C=window.Catalogo&&window.Catalogo.porId("atacama");
-    cols.push({id:"huellas",n:"Huellas serie",grupos:{proc:C?[{id:"atacama",n:C.n.replace(" (procedural)",""),tipo:"cat",ref:"cr:"+C.tipo,pal:JSON.parse(JSON.stringify(C.pal))}]:[],malla:[],td:[]}});
+  if(!sem){const C=window.Catalogo&&window.Catalogo.porId("aracar");
+    cols.push({id:"huellas",n:"Huellas serie",grupos:{proc:C?[{id:"aracar",n:C.n.replace(" (procedural)",""),tipo:"cat",ref:"cr:"+C.tipo,pal:JSON.parse(JSON.stringify(C.pal))}]:[],malla:[],td:[]}});
     try{localStorage.setItem(KS,"1");}catch(e){}guardar();}
   return cols;}
 function guardar(){try{localStorage.setItem(K,JSON.stringify(cols));}catch(e){try{window.Serie&&window.Serie.say&&window.Serie.say("No cabe más en el almacenamiento del programa: exporta una categoría y bórrala.");}catch(_){}}}
