@@ -53,6 +53,7 @@ async function prepOne(def){
 }
 async function prep(def){
   if(def._ok)return true;if(def._prom)return def._prom;
+  if(def.mesh2d&&window.Mesh2DActor){def._prom=window.Mesh2DActor.preparar(def).then(ok=>{def._ok=ok;return ok;});return def._prom;}
   def._prom=(async()=>{
     if(!initGL())return false;
     await prepOne(def);
@@ -210,6 +211,7 @@ function partes(def0,o){
 }
 /* dibuja el personaje dentro de ctx. o: ax,ay,s,flip,t,walk,speak,hz,vis,expr,acts,aim,fwd,run,rot,seed,alpha */
 function draw(ctx,def0,o){
+  if(def0.mesh2d&&window.Mesh2DActor)return def0._ok?window.Mesh2DActor.dibujar(ctx,def0,o):false;
   if(!def0._ok||!gl)return false;
   const W=ctx.canvas.width,H=ctx.canvas.height;
   if(gl_cv.width!==W||gl_cv.height!==H){gl_cv.width=W;gl_cv.height=H;}

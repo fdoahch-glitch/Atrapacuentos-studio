@@ -393,7 +393,7 @@ function renderLib(){
         const its=L.filter(m=>m.cat===c);if(!its.length)continue;sec(tt);const gg=grid();
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas3d/"+m.id+".webp";im.loading="lazy";
           gg.appendChild(tile(im,m.n+" 3D",()=>addModelo3d(m),"act:m3d:"+m.id));}}});
-    g=grid();g.appendChild(up("🧬 Crear personaje",()=>window.Creador&&Creador.abrir()));g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
+    g=grid();g.appendChild(up("🧬 Crear personaje",()=>window.Creador&&Creador.abrir()));g.appendChild(up("🦴 Personaje 2D con malla (sin cortes)",()=>window.Mesh2DUI&&Mesh2DUI.abrir()));g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
   }else if(rail==="fon"){title.textContent="Fondos";
     sec("Liso");let g=grid();g.appendChild(tile(null,"Color liso",()=>{const f=curScene().fondo;curScene().fondo={id:"blanco",color:(f&&f.color)||"#ffffff"};changed();renderProps();say("Fondo liso. Cambia el color en «Escena».");}));
     if(window.Elementos&&!q)g.appendChild(tile(A.miniFondo(Elementos.fondoDe({}),110,62),"Fondo editable",()=>{curScene().fondo={id:"param",p:{}};changed();renderProps();say("Fondo editable: cambia cielo, colinas, suelo y árboles en «Escena».");}));
