@@ -26,7 +26,7 @@ const OPC={
   orejas:[["ninguna","Sin orejas"],["puntiagudas","Puntiagudas"],["caidas","Caídas"],["redondas","Redondas"]],
   cola:[["corta","Corta"],["larga","Larga"],["esponjosa","Esponjosa"]],
   pupila:[["redonda","Redonda"],["rendija","Rendija (reptil)"],["horizontal","Horizontal (cabra)"]],
-  patron:[["liso","Liso"],["manchas","Manchas"],["rayas","Rayas"],["puntos","Puntos"],["escamas","Escamas"],["rombos","Rombos"]],
+  patron:[["liso","Liso"],["manchas","Manchas"],["rayas","Rayas"],["puntos","Puntos"],["escamas","Escamas"],["rombos","Rombos"],["franjas","Franjas (dino)"]],
   cresta:[["ninguna","Ninguna"],["espinas","Espinas"],["cuernos","Cuernos"]]
 };
 /* qué se puede cambiar de cada tipo, por pestañas */
@@ -53,7 +53,7 @@ const CTRL={
   ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre","col"],["c3","Color del patrón","col"],["patron","Patrón","sel",OPC.patron]]]]
 };
 const OPC_DEF={gorro:"#d9b878",lentes:"#2a2a2a",capa:"#6a3fb5",mochila:"#d9602b",bufanda:"#d33f49"};
-const TEXT=[["liso","Liso"],["rayas","Rayas"],["puntos","Puntos"],["cuadros","Cuadros"],["zigzag","Zigzag"],["degradado","Degradado"],["escamas","Escamas"],["manchas","Manchas"],["imagen","Imagen mía"],["pintura","Pintada por mí"]];
+const TEXT=[["liso","Liso"],["rayas","Rayas"],["puntos","Puntos"],["cuadros","Cuadros"],["zigzag","Zigzag"],["franjas","Franjas (dinosaurio)"],["degradado","Degradado"],["escamas","Escamas"],["manchas","Manchas"],["imagen","Imagen mía"],["pintura","Pintada por mí"]];
 const ACCIONES=[["quieto","Quieto"],["caminar","Caminar"],["hablar","Hablar"],["saludar","Saludar"],["saltar","Saltar"],["agacharse","Agacharse"],["dormir","Dormir"]];
 
 /* ---------- estilo ---------- */

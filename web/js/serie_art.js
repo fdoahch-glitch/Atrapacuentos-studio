@@ -291,6 +291,7 @@ function crearPatron(g,sp,base){
     case"rayas":q.fillRect(0,S*.25,S,S*.25);break;
     case"puntos":for(const [x,y] of [[S*.25,S*.25],[S*.75,S*.75]]){q.beginPath();q.arc(x,y,S*.13,0,TAU);q.fill();}break;
     case"cuadros":q.globalAlpha=.55;q.fillRect(0,S*.2,S,S*.22);q.fillRect(S*.2,0,S*.22,S);q.globalAlpha=1;break;
+    case"franjas":for(const x of[S*.25,S*.75]){q.beginPath();q.moveTo(x-S*.1,0);q.lineTo(x+S*.1,0);q.lineTo(x+S*.035,S*.8);q.lineTo(x-S*.035,S*.8);q.closePath();q.fill();}break;
     case"zigzag":q.lineWidth=S*.1;q.beginPath();q.moveTo(0,S*.3);for(let i=1;i<=4;i++)q.lineTo(i*S/4,S*(i%2?.7:.3));q.stroke();break;
     case"escamas":q.lineWidth=Math.max(1.5,S*.04);q.globalAlpha=.7;for(const [x,y] of [[0,0],[S/2,0],[S/4,S/2],[S*.75,S/2],[0,S],[S/2,S]]){q.beginPath();q.arc(x,y+S*.25,S*.25,0,Math.PI);q.stroke();}q.globalAlpha=1;break;
     case"manchas":{const r=RND(7);for(let i=0;i<5;i++){q.beginPath();q.ellipse(r()*S,r()*S,S*(.08+r()*.1),S*(.06+r()*.09),r()*3,0,TAU);q.fill();}break;}

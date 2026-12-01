@@ -26,7 +26,7 @@ function vol(cv,sin){
 /* relleno con patrón propio de criaturas */
 function fill(g,P,base,esc){
   const t=P.patron;if(!t||t==="liso")return base;
-  const tex=t==="rombos"?{t:"cuadros",c2:P.c3,e:esc||1}:t==="manchas"?{t:"manchas",c2:P.c3,e:esc||1.3}:t==="rayas"?{t:"zigzag",c2:P.c3,e:esc||1.4}:t==="puntos"?{t:"puntos",c2:P.c3,e:esc||1}:t==="escamas"?{t:"escamas",c2:P.c3,e:esc||.9}:{t:t,c2:P.c3,e:esc||1};
+  const tex=t==="franjas"?{t:"franjas",c2:P.c3,e:esc||1.5}:t==="rombos"?{t:"cuadros",c2:P.c3,e:esc||1}:t==="manchas"?{t:"manchas",c2:P.c3,e:esc||1.3}:t==="rayas"?{t:"zigzag",c2:P.c3,e:esc||1.4}:t==="puntos"?{t:"puntos",c2:P.c3,e:esc||1}:t==="escamas"?{t:"escamas",c2:P.c3,e:esc||.9}:{t:t,c2:P.c3,e:esc||1};
   return relleno(g,tex,base);
 }
 /* cápsula cónica de (x1,y1) a (x2,y2) con radios r1 y r2 */
@@ -74,6 +74,7 @@ const ESP={
   cebra:{hr:36,sn:66,snAlto:.82,cuello:1.45,cuelloX:1.15,cuelloG:.88,pezuna:1,orejas:"caballo",melena:1,melenaCorta:1,cola:"latigo",pata:.85},
   jirafa:{hr:29,sn:34,snAlto:.8,cuello:2.5,cuelloX:.7,cuelloG:.52,pezuna:1,orejas:"cabra",cuernos:"osicono",melena:1,melenaCorta:1,cola:"latigo",pata:.7},
   elefante:{hr:53,sn:18,snAlto:1,cuello:.45,orejas:"elefante",trompa:1,colmillos:2,cola:"latigo",pata:1.38,uñas:1},
+  sauro:{hr:30,sn:34,snAlto:.78,cuello:2.6,cuelloX:1.9,cuelloG:.66,cuelloF:.42,cuelloS:1,pata:1.35,uñas:1,pie:.62,colaG:1.45,sinPunta:1},
   hipopotamo:{hr:50,sn:34,snAlto:1.55,chato:1,cuello:.38,orejas:"redonda",oTam:.42,cola:"pompon0",pata:1.3,uñas:1}
 };
 function trazoHoja(g,x,y,len,ancho,ang,col,col2){
@@ -116,7 +117,7 @@ function cuadrupedo(P,reptil){
         if(E.pezuna){const hc=lejos?"#241c16":"#33261c",ww=w2*1.05;g.fillStyle=hc;g.beginPath();g.moveTo(hx-ww,GY-17);g.lineTo(hx+ww,GY-17);g.lineTo(hx+ww*1.35,GY-2);g.lineTo(hx-ww*1.2,GY-2);g.closePath();g.fill();
           g.strokeStyle="rgba(255,255,255,.16)";g.lineWidth=1.6;g.beginPath();g.moveTo(hx+ww*.1,GY-15);g.lineTo(hx+ww*.2,GY-3);g.stroke();
           if(E.cuernos==="corto"||E.pata>1)void 0;}
-        else{g.fillStyle=lejos?shade(P.c2,sombra):P.c2;g.beginPath();g.ellipse(hx+(delante?9:7),GY-6,w2*1.9,w2*.95,0,0,TAU);g.fill();
+        else{g.fillStyle=lejos?shade(P.c2,sombra):P.c2;g.beginPath();g.ellipse(hx+(delante?9:7),GY-6,w2*1.9*(E.pie||1),w2*.95*(E.pie||1),0,0,TAU);g.fill();
           if(E.garras){g.fillStyle="#f4efe4";for(let i=0;i<3;i++){g.beginPath();g.moveTo(hx+w2*1.4+i*3,GY-12+i*5);g.lineTo(hx+w2*1.4+11+i*3,GY-9+i*5);g.lineTo(hx+w2*1.4+i*3,GY-6+i*5);g.fill();}}
           if(E.uñas){g.fillStyle="#d8d2c4";for(let i=0;i<3;i++){g.beginPath();g.ellipse(hx+w2*1.5+i*4,GY-9+i*3,4,3,0,0,TAU);g.fill();}}}
         if(E.calcetin){g.fillStyle=P.c3;g.beginPath();g.moveTo(hx-w2*1.1,GY-L*.34);g.lineTo(hx+w2*1.1,GY-L*.34);g.lineTo(hx+w2*1.6,GY-3);g.lineTo(hx-w2*1.4,GY-3);g.closePath();g.fill();}
@@ -144,8 +145,8 @@ function cuadrupedo(P,reptil){
       else if(tc==="pompon"){circ(g,bxT-8,byT-8,22,P.c2);circ(g,bxT-4,byT-12,12,"#ffffff55");}
       else if(tc==="arriba"){g.fillStyle=fill(g,P,P.c1);g.beginPath();g.moveTo(bxT+8,byT-10);g.quadraticCurveTo(bxT-16,byT-20,bxT-30,byT-52);g.quadraticCurveTo(bxT-14,byT-24,bxT+10,byT+8);g.closePath();g.fill();}
       else if(P.cola==="esponjosa"&&!reptil){g.fillStyle=fill(g,P,P.c1);g.beginPath();g.ellipse(bxT-tl*.55,byT-30,tl*.6,34*kG,-.35,0,TAU);g.fill();g.fillStyle=P.c2;g.beginPath();g.ellipse(bxT-tl*.95,byT-52,tl*.2,17,-.35,0,TAU);g.fill();}
-      else{g.fillStyle=fill(g,P,P.c1);g.beginPath();g.moveTo(bxT+10,byT-18*kG);g.quadraticCurveTo(bxT-tl*.55,byT-8-(reptil?0:40),bxT-tl,byT-(reptil?10:70));g.quadraticCurveTo(bxT-tl*.55,byT+14-(reptil?0:30),bxT+10,byT+18*kG);g.closePath();g.fill();
-        if(P.cola==="larga"&&!reptil){g.fillStyle=P.c2;g.beginPath();g.arc(bxT-tl+4,byT-68,10,0,TAU);g.fill();}
+      else{g.fillStyle=fill(g,P,P.c1);g.beginPath();g.moveTo(bxT+10,byT-18*kG*(E.colaG||1));g.quadraticCurveTo(bxT-tl*.55,byT-8-(reptil?0:40),bxT-tl,byT-(reptil?10:70));g.quadraticCurveTo(bxT-tl*.55,byT+14-(reptil?0:30),bxT+10,byT+18*kG*(E.colaG||1));g.closePath();g.fill();
+        if(P.cola==="larga"&&!reptil&&!E.sinPunta){g.fillStyle=P.c2;g.beginPath();g.arc(bxT-tl+4,byT-68,10,0,TAU);g.fill();}
         if(E.puasCola){g.fillStyle="#efe6cf";for(let i=0;i<4;i++){const x=bxT-tl*(.55+i*.12),y=byT-10;g.beginPath();g.moveTo(x-6,y-2);g.lineTo(x-(i%2?30:18),y-(i%2?46:52));g.lineTo(x+8,y-2);g.closePath();g.fill();}}
         if(E.maza){circ(g,bxT-tl-4,byT-8,30*kG,shade(P.c1,-.1));g.fillStyle=P.c3;for(let i=0;i<5;i++){const a=-1.2+i*.6;g.beginPath();g.arc(bxT-tl-4+Math.cos(a)*30*kG,byT-8+Math.sin(a)*30*kG,6,0,TAU);g.fill();}}}},{rol:"cola"});
   };
@@ -184,7 +185,12 @@ function cuadrupedo(P,reptil){
     if(E.melenaL){const mx=hcx-hr*.18,my=hcy+hr*.12;g.fillStyle=P.c3;for(let i=0;i<16;i++){const a=i/16*TAU;g.beginPath();g.ellipse(mx+Math.cos(a)*hr*1.25,my+Math.sin(a)*hr*1.22,hr*.42,hr*.3,a,0,TAU);g.fill();}g.beginPath();g.arc(mx,my,hr*1.25,0,TAU);g.fill();g.fillStyle=shade(P.c3,.16);g.beginPath();g.arc(mx-hr*.1,my-hr*.1,hr*.95,0,TAU);g.fill();}
     if(E.golilla){g.fillStyle=P.c2;for(let i=0;i<4;i++){const y=hcy+hr*.3+i*hr*.17;g.beginPath();g.moveTo(hcx-hr*.2,y-10);g.lineTo(hcx-hr*1.25-i*3,y+12);g.lineTo(hcx-hr*.3,y+14);g.closePath();g.fill();}}
     if(E.frill){const fx=hcx-hr*.7,fy=hcy-hr*.1,rx2=hr*1.2,ry2=hr*1.55;g.fillStyle=P.c3;g.beginPath();g.ellipse(fx,fy,rx2,ry2,0,0,TAU);g.fill();g.fillStyle=P.c2;g.beginPath();g.ellipse(fx,fy,rx2*.78,ry2*.78,0,0,TAU);g.fill();for(let i=0;i<13;i++){const a=Math.PI*.3+i/12*Math.PI*1.4;circ(g,fx+rx2*Math.cos(a),fy+ry2*Math.sin(a),hr*.15,shade(P.c3,.1));}}
-    g.fillStyle=fill(g,P,cabC);capsula(g,nx,ny,hcx-6,hcy+6,cuG,cuG*(E.cuelloF||.9),g.fillStyle);
+    g.fillStyle=fill(g,P,cabC);
+    if(E.cuelloS){ /* cuello largo en S, más grueso en la base: dinosaurios de cuello largo */
+      const x0=nx,y0=ny,x3=hcx-6,y3=hcy+6,p1=[x0+(x3-x0)*.04,y0+(y3-y0)*.62],p2=[x3-(x3-x0)*.7,y3-(y3-y0)*.2];
+      for(let i=0;i<=48;i++){const t=i/48,u=1-t,x=u*u*u*x0+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*x3,y=u*u*u*y0+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*y3;
+        g.beginPath();g.arc(x,y,cuG*(1-t)+cuG*(E.cuelloF||.5)*t,0,TAU);g.fill();}
+    }else capsula(g,nx,ny,hcx-6,hcy+6,cuG,cuG*(E.cuelloF||.9),g.fillStyle);
     if(E.lana){g.fillStyle=P.c1;for(let k=0;k<5;k++)g.beginPath(),g.arc(nx-8+k*(hcx-nx)/5*1.0,ny-20-k*(ny-hcy)/5*-1,26-k*2,0,TAU),g.fill();}
     g.fillStyle=E.cara?cabC:fill(g,P,P.c1);g.beginPath();g.ellipse(hcx,hcy,hr,hr*(reptil?.78:.92),0,0,TAU);g.fill();
     if(E.cuernos==="astas"){g.lineCap="round";for(const [d,k] of[[14,-.2],[0,0]]){g.strokeStyle=k?shade("#8a6a44",k):"#8a6a44";g.lineWidth=7;const x=hcx-hr*.12+d,y=hcy-hr*.82;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-20,y-54,x-6,y-100);g.stroke();g.lineWidth=5;g.beginPath();g.moveTo(x-12,y-40);g.lineTo(x+12,y-62);g.moveTo(x-14,y-66);g.lineTo(x-38,y-86);g.moveTo(x-8,y-90);g.lineTo(x+14,y-110);g.stroke();}}
