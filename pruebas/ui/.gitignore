@@ -1,2 +1,4 @@
 *.png
 *.gif
+!ata_perfil.png
+!ata_perfil_abierta_prueba.png

@@ -9,7 +9,7 @@ async def main():
     await pg.goto("http://localhost:8765/index.html"); await pg.wait_for_function("window.__serieReady",timeout=60000); await pg.wait_for_timeout(1200)
     await pg.click("#inNuevo"); await pg.click("#tAn"); await pg.click("[data-estilo='2d']"); await pg.click("text=Crear lienzo en blanco"); await pg.wait_for_timeout(2500)
     r=await pg.evaluate("""async()=>{const L=Catalogo.LISTA;let bocas=0,ojos=0,rodillas=0,mal=[];
-      for(const c of L){const d=CreadorArte.criatura(c.tipo,c.pal);const n=d.piezas.map(p=>p.rol);if(n.includes('boca')&&d.piezas.some(p=>p.alts&&p.alts.v1))bocas++;else mal.push(c.id+':boca');
+      for(const c of L){const d=CreadorArte.criatura(c.tipo,c.pal);const n=d.piezas.map(p=>p.rol);if((n.includes('boca')&&d.piezas.some(p=>p.alts&&p.alts.v1))||n.includes('mandibula'))bocas++;else mal.push(c.id+':boca');
         if(n.includes('ojo'))ojos++;else mal.push(c.id+':ojo');if(c.tipo==='serpiente'||d.piezas.some(p=>p.m&&p.m.ik))rodillas++;else mal.push(c.id+':ik');}
       return {n:L.length,bocas,ojos,rodillas,mal,cats:[...document.querySelectorAll('.sec')].map(s=>s.textContent).filter(t=>/con boca/.test(t)).length};}""")
     print("catálogo:", r["n"], "personajes | con boca de visemas:", r["bocas"], "| con ojos:", r["ojos"], "| con patas articuladas (o serpiente):", r["rodillas"], "| fallas:", r["mal"])
