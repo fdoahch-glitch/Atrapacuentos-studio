@@ -364,12 +364,22 @@ function serpiente(P){
   return {w:W,h:H,feet:[hx-60,GY],esc:.55,piezas:pcs,bob:3,root:{pv:[hx,hy],a:.004},criatura:"serpiente"};
 }
 
+/* «Editar partes»: reemplaza el dibujo de una pieza por una imagen del usuario (R[nombre]={img,ar,s,dx,dy}); conserva giro, IK y movimiento. */
+function reemplazar(def,R){
+  if(!R||!def||!def.piezas)return def;
+  for(const p of def.piezas){const r=R[p.n];if(!r||!r.img)continue;
+    const ar=r.ar||1,fw=Math.min(p.w,p.h*ar),w=fw*(r.s||1),h=w/ar,cx=p.x+p.w/2+(r.dx||0),cy=p.y+p.h/2+(r.dy||0);
+    p.x=cx-w/2;p.y=cy-h/2;p.w=w;p.h=h;p.img=r.img;delete p.alt;delete p.alts;}
+  return def;
+}
 function criatura(tipo,pal){
   const P=Object.assign({},BASE[tipo]||BASE.cuadrupedo,pal||{});
-  if(tipo==="reptil")return cuadrupedo(P,true);
-  if(tipo==="bipedo")return bipedo(P);
-  if(tipo==="serpiente")return serpiente(P);
-  return cuadrupedo(P,false);
+  let d;
+  if(tipo==="reptil")d=cuadrupedo(P,true);
+  else if(tipo==="bipedo")d=bipedo(P);
+  else if(tipo==="serpiente")d=serpiente(P);
+  else d=cuadrupedo(P,false);
+  return reemplazar(d,P.reemplazos);
 }
 window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null,TABLAS:{ESP,ER,EB,ESS}};
 })();

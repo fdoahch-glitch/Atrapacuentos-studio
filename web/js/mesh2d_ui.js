@@ -8,13 +8,14 @@ function recortar(m){
   const b=m.a.box,pad=4,w=b.w+pad*2,h=b.h+pad*2,c=document.createElement("canvas");c.width=w;c.height=h;
   c.getContext("2d").drawImage(m.img,b.x,b.y,b.w,b.h,pad,pad,b.w,b.h);
   const juntas=m.juntas.map(j=>({...j,x:j.x-b.x+pad,y:j.y-b.y+pad}));
-  return {c,w,h,juntas};
+  let abierta=null;if(m.abierta){const c2=document.createElement("canvas");c2.width=w;c2.height=h;c2.getContext("2d").drawImage(m.abierta,b.x,b.y,b.w,b.h,pad,pad,b.w,b.h);abierta=c2.toDataURL("image/png");}
+  return {c,w,h,juntas,abierta};
 }
 function usar(m){
   const r=recortar(m),url=r.c.toDataURL("image/png"),esc=Math.min(1.2,640/Math.max(r.w,r.h*1.2));
   const def={id:"m"+Date.now().toString(36),n:"Personaje 2D",w:r.w,h:r.h,feet:[r.w/2,r.h-4],esc,bob:0,
     piezas:[{n:"cuerpo",x:0,y:0,w:r.w,h:r.h,pv:[r.w/2,r.h/2],img:url,m:{},rol:"cuerpo"}],
-    mesh2d:{img:url,juntas:r.juntas,dir:m.dir,tipo:m.tipo,suav:m.suavidad}};
+    mesh2d:{abierta:r.abierta,img:url,juntas:r.juntas,dir:m.dir,tipo:m.tipo,suav:m.suavidad}};
   window.Serie.addActorDef(def);cerrar();say("Listo: el personaje con malla está en tu proyecto. Arrástralo a la escena y ponle «Caminar».");
 }
 function abrir(){

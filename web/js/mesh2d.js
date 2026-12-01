@@ -23,7 +23,9 @@ function brazo(pre, l, padre, x, y, dx = 0) {
 const cuello = (nx = [.72, .83, .95], ny = [.27, .17, .12]) => [
   J("cuello1", "cuello 1", "torax", nx[0], ny[0]),
   J("cuello2", "cuello 2", "cuello1", nx[1], ny[1]),
-  J("cabeza", "cabeza", "cuello2", nx[2], ny[2])
+  J("cabeza", "cabeza", "cuello2", nx[2], ny[2]),
+  J("bisagra", "bisagra de la boca", "cabeza", nx[2] - .015, ny[2] + .012),
+  J("mandibula", "mandíbula", "bisagra", nx[2] + .035, ny[2] + .025)
 ];
 const cola = (y = .43) => [
   J("cola1", "cola 1", "pelvis", .26, y),
@@ -95,6 +97,8 @@ function ajustar(tipo, a, dir = 1) {
   for (let k = 0; k < ext; k++) { const c = colOk(fx(1) + (dir > 0 ? -k : k)); if (c >= 0) { sx += c; sy += a.cen[c]; n++; } }
   const cab = por("cabeza"), tor = por("torax");
   if (n) { cab.x = sx / n - dir * .04 * box.w; cab.y = sy / n; }
+  const bis = por("bisagra"), man = por("mandibula");
+  if (bis && man) { bis.x = cab.x - dir * .015 * box.w; bis.y = cab.y + .015 * box.h; man.x = cab.x + dir * .035 * box.w; man.y = cab.y + .03 * box.h; }
   const c1 = por("cuello1"), c2 = por("cuello2");
   c1.x = tor.x + (cab.x - tor.x) * .38; c1.y = tor.y + (cab.y - tor.y) * .40;
   c2.x = tor.x + (cab.x - tor.x) * .72; c2.y = tor.y + (cab.y - tor.y) * .75;
@@ -214,6 +218,17 @@ function pintarPeso(malla, pesos, hueso, cx, cy, radio, delta) {
   }
 }
 
+/* Triángulos cuya piel pertenece (peso medio > umbral) a las juntas `ids` (p. ej. cabeza y mandíbula): sirven para cambiar a la imagen con la boca abierta. */
+function triangulosDe(malla, pesos, juntas, ids, umbral = .5) {
+  const hs = huesos(juntas), en = new Set(); hs.forEach((h, k) => { if (ids.includes(juntas[h.j].id)) en.add(k); });
+  const { idx, w, K } = pesos, sel = [];
+  for (let t = 0; t < malla.tris.length; t += 3) {
+    let s = 0; for (let e = 0; e < 3; e++) { const v = malla.tris[t + e]; for (let n = 0; n < K; n++) if (en.has(idx[v * K + n])) s += w[v * K + n]; }
+    if (s / 3 > umbral) sel.push(t);
+  }
+  return Uint32Array.from(sel);
+}
+
 /* Pose: cinemática directa + IK de 2 huesos en patas + ciclo de caminata. Todo en el plano de la imagen (y hacia abajo). */
 
 const ang = (x, y) => Math.atan2(y, x);
@@ -314,6 +329,7 @@ function caminar(M, t, o = {}) {
   juntas.forEach(j => {
     if (/^cuello/.test(j.id)) est.th[j.id] = dir * .05 * Math.sin(w * 2 - (j.id === "cuello1" ? 0 : .9)) * (o.suave ?? 1);
     if (j.id === "cabeza") est.th[j.id] = dir * .05 * Math.sin(w * 2 - 1.8);
+    if (j.id === "mandibula") est.th[j.id] = dir * (o.boca ?? .32) * (o.speak || 0);
     if (/^cola/.test(j.id)) est.th[j.id] = dir * .09 * Math.sin(w - (+j.id.slice(4)) * .9) * (o.suave ?? 1);
   });
   for (const b of M.brazos) {
@@ -328,7 +344,9 @@ function caminar(M, t, o = {}) {
 function dibujarMalla(ctx, img, malla, pos, opc = {}) {
   const { v, tris } = malla, e = opc.expandir ?? .7;
   const ox = opc.ox || 0, oy = opc.oy || 0, s = opc.escala || 1, sX = opc.escalaX ?? s, sY = opc.escalaY ?? s, sx0 = opc.srcX || 0, sy0 = opc.srcY || 0;
-  for (let t = 0; t < tris.length; t += 3) {
+  const lista = opc.sel || null, N = lista ? lista.length : tris.length / 3;
+  for (let q = 0; q < N; q++) {
+    const t = lista ? lista[q] : q * 3;
     const a = tris[t], b = tris[t + 1], c = tris[t + 2];
     const u0 = v[2 * a], v0 = v[2 * a + 1], u1 = v[2 * b], v1 = v[2 * b + 1], u2 = v[2 * c], v2 = v[2 * c + 1];
     const x0 = pos[2 * a] * sX + ox, y0 = pos[2 * a + 1] * sY + oy, x1 = pos[2 * b] * sX + ox, y1 = pos[2 * b + 1] * sY + oy, x2 = pos[2 * c] * sX + ox, y2 = pos[2 * c + 1] * sY + oy;
@@ -348,4 +366,4 @@ function dibujarMalla(ctx, img, malla, pos, opc = {}) {
   }
 }
 
-window.Mesh2D={PLANTILLAS,crearEsqueleto,analizar,adivinarMirada,ajustar,huesos,mallar,calcularPesos,pintarPeso,prepararModelo,resolver,deformar,caminar,dibujarMalla};})();
+window.Mesh2D={triangulosDe,PLANTILLAS,crearEsqueleto,analizar,adivinarMirada,ajustar,huesos,mallar,calcularPesos,pintarPeso,prepararModelo,resolver,deformar,caminar,dibujarMalla};})();

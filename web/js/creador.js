@@ -133,8 +133,42 @@ function editor(o){
 function pestanas(){
   const tabs=$("crTabs");tabs.innerHTML="";const lista=CTRL[E.tipo];
   lista.forEach(([n],i)=>{const b=el("button",i===E.pestana?"on":"",n);b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);});
+  const conPartes=E.tipo!=="humanoide";
+  if(conPartes){const i=lista.length,b=el("button",i===E.pestana?"on":"","🧩 Partes");b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);}
   const c=$("crCtl");c.innerHTML="";
+  if(conPartes&&E.pestana===lista.length){partesPanel(c);return;}
   for(const ct of lista[E.pestana][1])c.appendChild(control(ct));
+}
+/* ---------- Editar partes: reemplazar piezas por tus dibujos ---------- */
+const PROMPT_PARTES=`Te paso una plantilla con las partes de un dinosaurio, cada una con su nombre, ya en su posición. Redibuja SOLO esas partes con el diseño del personaje que te indico, en el mismo estilo de mi referencia. Reglas: (1) mantén cada parte en el mismo lugar, tamaño y orientación de la plantilla; (2) cada parte separada de las demás, fondo verde plano #00FF00, sin sombras en el suelo; (3) muslo y canilla de cada pata como piezas distintas, con los extremos redondeados y largos para que se solapen al doblar la rodilla; (4) no cambies el diseño entre partes (mismos colores y textura); (5) no agregues partes nuevas ni escribas texto.`;
+function plantillaPartes(){
+  const d=E.def;if(!d)return;const c=el("canvas");c.width=Math.ceil(d.w);c.height=Math.ceil(d.h);const g=c.getContext("2d");
+  g.fillStyle="#00ff00";g.fillRect(0,0,c.width,c.height);
+  for(const p of d.piezas){if(p.img&&typeof p.img!=="string"){g.drawImage(p.img,p.x,p.y,p.w,p.h);}
+    g.fillStyle="#000";g.font="bold 15px sans-serif";g.textAlign="center";g.fillText(p.n,p.x+p.w/2,p.y+p.h/2);}
+  const a=el("a");a.download="plantilla-partes.png";a.href=c.toDataURL("image/png");a.click();
+}
+function partesPanel(c){
+  const R=E.P.reemplazos=E.P.reemplazos||{};
+  c.appendChild(el("p","",`<small style="opacity:.75;line-height:1.45">Cambia el dibujo de cualquier parte por una imagen tuya (PNG sin fondo). Conserva su giro, la IK de las patas y el balanceo. Descarga la plantilla, pásala a ChatGPT o Gemini con el texto de abajo y sube cada parte que te devuelvan.</small>`));
+  const b=el("button","","⭳ Descargar plantilla de partes");b.onclick=plantillaPartes;c.appendChild(b);
+  const ta=el("textarea");ta.readOnly=true;ta.rows=5;ta.value=PROMPT_PARTES;ta.style.cssText="width:100%;font-size:11px;background:#14161f;color:#cfd3e6;border:1px solid #3a4160;border-radius:8px;padding:6px";c.appendChild(ta);
+  const cp=el("button","","📋 Copiar el texto");cp.onclick=()=>{try{navigator.clipboard.writeText(PROMPT_PARTES);}catch(e){ta.select();document.execCommand&&document.execCommand("copy");}};c.appendChild(cp);
+  const lista=(E.def&&E.def.piezas||[]).filter(p=>!/^(sombra)/.test(p.n));
+  for(const p of lista){
+    const r=R[p.n],w=el("div","crRow");w.style.flexWrap="wrap";w.appendChild(el("span","",`<b>${esc(p.n)}</b>${r?" ✔":""}`));
+    const up=el("button","",r?"📁 Cambiar":"📁 Reemplazar");
+    up.onclick=()=>{const f=el("input");f.type="file";f.accept="image/*";f.onchange=()=>{const fl=f.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+      const k=Math.min(1,420/Math.max(im.width,im.height)),cv=el("canvas");cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+      R[p.n]={img:cv.toDataURL("image/png"),ar:cv.width/cv.height,s:1,dx:0,dy:0};reconstruir(true);pestanas();};im.src=rd.result;};rd.readAsDataURL(fl);};f.click();};
+    w.appendChild(up);
+    if(r){
+      const sl=(t,k,mn,mx,st)=>{const i=el("input");i.type="range";i.min=mn;i.max=mx;i.step=st;i.value=r[k]||(k==="s"?1:0);i.title=t;i.style.width="84px";i.oninput=()=>{r[k]=+i.value;reconstruir();};return i;};
+      w.append(sl("Tamaño","s",.4,2.4,.02),sl("← →","dx",-120,120,1),sl("↑ ↓","dy",-120,120,1));
+      const rs=el("button","","↺");rs.title="Volver al dibujo original";rs.onclick=()=>{delete R[p.n];reconstruir(true);pestanas();};w.appendChild(rs);
+    }
+    c.appendChild(w);
+  }
 }
 const nuevo=()=>{E.nuevo=true;};
 function fila(l,w){const r=el("div","crRow");r.appendChild(el("span","",esc(l)));r.appendChild(w);return r;}
