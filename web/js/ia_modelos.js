@@ -19,8 +19,23 @@ async function sesion([id,f],prog,msg){
   if(!sesiones.has(k))sesiones.set(k,(async()=>{prog&&prog(msg||"Cargando el modelo…");const o=await IA.ort();return o.InferenceSession.create(await bytes(id,f),{executionProviders:["wasm"],graphOptimizationLevel:"all"});})());
   try{return await sesiones.get(k);}catch(e){sesiones.delete(k);throw e;}
 }
+/* motor nativo (rápido, usa la GPU): tensores = {nombre:{dims,datos:Float32Array|BigInt64Array}} → {nombre:{dims,datos:Float32Array}} */
+async function correrNativo(clave,tens){
+  const te=new TextEncoder(),k=te.encode(clave),partes=[],u32=n=>{const a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,n,true);return a;};
+  partes.push(u32(k.length),k,u32(Object.keys(tens).length));
+  for(const [nom,t] of Object.entries(tens)){const nb=te.encode(nom),i64=t.datos instanceof BigInt64Array;
+    partes.push(u32(nb.length),nb,new Uint8Array([i64?1:0]),u32(t.dims.length),...t.dims.map(u32),new Uint8Array(t.datos.buffer,t.datos.byteOffset,t.datos.byteLength));}
+  let tot=0;for(const p of partes)tot+=p.length;const cuerpo=new Uint8Array(tot);let o=0;for(const p of partes){cuerpo.set(p,o);o+=p.length;}
+  const r=new Uint8Array(await inv("paquetes_onnx",cuerpo)),dv=new DataView(r.buffer,r.byteOffset,r.byteLength),td=new TextDecoder();
+  let p=0;const n=dv.getUint32(p,true);p+=4;const out={};
+  for(let i=0;i<n;i++){const ln=dv.getUint32(p,true);p+=4;const nom=td.decode(r.subarray(p,p+ln));p+=ln;const rk=dv.getUint32(p,true);p+=4;const dims=[];for(let j=0;j<rk;j++){dims.push(dv.getUint32(p,true));p+=4;}
+    const c=dims.reduce((a,b)=>a*b,1),datos=new Float32Array(c);for(let j=0;j<c;j++)datos[j]=dv.getFloat32(p+j*4,true);p+=c*4;out[nom]={dims,datos};}
+  return out;
+}
 /* recorte fino con BiRefNet: devuelve un canvas RGBA, o null si el paquete no está */
 async function recorteFino(img,prog){
+  /* experimental: con 1024×1024 el modelo pide más de 8 GB de memoria; solo se usa si la persona lo activa */
+  try{if(localStorage.atr_birefnet!=="1")return null;}catch(e){return null;}
   if(!(await listo(BIREF[0])))return null;
   const S=await sesion(BIREF,prog,"Cargando el recorte fino (BiRefNet)…"),o=window.ort,w=img.width||img.naturalWidth,h=img.height||img.naturalHeight,R=1024,n=R*R;
   prog&&prog("Recortando con detalle fino… puede tardar un minuto.");
@@ -38,14 +53,16 @@ async function recorteFino(img,prog){
 /* borrar objeto con LaMa: `mascara` es un canvas del mismo tamaño que la imagen, con lo que se borra pintado en blanco */
 async function borrarObjeto(img,mascara,prog){
   if(!(await listo(LAMA[0])))throw new Error("Primero descarga «Borrar objetos (LaMa)» en Módulos de IA.");
-  const S=await sesion(LAMA,prog,"Cargando LaMa…"),o=window.ort,w=img.width||img.naturalWidth,h=img.height||img.naturalHeight,R=512,n=R*R;
+  const S=inv?null:await sesion(LAMA,prog,"Cargando LaMa…"),o=window.ort,w=img.width||img.naturalWidth,h=img.height||img.naturalHeight,R=512,n=R*R;
   prog&&prog("Borrando y rellenando el fondo…");
   const c=cv(R,R),g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(img,0,0,R,R);const px=g.getImageData(0,0,R,R).data;
   const mc=cv(R,R),mgx=mc.getContext("2d");mgx.drawImage(mascara,0,0,R,R);const mp=mgx.getImageData(0,0,R,R).data;
   const fi=new Float32Array(3*n),fm=new Float32Array(n);
   for(let i=0;i<n;i++){for(let k=0;k<3;k++)fi[i+k*n]=px[i*4+k]/255;fm[i]=mp[i*4]>127&&mp[i*4+3]>0?1:0;}
-  const [ni,nm]=S.inputNames[0].toLowerCase().includes("mask")?[S.inputNames[1],S.inputNames[0]]:[S.inputNames[0],S.inputNames[1]];
-  const out=(await S.run({[ni]:new o.Tensor("float32",fi,[1,3,R,R]),[nm]:new o.Tensor("float32",fm,[1,1,R,R])}))[S.outputNames[0]].data;
+  let out;
+  if(inv){const r=await correrNativo(LAMA.join("|"),{image:{dims:[1,3,R,R],datos:fi},mask:{dims:[1,1,R,R],datos:fm}});out=r.output.datos;}
+  else{const [ni,nm]=S.inputNames[0].toLowerCase().includes("mask")?[S.inputNames[1],S.inputNames[0]]:[S.inputNames[0],S.inputNames[1]];
+    out=(await S.run({[ni]:new o.Tensor("float32",fi,[1,3,R,R]),[nm]:new o.Tensor("float32",fm,[1,1,R,R])}))[S.outputNames[0]].data;}
   let mx=0;for(let i=0;i<out.length;i+=97)if(out[i]>mx)mx=out[i];const k=mx<=1.5?255:1;
   const rc=cv(R,R),rg=rc.getContext("2d"),ri=rg.createImageData(R,R);
   for(let i=0;i<n;i++){for(let q=0;q<3;q++)ri.data[i*4+q]=Math.max(0,Math.min(255,Math.round(out[i+q*n]*k)));ri.data[i*4+3]=255;}
@@ -86,5 +103,5 @@ function abrirBorrar(){
     catch(e){msg.textContent="No pude borrarlo: "+(e&&e.message||e);}
     Q(".bB").disabled=false;};
 }
-window.IAM={listo,recorteFino,borrarObjeto,abrirBorrar};
+window.IAM={correrNativo,listo,recorteFino,borrarObjeto,abrirBorrar};
 })();

@@ -169,6 +169,20 @@ async fn paquetes_descargar(app: AppHandle, id: String) -> R<Vec<atrapa_core::pa
     let base = carpeta_datos(&app); let ap = app.clone();
     tauri::async_runtime::spawn_blocking(move || atrapa_core::paquetes::descargar(&base, &id, |p, a, n, t| { let _ = ap.emit("paq-progreso", serde_json::json!({"id": p, "archivo": a, "n": n, "total": t})); })).await.map_err(e)
 }
+/// Corre un modelo ONNX descargado en el motor nativo. Cuerpo: [u32 largo]["id|archivo"] + tensores (ver core/src/onnx_gen.rs).
+#[tauri::command]
+async fn paquetes_onnx(s: State<'_, Estado>, app: AppHandle, request: Request<'_>) -> R<Response> {
+    let InvokeBody::Raw(b) = request.body() else { return Err("faltan los datos".into()) };
+    if b.len() < 4 { return Err("datos vacíos".into()); }
+    let ln = u32::from_le_bytes(b[0..4].try_into().unwrap()) as usize;
+    let clave = String::from_utf8(b.get(4..4 + ln).ok_or("datos cortados")?.to_vec()).map_err(e)?;
+    let (id, archivo) = clave.split_once('|').ok_or("falta el archivo del modelo")?;
+    let modelo = atrapa_core::paquetes::ruta(&carpeta_datos(&app), id, archivo).map_err(e)?;
+    let entradas = atrapa_core::onnx_gen::leer_entradas(&b[4 + ln..]).map_err(e)?;
+    let lib = lib_ort(&s);
+    let r = tauri::async_runtime::spawn_blocking(move || atrapa_core::onnx_gen::ejecutar(&modelo, &lib, entradas).map_err(|x| x.to_string())).await.map_err(e)??;
+    Ok(Response::new(atrapa_core::onnx_gen::escribir_salidas(&r)))
+}
 /// Entrega los bytes de un modelo ya descargado (los usa la interfaz con onnxruntime-web).
 #[tauri::command]
 async fn paquetes_leer(app: AppHandle, id: String, archivo: String) -> R<Response> {
@@ -340,7 +354,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_leer, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release])
+        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_leer, paquetes_onnx, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release])
         .build(tauri::generate_context!())
         .expect("no se pudo abrir Atrapacuentos Studio")
         .run(|app, ev| {

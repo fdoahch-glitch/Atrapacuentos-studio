@@ -18,6 +18,7 @@ const MEDIA: [f32; 3] = [0.485, 0.456, 0.406];
 const DESV: [f32; 3] = [0.229, 0.224, 0.225];
 
 static ENTORNO: OnceLock<std::result::Result<Arc<Environment>, String>> = OnceLock::new();
+pub fn entorno(dll: &Path) -> Result<Arc<Environment>> { iniciar_ort(dll) }
 fn iniciar_ort(dll: &Path) -> Result<Arc<Environment>> {
     let r = ENTORNO.get_or_init(|| {
         let b = ort::init_from(dll).map_err(|e| format!("{e}"))?;

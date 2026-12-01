@@ -25,7 +25,7 @@ async def main():
       k=route.request.url.split("/vendor/ia/modelos/")[1]
       await route.fulfill(status=200,body=MODELOS[k],headers={"content-type":"application/octet-stream"}) if k in MODELOS else await route.fulfill(status=404)
     await pg.route("**/vendor/ia/modelos/**",modelo)
-    await pg.add_init_script("try{localStorage.atr_tutorial=1}catch(e){}")
+    await pg.add_init_script("try{localStorage.atr_tutorial=1;localStorage.atr_birefnet='1'}catch(e){}")
     await pg.goto("http://localhost:8765/index.html");await pg.wait_for_function("window.__serieReady&&window.IAM",timeout=60000)
     r=await pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=200;c.height=100;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,200,100);g.fillStyle='#fff';g.fillRect(100,0,100,100);
       const o={listo:await IAM.listo('birefnet')};const res=await IA.quitarFondo(c,()=>{});const d=res.getContext('2d');o.tam=[res.width,res.height];o.izq=d.getImageData(20,50,1,1).data[3];o.der=d.getImageData(180,50,1,1).data[3];
