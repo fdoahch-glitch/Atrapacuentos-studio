@@ -12,7 +12,7 @@ Los modelos grandes **no van en el instalador**: se bajan desde «Modelos de IA 
 | 5 | Partes intercambiables entre especies | Hecho en 2D y 3D (`parte_cabeza`, `parte_patas`, `parte_cola`) | `creador_arte.js` (`mezclar`), `criatura3d.js` |
 | 6 | 3D procedural con boca que abre y cierra | Hecho (mandíbula 3D, cuello en S) | `criatura3d.js` |
 | 7 | Categorías de personajes (Genéricos, Huellas serie…) | Hecho | `web/js/colecciones.js` |
-| 8 | **Opción A: 3D desde la imagen (TripoSR, MIT)** | Solo la descarga (`triposr`, sin verificar). Falta el código que corre el modelo y extrae la malla | `core/catalogo_ia.json` |
+| 8 | **Opción A: 3D desde la imagen (TripoSR, MIT)** | Conectado: recorte → codificador → densidad por puntos → malla → .glb con color → al proyecto. Probado solo con un modelo FALSO (la malla, el .glb y el muestreo); **falta probarlo con el modelo real en Windows** | `web/js/triposr.js`, `triposr_ui.js` (botón en Módulos de IA → paquete TripoSR) |
 | 9 | Detección de puntos con IA (estilo Animated Drawings) | Pendiente: no hay modelo ONNX de animales; hoy se usan reglas | — |
 | 10 | Pincel de pesos, malla con vértices en el contorno, completar zonas tapadas, movimientos reutilizables, exportar a Spine/DragonBones/glTF | Pendiente | — |
 
