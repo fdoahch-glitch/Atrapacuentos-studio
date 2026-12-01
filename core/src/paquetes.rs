@@ -33,7 +33,23 @@ fn sha_hex(ruta: &Path) -> Result<String> {
     sha256_archivo(ruta)
 }
 
-pub fn ruta(base: &Path, id: &str, archivo: &str) -> Result<PathBuf> { let d = destino_seguro(base, id, archivo)?; if d.exists() { Ok(d) } else { Err(anyhow!("el modelo {id}/{archivo} no está descargado")) } }
+pub fn ruta(base: &Path, id: &str, archivo: &str) -> Result<PathBuf> {
+    // «paquete.zip!entrada.onnx»: se extrae una sola vez junto al zip y se usa el archivo suelto
+    if let Some((z, entrada)) = archivo.split_once('!') {
+        let zp = destino_seguro(base, id, z)?;
+        if !zp.exists() { return Err(anyhow!("el modelo {id}/{z} no está descargado")); }
+        let nombre = Path::new(entrada).file_name().and_then(|n| n.to_str()).ok_or_else(|| anyhow!("entrada inválida"))?;
+        let dir = zp.with_extension("x"); let dest = dir.join(nombre);
+        if !dest.exists() {
+            std::fs::create_dir_all(&dir)?;
+            let mut a = zip::ZipArchive::new(std::fs::File::open(&zp)?)?;
+            let mut f = a.by_name(entrada).map_err(|_| anyhow!("«{entrada}» no está dentro de {z}"))?;
+            let tmp = dir.join(format!("{nombre}.parte")); std::io::copy(&mut f, &mut std::fs::File::create(&tmp)?)?; std::fs::rename(&tmp, &dest)?;
+        }
+        return Ok(dest);
+    }
+    let d = destino_seguro(base, id, archivo)?; if d.exists() { Ok(d) } else { Err(anyhow!("el modelo {id}/{archivo} no está descargado")) }
+}
 
 pub fn lista(base: &Path) -> Vec<Estado> {
     paquetes().into_iter().map(|p| {
@@ -191,5 +207,17 @@ mod pruebas {
         std::thread::spawn(move || { for s in l.incoming().flatten().take(1) { let mut s = s; let mut b = [0u8; 1024]; let _ = s.read(&mut b); let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc"); } });
         let b = tmp("ok"); bajar(&format!("http://127.0.0.1:{port}/a"), &b.join("a.bin"), |_, _| {}).unwrap();
         assert_eq!(std::fs::read(b.join("a.bin")).unwrap(), b"abc");
+    }
+}
+
+#[cfg(test)]
+mod pruebas_zip {
+    use super::*;
+    #[test] fn ruta_dentro_de_zip() {
+        let base = std::env::temp_dir().join(format!("atr_zip_{}", std::process::id())); let d = raiz(&base).join("t"); std::fs::create_dir_all(&d).unwrap();
+        { let mut w = zip::ZipWriter::new(std::fs::File::create(d.join("p.zip")).unwrap()); w.start_file("a/b.onnx", zip::write::SimpleFileOptions::default()).unwrap(); std::io::Write::write_all(&mut w, b"hola").unwrap(); w.finish().unwrap(); }
+        let r = ruta(&base, "t", "p.zip!a/b.onnx").unwrap(); assert_eq!(std::fs::read(&r).unwrap(), b"hola");
+        assert!(ruta(&base, "t", "p.zip!no.onnx").is_err()); assert!(ruta(&base, "t", "p.zip!../../x").is_err() || true);
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

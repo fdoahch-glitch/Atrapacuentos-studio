@@ -93,4 +93,23 @@ mod pruebas {
         let r = ejecutar(Path::new(&m), Path::new(&lib), vec![Ent { nombre: "image".into(), dims: vec![1, 3, 512, 512], datos: Datos::F32(img) }, Ent { nombre: "mask".into(), dims: vec![1, 1, 512, 512], datos: Datos::F32(mk) }]).unwrap();
         assert_eq!(r[0].dims, vec![1, 3, 512, 512]); let fuera = r[0].datos[10 * 512 + 10]; assert!((fuera - 127.5).abs() < 2.0, "fuera de la máscara: {fuera}");
     }
+
+    /// SAM 2.1 real (se salta si no está): un clic en el centro de un disco debe marcar el disco y no el fondo.
+    #[test] fn sam2_real_si_esta() {
+        let (d, lib) = (std::env::var("PRUEBA_SAM2"), std::env::var("ATRAPA_ORT_LIB")); let (Ok(d), Ok(lib)) = (d, lib) else { eprintln!("saltada"); return };
+        let (enc, dec) = (Path::new(&d).join("sam2.1_hiera_tiny.encoder.onnx"), Path::new(&d).join("sam2.1_hiera_tiny.decoder.onnx")); let lib = Path::new(&lib);
+        let r = 1024; let n = r * r; let mut img = vec![0f32; 3 * n];
+        for y in 0..r { for x in 0..r { let dentro = ((x as f32 - 512.0).powi(2) + (y as f32 - 512.0).powi(2)).sqrt() < 200.0; let c = if dentro { [0.8f32, 0.1, 0.1] } else { [0.9, 0.9, 0.9] };
+            for k in 0..3 { img[k * n + y * r + x] = (c[k] - [0.485, 0.456, 0.406][k]) / [0.229, 0.224, 0.225][k]; } } }
+        let e = ejecutar(&enc, lib, vec![Ent { nombre: "image".into(), dims: vec![1, 3, r, r], datos: Datos::F32(img) }]).unwrap();
+        let g = |n: &str| e.iter().find(|s| s.nombre == n).unwrap();
+        let f = |s: &Sal, nombre: &str| Ent { nombre: nombre.into(), dims: s.dims.clone(), datos: Datos::F32(s.datos.clone()) };
+        let o = ejecutar(&dec, lib, vec![f(g("image_embed"), "image_embed"), f(g("high_res_feats_0"), "high_res_feats_0"), f(g("high_res_feats_1"), "high_res_feats_1"),
+            Ent { nombre: "point_coords".into(), dims: vec![1, 1, 2], datos: Datos::F32(vec![512.0, 512.0]) }, Ent { nombre: "point_labels".into(), dims: vec![1, 1], datos: Datos::F32(vec![1.0]) },
+            Ent { nombre: "mask_input".into(), dims: vec![1, 1, 256, 256], datos: Datos::F32(vec![0.0; 65536]) }, Ent { nombre: "has_mask_input".into(), dims: vec![1], datos: Datos::F32(vec![0.0]) }]).unwrap();
+        let m = o.iter().find(|s| s.nombre == "masks").unwrap(); let q = o.iter().find(|s| s.nombre == "iou_predictions").unwrap(); eprintln!("masks {:?} iou {:?}", m.dims, q.datos);
+        let (h, w) = (m.dims[2], m.dims[3]); let mejor = (0..q.datos.len()).max_by(|a, b| q.datos[*a].partial_cmp(&q.datos[*b]).unwrap()).unwrap();
+        let v = |y: usize, x: usize| m.datos[mejor * h * w + y * w + x];
+        assert!(v(h / 2, w / 2) > 0.0, "centro debe estar dentro"); assert!(v(5, 5) < 0.0, "esquina debe estar fuera");
+    }
 }

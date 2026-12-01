@@ -16,3 +16,8 @@ Pruebas: `cargo test -p atrapa-core paquetes` y `pruebas/ui/paquetes_ia.py`.
 - Depth Anything (relieve) ya existía en `core/src/relieve.rs`.
 Pruebas: `pruebas/ui/ia_modelos.py` usa modelos de juguete con las mismas entradas y salidas: comprueba la tubería, no la calidad de los modelos reales.
 Pendientes (necesitan código propio y modelos reales para probar): SAM 2 (recorte por clic), Kokoro/Piper (necesitan fonemizador), Whisper small, Demucs y DeepFilterNet (necesitan STFT), RIFE (ejecutable ncnn).
+
+## Recorte por clic (SAM 2.1 tiny)
+Panel de paquetes → «✂ Recorte por clic…». Clic = sumar, clic derecho o Shift+clic = quitar. Solo en el programa instalado (motor nativo, `paquetes_onnx`).
+La imagen se codifica una vez (encoder) y cada clic corre solo el decoder. El zip del paquete se extrae solo la primera vez (`paquete.zip!entrada.onnx`).
+Verificado: modelo real en Rust (`PRUEBA_SAM2=<carpeta> ATRAPA_ORT_LIB=<libonnxruntime> cargo test sam2_real`) y la ventana con un Tauri falso (`pruebas/ui/recorte_clic.py`).
