@@ -23,8 +23,13 @@ function abrir(){
   if(!dlg){dlg=document.createElement("div");dlg.id="m2dDlg";dlg.className="modal";document.body.appendChild(dlg);const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);}
   dlg.hidden=false;
   if(!ini){
-    dlg.innerHTML=`<div class="mbox m2dw"><h2>🦴 Personaje 2D con malla <button id="m2dX" style="float:right">✕</button></h2><div id="m2dMsg" style="font-size:12px;opacity:.8;min-height:18px;margin-bottom:6px"></div><div id="m2dRoot" style="flex:1;min-height:0;display:flex"></div></div>`;
+    dlg.innerHTML=`<div class="mbox m2dw"><h2>🦴 Personaje 2D con malla <button id="m2dX" style="float:right">✕</button><button id="m2dProc" style="float:right;margin-right:8px" title="Mide tu imagen y arma un personaje procedural editable (y en 3D) con sus proporciones y colores">🧬 Generar procedural desde esta imagen</button></h2><div id="m2dMsg" style="font-size:12px;opacity:.8;min-height:18px;margin-bottom:6px"></div><div id="m2dRoot" style="flex:1;min-height:0;display:flex"></div></div>`;
     dlg.querySelector("#m2dX").onclick=cerrar;
+    dlg.querySelector("#m2dProc").onclick=()=>{
+      const S=window.__mesh2d;if(!S||!S.a||!S.juntas){say("Primero sube la imagen y deja el esqueleto bien puesto.");return;}
+      try{const r=window.AjusteProc.desdeMalla(S);window.Serie.addActor("cr:"+r.tipo,"Personaje procedural",r.pal);cerrar();
+        say("Listo: armé un personaje procedural con las medidas de tu imagen. Edítalo en «Editar en el creador»."+(r.notas.length?" "+r.notas.join(" "):""));window.__ajusteProc=r;}
+      catch(e){say(e.message||String(e));}};
     const root=dlg.querySelector("#m2dRoot");root.firstChild||0;
     window.Mesh2DPanel.initMesh2D({root:root,status:say,onUsar:usar});ini=true;
     root.firstElementChild.style.flex="1";

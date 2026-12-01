@@ -21,6 +21,7 @@ const BASE_HUM=Object.assign({},A.HUM_BASE,{piel:"#f3c9a0",pelo:"#6b4528",camisa
 const OPC={
   forma:[["redonda","Redonda"],["ovalada","Ovalada"],["cuadrada","Cuadrada"],["corazon","Corazón"]],
   pelo:[["corto","Corto"],["largo","Largo"],["coletas","Coletas"],["puntas","Puntas"],["rizado","Rizado"],["mono","Moño"],["flequillo","Flequillo"],["calvo","Sin pelo"]],
+  especies:[["","La misma"],["vaca","Vaca"],["caballo","Caballo"],["cerdo","Cerdo"],["oveja","Oveja"],["cabra","Cabra"],["sauro","Cuello largo (Aracar)"],["trice","Triceratops"],["stego","Estegosaurio"],["diplo","Diplodocus"],["anqui","Anquilosaurio"],["lagarto","Lagarto"],["cocodrilo","Cocodrilo"],["iguana","Iguana"]],
   hocico:[["corto","Corto"],["medio","Medio"],["largo","Largo"],["redondo","Redondo"]],
   hocico2:[["corto","Corto"],["medio","Medio"],["largo","Largo"]],
   orejas:[["ninguna","Sin orejas"],["puntiagudas","Puntiagudas"],["caidas","Caídas"],["redondas","Redondas"]],
@@ -38,10 +39,12 @@ const CTRL={
  cuadrupedo:[
   ["Cuerpo",[["cuerpo_largo","Largo del cuerpo","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["patas","Largo de las patas","rng",.6,1.4,.01],["cola","Cola","sel",OPC.cola]]],
   ["Cabeza",[["hocico","Hocico","sel",OPC.hocico],["orejas","Orejas","sel",OPC.orejas],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Mezclar especies",[["parte_cabeza","Cabeza y cuello de…","sel",OPC.especies],["parte_patas","Patas de…","sel",OPC.especies],["parte_cola","Cola de…","sel",OPC.especies]]],
   ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre y hocico","col"],["c3","Color de manchas","col"],["patron","Patrón","sel",OPC.patron]]]],
  reptil:[
   ["Cuerpo",[["cuerpo_largo","Largo del cuerpo","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["patas","Largo de las patas","rng",.6,1.5,.01],["cresta","Cresta del lomo","sel",OPC.cresta]]],
   ["Cabeza",[["hocico","Hocico","sel",OPC.hocico2],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Mezclar especies",[["parte_cabeza","Cabeza y cuello de…","sel",OPC.especies],["parte_patas","Patas de…","sel",OPC.especies],["parte_cola","Cola de…","sel",OPC.especies]]],
   ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre","col"],["c3","Color de escamas y cresta","col"],["patron","Patrón","sel",OPC.patron]]]],
  bipedo:[
   ["Cuerpo",[["cuerpo_largo","Largo del cuerpo y cola","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["patas","Largo de las patas","rng",.7,1.4,.01],["cola","Cola","sel",OPC.cola],["brazos","Tiene bracitos","chk"],["cresta","Espinas en el lomo","sel",OPC.cresta]]],

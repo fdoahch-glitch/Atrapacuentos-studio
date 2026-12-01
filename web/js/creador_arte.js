@@ -98,10 +98,22 @@ const ER={
   cocodrilo:{hr:30,sn:122,snAlto:.62,placas:1,dientes:1,ojosAlto:1,pata:.9},
   iguana:{hr:32,sn:28,snAlto:.8,crestaH:2.2,papada:1,mejilla:1,dedos:1,pata:.8}
 };
+/* partes intercambiables entre especies: la cabeza y el cuello, las patas y la cola pueden venir de otra especie (pal.parte_cabeza / parte_patas / parte_cola) */
+const GRUPOS_ESP={
+  cabeza:["hr","sn","snAlto","cuello","cuelloX","cuelloG","cuelloF","cuelloS","cuelloL","cuelloLX","orejas","oTam","cuernos","cuernosT","melena","melenaL","golilla","frill","mandibula","chato","trompa","colmillos","barba","dientes","bigotes","cara","ojosAlto","mejilla","papada","nariz_g","crestaH","lana"],
+  patas:["pata","muslo","pezuna","garras","uñas","pie","pieS","patasLisas","patasCol","calcetin","dedos"],
+  cola:["cola","colaG","sinPunta"]
+};
+function mezclar(tab,P){
+  const E=Object.assign({},tab[P.esp]||{});
+  for(const g in GRUPOS_ESP){const e=P["parte_"+g];if(!e||e===P.esp)continue;const S=ESP[e]||ER[e];if(!S)continue;
+    for(const k of GRUPOS_ESP[g]){if(k in S)E[k]=S[k];else delete E[k];}}
+  return E;
+}
 const ESS={cobra:{capucha:1},piton:{ancha:1,fosetas:1},serpiente:{}};
 function cuadrupedo(P,reptil){
   const kL=clamp(P.cuerpo_largo||1,.75,1.35),kP=clamp(P.patas||1,.6,1.4),kG=clamp(P.grosor||1,.7,1.4);
-  const E=(reptil?ER:ESP)[P.esp]||{};
+  const E=mezclar(reptil?ER:ESP,P);
   const W=820,H=470,GY=440,pcs=[];
   const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},false)},ex||{}));
   const L=(reptil?70:122)*kP,hipY=GY-L,rx=(reptil?138:122)*kL,ry=(reptil?44:62)*kG,bx=420,by=hipY-(reptil?-6:16);
@@ -405,5 +417,5 @@ function criatura(tipo,pal){
   else d=cuadrupedo(P,false);
   return reemplazar(d,P.reemplazos);
 }
-window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null,TABLAS:{ESP,ER,EB,ESS}};
+window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null,TABLAS:{ESP,ER,EB,ESS},mezclar};
 })();

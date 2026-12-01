@@ -27,7 +27,7 @@ function construir(B,scene,tipo,pal){
   const VD=VDde(B);
   const CA=window.CreadorArte,T=CA.TABLAS,P=Object.assign({},CA.BASE[tipo]||CA.BASE.cuadrupedo,pal||{});
   const rep=tipo==="reptil",bip=tipo==="bipedo",ser=tipo==="serpiente";
-  const E=ser?(T.ESS[P.esp]||{}):bip?(T.EB[P.esp]||{}):(rep?T.ER:T.ESP)[P.esp]||{};
+  const E=ser?(T.ESS[P.esp]||{}):bip?(T.EB[P.esp]||{}):CA.mezclar(rep?T.ER:T.ESP,P);
   const kL=clamp(P.cuerpo_largo||1,.7,1.4),kP=clamp(P.patas||1,.55,1.45),kG=clamp(P.grosor||1,.6,1.5);
   const holder=new B.TransformNode("criatura3d",scene),cm=new Map();
   const col=h=>B.Color3.FromHexString((h&&/^#[0-9a-f]{6}/i.test(h))?h.slice(0,7):"#888888");
@@ -70,7 +70,10 @@ function construir(B,scene,tipo,pal){
     const hcx=nx+(rep?46+(E.cuelloLX||0):56*(E.cuelloX||1)),hcy=ny+(rep?20+(E.cuelloL||0):58*(E.cuello||1)),cuG=(rep?24:30)*kG*(E.cuelloG||1);
     if(E.melenaL)esf(holder,hcx-hr*.2,hcy,0,hr*2.7,hr*2.6,hr*2.6,C3);
     const neck=nodo(holder,nx,ny,0);A.cuello=neck;
-    cap(neck,V(0,0,0),V(hcx-nx,hcy-ny,0),cuG,C1);
+    if(E.cuelloS){ /* cuello largo en S, más grueso en la base (misma curva que el dibujo 2D) */
+      const x3=hcx-nx-6,y3=hcy-ny-6,p1=[x3*.04,y3*.62],p2=[x3-x3*.7,y3-y3*.2];
+      for(let i=0;i<=72;i++){const t=i/72,u=1-t,x=3*u*t*t*p2[0]+t*t*t*x3+3*u*u*t*p1[0],y=3*u*t*t*p2[1]+t*t*t*y3+3*u*u*t*p1[1],r=cuG*(1-t)+cuG*(E.cuelloF||.5)*t;esf(neck,x,y,0,r*2,r*2,r*2,C1);}
+    }else cap(neck,V(0,0,0),V(hcx-nx,hcy-ny,0),cuG,C1);
     if(E.melena)for(let i=0;i<8;i++){const t=i/7;esf(holder,hcx-hr*.5+(nx-34-(hcx-hr*.5))*t,hcy+hr*.7+(ny+20-(hcy+hr*.7))*t,0,26,40,16,C3);}
     const head=nodo(neck,hcx-nx,hcy-ny,0);A.cabeza=head;
     if(E.frill){const f=mk(VD.CreateCylinder({height:12*S,diameter:hr*3.2*S,tessellation:28}));f.parent=head;f.rotation.z=Math.PI/2*1.0;f.position=V(-hr*.7,hr*.35,0);f.rotation.z=Math.PI/2-.45;f.scaling=new B.Vector3(1,1,.9);f.material=mat(C3);const f2=f.clone("fr2");f2.parent=head;f2.scaling=new B.Vector3(1.0,1.9,.78);f2.position=V(-hr*.55,hr*.4,0);f2.material=mat(C2);}

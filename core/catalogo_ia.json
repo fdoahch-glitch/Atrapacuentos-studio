@@ -201,6 +201,28 @@
      "destino": "rife-ncnn-vulkan-20221029-windows.zip"
     }
    ]
+  },
+  {
+   "id": "triposr",
+   "nombre": "3D desde una imagen (TripoSR, opción A: máxima fidelidad)",
+   "detalle": "Convierte un dibujo en una malla 3D fija. Pesado (~485 MB). El programa aún no lo usa: la descarga deja el modelo listo para la próxima versión.",
+   "licencia": "MIT",
+   "mb": 485,
+   "verificado": false,
+   "archivos": [
+    {
+     "url": "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/triplane_q8.onnx",
+     "destino": "triplane_q8.onnx"
+    },
+    {
+     "url": "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/triplane_q8.onnx.data",
+     "destino": "triplane_q8.onnx.data"
+    },
+    {
+     "url": "https://huggingface.co/cgb/triposr-onnx-webgpu/resolve/main/decoder.onnx",
+     "destino": "decoder.onnx"
+    }
+   ]
   }
  ]
 }

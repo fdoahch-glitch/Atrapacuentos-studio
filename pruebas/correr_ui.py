@@ -35,6 +35,8 @@ PRUEBAS = {
     "rigs3d.py": ["rigs con modelo visible y lista de animaciones: 16 de 16", "rigs que se mueven entre cuadros: 16 de 16", "errores: []"],
     "mandibula.py": ["perfil cerrado/hablando (id,mandíbula):", "la boca cambia píxeles: True", "dar la vuelta: vistas distintas 8 True", "editor guarda: True", "poses marcadas en el personaje: 1", "errores: []"],
     "partes_editar.py": ["partes listadas: 11","plantilla: plantilla-partes.png","restaurada, reemplazos: 0","errores: []"],
+    "ajuste_proc.py": ["errores: []"],
+    "mezcla_3d.py": ["errores: []"],
     "colecciones.py": ["errores: []"],
     "sauro_procedural.py": ["errores: []"],
     "mesh2d_actor.py": ["juntas: 26","actores con malla en el proyecto: 1","boca: al hablar cambia la cabeza","en la escena:","errores: []"],
