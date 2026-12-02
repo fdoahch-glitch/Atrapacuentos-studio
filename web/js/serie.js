@@ -325,7 +325,7 @@ async function addModelo3d(m){
   asegurarGpu();
 }
 
-const RAIL=[["act","🎭","Personajes"],["fon","🏞","Fondos"],["dec","🌳","Decoración"],["img","🖼","Mis imágenes"],["tal","✂️","Taller"],["dib","✏️","Dibujo"]];
+const RAIL=[["act","🎭","Personajes"],["fon","🏞","Fondos"],["dec","🌳","Decoración"],["img","🖼","Mis imágenes"],["tal","🧬","Creación de personajes"],["dib","✏️","Dibujo"]];
 function tile(cv,name,onclick,drag){
   const d=document.createElement("div");d.className="tile";d.draggable=!!drag;
   if(cv){cv.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#dfeef8;border-radius:7px";d.appendChild(cv);}
@@ -369,7 +369,7 @@ function recursos(t){t=(t||"").toLowerCase().trim();if(!t)return [];const r=[],o
 function addImg(id,x,y){addAt({kind:"img",ref:id,x:x||UW()/2,y:y||620,s:1,d:55,h0:300});}
 function renderLib(){
   const rl=$("rail");rl.innerHTML="";
-  for(const [k,e,n] of RAIL){const b=document.createElement("button");b.className="rb"+(rail===k?" on":"");b.innerHTML=`<big>${e}</big>${n}`;b.onclick=()=>{rail=k;renderLib();if(k==="tal"&&window.Taller)Taller.abrir();if(k==="dib"&&window.Dibujo)Dibujo.abrir();};rl.appendChild(b);}
+  for(const [k,e,n] of RAIL){const b=document.createElement("button");b.className="rb"+(rail===k?" on":"");b.innerHTML=`<big>${e}</big>${n}`;b.onclick=()=>{rail=k;renderLib();if(k==="tal"&&window.HubPersonajes)HubPersonajes.abrir();if(k==="dib"&&window.Dibujo)Dibujo.abrir();};rl.appendChild(b);}
   const body=$("libBody"),title=$("libTitle");body.innerHTML="";const q=($("q").value||"").toLowerCase();
   const grid=()=>{const d=document.createElement("div");d.id="grid";body.appendChild(d);return d;};
   const sec=t=>{const s=document.createElement("div");s.className="sec";s.textContent=t;body.appendChild(s);};
@@ -419,7 +419,7 @@ function renderLib(){
         const its=L.filter(m=>m.cat===c);if(!its.length)continue;sec(tt);const gg=grid();
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas3d/"+m.id+".webp";im.loading="lazy";
           gg.appendChild(tile(im,m.n+" 3D",()=>addModelo3d(m),"act:m3d:"+m.id));}}});
-    g=grid();g.appendChild(up("🧬 Crear personaje",()=>window.Creador&&Creador.abrir()));g.appendChild(up("🦴 Personaje 2D con malla (sin cortes)",()=>window.Mesh2DUI&&Mesh2DUI.abrir()));g.appendChild(up("Crear personaje desde mi dibujo",()=>{rail="tal";renderLib();window.Taller&&Taller.abrir();}));
+    g=grid();g.appendChild(up("🧬 Creación de personajes",()=>window.HubPersonajes&&HubPersonajes.abrir()));
   }else if(rail==="fon"){title.textContent="Fondos";
     sec("Liso");let g=grid();g.appendChild(tile(null,"Color liso",()=>{const f=curScene().fondo;curScene().fondo={id:"blanco",color:(f&&f.color)||"#ffffff"};changed();renderProps();say("Fondo liso. Cambia el color en «Escena».");}));
     if(window.Elementos&&!q)g.appendChild(tile(A.miniFondo(Elementos.fondoDe({}),110,62),"Fondo editable",()=>{curScene().fondo={id:"param",p:{}};changed();renderProps();say("Fondo editable: cambia cielo, colinas, suelo y árboles en «Escena».");}));
@@ -440,9 +440,10 @@ function renderLib(){
     body.insertAdjacentHTML("beforeend",`<p style="opacity:.65;font-size:12px;margin-top:12px">Los elementos se pueden mover, agrandar, ponerlos cerca o lejos y hasta mecerlos con el viento. Para que un personaje mueva la boca y las patas, usa el <b>✂️ Taller</b>.</p>`);
   }else if(rail==="dib"){title.textContent="Dibujo cuadro a cuadro";body.innerHTML="";
     const b0=document.createElement("button");b0.className="pri";b0.textContent="✏️ Dibujar una animación";b0.onclick=()=>window.Dibujo&&Dibujo.abrir();body.appendChild(b0);
-  }else if(rail==="tal"){title.textContent="Taller de piezas";
-    body.innerHTML=`<p>Aquí conviertes <b>tu dibujo</b> en un personaje con partes que se mueven: cabeza, mandíbula, cola, patas, brazos…</p><p>Subes la imagen, <b>dibujas el contorno</b> de cada parte y dices dónde se dobla. Puedes probar cómo se mueve antes de guardarlo.</p>`;
-    const b=document.createElement("button");b.className="pri";b.textContent="✂️ Abrir el Taller";b.onclick=()=>window.Taller&&Taller.abrir();body.appendChild(b);
+  }else if(rail==="tal"){title.textContent="Creación de personajes";body.innerHTML="";
+    body.insertAdjacentHTML("beforeend",`<p>Crea un personaje nuevo, edita uno que ya tengas, o edita una imagen o un fondo.</p>`);
+    const b=document.createElement("button");b.className="pri";b.textContent="🧬 Abrir Creación de personajes";b.onclick=()=>window.HubPersonajes&&HubPersonajes.abrir();body.appendChild(b);
+    const b2=document.createElement("button");b2.style.marginTop="8px";b2.textContent="✂️ Taller de piezas (avanzado)";b2.onclick=()=>window.Taller&&Taller.abrir();body.appendChild(b2);
   }
 }
 /* modelo 3D (.glb / .gltf empaquetado): se guarda dentro del proyecto como datos y se dibuja con el motor GPU */

@@ -26,7 +26,7 @@ async def main():
     await pg.click("#inNuevo");await pg.click("#tAn");await pg.click("[data-estilo='2d']");await pg.click("text=Crear lienzo en blanco");await pg.wait_for_timeout(600)
     res={}
     for nom in("cuad","bip","snk"):
-      await pg.click("#libBody .tile.add:has-text('Crear personaje') >> nth=0");await pg.wait_for_timeout(300)
+      await pg.evaluate("Creador.abrir()");await pg.wait_for_timeout(300)
       await pg.click("#crAgregar")
       await pg.set_input_files("#apFile",T+"/%s.png"%nom);await pg.wait_for_selector("#apTipo",timeout=10000)
       r=await pg.evaluate("({tipo:apTipo.value,esp:apEsp.value,c1:apC1.value})")

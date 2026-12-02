@@ -70,7 +70,7 @@ function aplicarModo(){
 }
 function filtrar(){
   QA("#props .card").forEach(c=>{const h=Q("h4",c);c.classList.toggle("adv-ocultar",!!(h&&AVANZADO.test(h.textContent)));});
-  QA("#rail .rb").forEach(b=>b.classList.toggle("adv-ocultar",/taller|dibujo/i.test(b.textContent)));
+  QA("#rail .rb").forEach(b=>b.classList.toggle("adv-ocultar",/dibujo/i.test(b.textContent)));
   const t=$("trkWrap");if(t)t.classList.toggle("adv-ocultar",document.body.classList.contains("simple")&&ls("atr_simple_pistas")!=="1");
 }
 function modo(){ls("atr_modo",ls("atr_modo")==="simple"?"avanzado":"simple");aplicarModo();say(ls("atr_modo")==="simple"?"Modo Simple: solo lo habitual. Todo sigue disponible en Modo Avanzado.":"Modo Avanzado: todas las herramientas.");}

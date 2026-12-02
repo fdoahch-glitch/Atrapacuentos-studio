@@ -10,13 +10,13 @@ async def main():
     await pg.add_init_script("try{localStorage.atr_tutorial=1}catch(e){}")
     await pg.goto("http://localhost:8765/index.html"); await pg.wait_for_function("window.__serieReady",timeout=60000); await pg.wait_for_timeout(800)
     await pg.click("#inNuevo"); await pg.click("#tAn"); await pg.click("[data-estilo='2d']"); await pg.click("text=Crear lienzo en blanco"); await pg.wait_for_timeout(600)
-    await pg.click("#libBody .tile.add:has-text('Crear personaje') >> nth=0"); await pg.wait_for_timeout(400)
+    await pg.evaluate("Creador.abrir()"); await pg.wait_for_timeout(400)
     tipos=await pg.evaluate("[...document.querySelectorAll('#crTipos .crT b')].map(b=>b.textContent)")
     print("tipos que ofrece:", tipos)
     resumen={}
     for nombre,key in [("Humanoide","humanoide"),("Cuadrúpedo","cuadrupedo"),("Bípedo","bipedo"),("Reptil","reptil"),("Serpiente","serpiente")]:
         if key!="humanoide":
-            await pg.click("#libBody .tile.add:has-text('Crear personaje') >> nth=0"); await pg.wait_for_timeout(300)
+            await pg.evaluate("Creador.abrir()"); await pg.wait_for_timeout(300)
         await pg.click("#crTipos .crT:has-text('%s')"%nombre)
         await pg.wait_for_function("Creador._estado()&&Creador._estado().listo",timeout=30000); await pg.wait_for_timeout(500)
         r=await pg.evaluate("""(async()=>{const E=Creador._estado(),d=E.def,pz=d.piezas;
@@ -35,7 +35,7 @@ async def main():
     nb=await pg.evaluate("(Serie.proj.personajes||[]).length"); tiles=await pg.evaluate("[...document.querySelectorAll('#libBody .sec')].some(s=>/creados/.test(s.textContent))")
     print("guardados en «Mis personajes»:", nb, "| aparece la sección en la biblioteca:", tiles)
     # texturas en el humanoide
-    await pg.click("#libBody .tile.add:has-text('Crear personaje') >> nth=0"); await pg.click("#crTipos .crT:has-text('Humanoide')")
+    await pg.evaluate("Creador.abrir()"); await pg.click("#crTipos .crT:has-text('Humanoide')")
     await pg.wait_for_function("Creador._estado()&&Creador._estado().listo",timeout=30000)
     await pg.click("#crTabs button:has-text('Ropa')"); await pg.wait_for_timeout(200)
     await pg.select_option("#crCtl .crTex select >> nth=0","rayas"); await pg.wait_for_timeout(300)
