@@ -24,7 +24,11 @@ function vol(cv,sin){
   g.restore();return cv;
 }
 /* relleno con patrón propio de criaturas */
-function fill(g,P,base,esc){
+let ZONA="";
+const zonaDe=n=>n==="cuerpo"?"cuerpo":/^(cabeza|mandibula|oreja|ojo|boca)/.test(n)?"cabeza":/^(muslo|canilla|pata|brazo)/.test(n)?"patas":n==="cola"?"cola":"";
+function fill(g,P0,base,esc){
+  let P=P0;const Z=ZONA;
+  if(Z&&(P0["patron_"+Z]||P0["c3_"+Z]||P0["c_"+Z])){P=Object.assign({},P0);if(P0["patron_"+Z])P.patron=P0["patron_"+Z];if(P0["c3_"+Z])P.c3=P0["c3_"+Z];if(P0["c_"+Z]&&base===P0.c1)base=P0["c_"+Z];}
   const t=P.patron;if(!t||t==="liso")return base;
   const tex=t==="franjas"?{t:"franjas",c2:P.c3,e:esc||1.5}:t==="rombos"?{t:"cuadros",c2:P.c3,e:esc||1}:t==="manchas"?{t:"manchas",c2:P.c3,e:esc||1.3}:t==="rayas"?{t:"zigzag",c2:P.c3,e:esc||1.4}:t==="puntos"?{t:"puntos",c2:P.c3,e:esc||1}:t==="escamas"?{t:"escamas",c2:P.c3,e:esc||.9}:{t:t,c2:P.c3,e:esc||1};
   return relleno(g,tex,base);
@@ -104,6 +108,20 @@ const GRUPOS_ESP={
   patas:["pata","muslo","pezuna","garras","uñas","pie","pieS","patasLisas","patasCol","calcetin","dedos"],
   cola:["cola","colaG","sinPunta"]
 };
+/* ajustes finos de la persona sobre la especie (todos opcionales; 1 = no cambia): cabeza, hocico, cuello, cola */
+function afinar(E,P,reptil){
+  const k=(v,a,b)=>clamp(v==null?1:v,a,b);
+  if(P.cabeza_tam!=null||P.hocico_largo!=null||P.hocico_alto!=null){
+    const hr0=E.hr||(P.hocico==="redondo"?52:(reptil?34:44)),sn0=E.sn!=null?E.sn:P.hocico==="corto"?30:P.hocico==="largo"?(reptil?78:74):P.hocico==="redondo"?18:50;
+    E.hr=hr0*k(P.cabeza_tam,.5,1.8);E.sn=sn0*k(P.hocico_largo,.4,2);E.snAlto=(E.snAlto||1)*k(P.hocico_alto,.5,1.8);}
+  if(P.cuello_largo!=null){const c=k(P.cuello_largo,.3,2.4);
+    E.cuello=(E.cuello||1)*c;E.cuelloX=(E.cuelloX||1)*Math.pow(c,.6);
+    if(reptil){E.cuelloL=(20+(E.cuelloL||0))*c-20;E.cuelloLX=(E.cuelloLX||0)*c;}}
+  if(P.cuello_base!=null)E.cuelloG=(E.cuelloG||1)*k(P.cuello_base,.4,2);
+  if(P.cuello_cabeza!=null)E.cuelloF=(E.cuelloF||.9)*k(P.cuello_cabeza,.4,2);
+  if(P.cola_g!=null)E.colaG=(E.colaG||1)*k(P.cola_g,.4,2);
+  return E;
+}
 function mezclar(tab,P){
   const E=Object.assign({},tab[P.esp]||{});
   for(const g in GRUPOS_ESP){const e=P["parte_"+g];if(!e||e===P.esp)continue;const S=ESP[e]||ER[e];if(!S)continue;
@@ -113,16 +131,16 @@ function mezclar(tab,P){
 const ESS={cobra:{capucha:1},piton:{ancha:1,fosetas:1},serpiente:{}};
 function cuadrupedo(P,reptil){
   const kL=clamp(P.cuerpo_largo||1,.75,1.35),kP=clamp(P.patas||1,.6,1.4),kG=clamp(P.grosor||1,.7,1.4);
-  const E=mezclar(reptil?ER:ESP,P);
+  const E=afinar(mezclar(reptil?ER:ESP,P),P,reptil);
   const W=820,H=470,GY=440,pcs=[];
-  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},false)},ex||{}));
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);ZONA=zonaDe(n);try{fn(g);}finally{ZONA="";}},false)},ex||{}));
   const L=(reptil?70:122)*kP,hipY=GY-L,rx=(reptil?138:122)*kL,ry=(reptil?44:62)*kG,bx=420,by=hipY-(reptil?-6:16);
   const hipH=bx-rx*.6,hipF=bx+rx*.62,sombra=-.22;
   const nPata=reptil?1:1;void nPata;
   /* patas de dos huesos: caderas y pisadas se calculan solas, sin patinar */
   const patas=[["trasera_lejos",hipH-10,0.5,true,1],["delantera_lejos",hipF-10,0.75,true,-1],["trasera",hipH,0,false,1],["delantera",hipF,.25,false,-1]];
   const pataDraw=(hx,lejos,delante)=>{
-    const c0=E.patasCol?P[E.patasCol]:P.c1,col=lejos?shade(c0,sombra):c0,fg=E.pata||1,w1=(reptil?17:22)*kG*fg*(!delante&&E.muslo?E.muslo:1),w2=(reptil?11:14)*kG*fg,l1=L*.5,l2=L*.5;
+    const c0=E.patasCol?P[E.patasCol]:P.c1,col=lejos?shade(c0,sombra):c0,fg=E.pata||1,w1=(reptil?17:22)*kG*fg*(!delante&&E.muslo?E.muslo:1)*clamp(P.muslo_g||1,.5,2),w2=(reptil?11:14)*kG*fg*clamp(P.canilla_g||1,.5,2),l1=L*.5,l2=L*.5;
     return {
       muslo:g=>{g.fillStyle=E.patasLisas?col:fill(g,P,col);capsula(g,hx,hipY,hx,hipY+l1,w1,w1*.78,g.fillStyle);},
       canilla:g=>{g.fillStyle=E.patasLisas?col:fill(g,P,col);capsula(g,hx,hipY+l1,hx,hipY+l1+l2-4,w1*.78,w2,g.fillStyle);
@@ -142,7 +160,7 @@ function cuadrupedo(P,reptil){
 
   /* piezas de atrás hacia adelante */
   const cola=()=>{
-    const bxT=bx-rx+10,byT=by-6,tl=(P.cola==="corta"?70:P.cola==="esponjosa"?95:reptil?220:150)*kL;
+    const bxT=bx-rx+10,byT=by-6,tl=(P.cola==="corta"?70:P.cola==="esponjosa"?95:reptil?220:150)*kL*clamp(P.cola_largo||1,.4,2);
     const tc=E.cola,tlE=({latigo:70,crin:120,rulo:30,lana:38,arriba:40,alta:150,pompon:22,zorra:130,borla:90,alambre:110,pompon0:20}[tc]||tl);
     add("cola",bxT-Math.max(tl,tlE)-70,byT-150,Math.max(tl,tlE)+140,360,[bxT,byT],{wave:{x:bxT,y:byT,amp:reptil?.34:(tc==="rulo"||tc==="pompon"?.12:.28),len:reptil?150:110,mx:Math.max(tl,tlE)+40,ph:1.1},aw:.06,pw:-1,ai:.04},g=>{
       const pelo=tc==="crin"?P.c3:P.c1;
@@ -294,10 +312,12 @@ const EB={
   avestruz:{cuello:200,cuelloX:4,sx:-18,cuelloR:11,cabCol:"#d9b9a8",cola:"avestruz",ala:"avestruz",pico:"plano",muslo:40,patasCol:"#d9b9a8"}
 };
 function bipedo(P){
-  const B=EB[P.esp]||{};
+  const B=Object.assign({},EB[P.esp]||{});
+  if(P.cabeza_tam!=null||P.hocico_largo!=null){B.hr=(B.hr||38)*clamp(P.cabeza_tam||1,.5,1.8);B.sn=(B.sn||(P.hocico==="corto"?30:P.hocico==="medio"?48:70))*clamp(P.hocico_largo||1,.4,2);}
+  if(P.cuello_largo!=null)B.cuello=((B.cuello||0)+46)*clamp(P.cuello_largo,.3,2.4)-46;
   const kL=clamp(P.cuerpo_largo||1,.75,1.35),kP=clamp(P.patas||1,.7,1.4),kG=clamp(P.grosor||1,.7,1.4);
   const W=820,H=560,GY=530,pcs=[];
-  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},false)},ex||{}));
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);ZONA=zonaDe(n);try{fn(g);}finally{ZONA="";}},false)},ex||{}));
   const L=190*kP,hipY=GY-L,hx=470,bx=hx-6,by=hipY-52*kG,rx=96*kL,ry=70*kG;
   const col=P.c1;
   const pata=(nom,off,ph,lejos)=>{
@@ -310,7 +330,7 @@ function bipedo(P){
       g.fillStyle="#fff";for(let i=0;i<3;i++){g.beginPath();g.moveTo(hxx+38+i*3,GY-12+i*4);g.lineTo(hxx+50+i*2,GY-9+i*4);g.lineTo(hxx+38+i*3,GY-6+i*4);g.fill();}
       if(B.garra){g.fillStyle="#f4efe4";g.beginPath();g.moveTo(hxx+8,GY-12);g.quadraticCurveTo(hxx+38,GY-30,hxx+28,GY-62);g.quadraticCurveTo(hxx+22,GY-34,hxx+2,GY-20);g.closePath();g.fill();}}});
   };
-  const tl=(P.cola==="corta"?90:P.cola==="esponjosa"?130:240)*kL,tx=bx-rx+14,ty=by+4;
+  const tl=(P.cola==="corta"?90:P.cola==="esponjosa"?130:240)*kL*clamp(P.cola_largo||1,.4,2),tx=bx-rx+14,ty=by+4;
   if(B.cola)add("cola",tx-300,ty-330,390,430,[tx,ty],{wave:{x:tx,y:ty,amp:.1,len:130,mx:tl+30,ph:1},aw:.04,pw:-1,ai:.03},g=>{
     const ox=tx+8,oy=ty-6,t=B.cola;
     const pl=(len,k,w,c,c2)=>{g.save();g.translate(ox,oy);g.rotate(Math.PI+k);g.fillStyle=c;g.beginPath();g.ellipse(len/2,0,len/2,w,0,0,TAU);g.fill();if(c2){g.fillStyle=c2;g.beginPath();g.ellipse(len*.78,0,len*.2,w*.7,0,0,TAU);g.fill();}g.restore();};
@@ -376,7 +396,7 @@ function serpiente(P){
   const S=ESS[P.esp]||{};
   const kL=clamp(P.cuerpo_largo||1,.7,1.4),kG=clamp(P.grosor||1,.6,1.5);
   const W=880,H=300,GY=250,pcs=[];
-  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);fn(g);},false)},ex||{}));
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);ZONA=zonaDe(n);try{fn(g);}finally{ZONA="";}},false)},ex||{}));
   const hx=650,hy=GY-60*kG,len=400*kL,th=34*kG;
   add("cuerpo",hx-len-30,hy-th-60,len+70,th*2+130,[hx,hy],{wave:{x:hx,y:hy,amp:.15,len:130,mx:len+10,ph:.4},aw:.04,pw:0,ai:.05},g=>{
     const x0=hx-len;g.fillStyle=fill(g,P,P.c1);g.beginPath();g.moveTo(hx+10,hy-th);g.bezierCurveTo(hx-len*.4,hy-th*1.05,x0+len*.3,hy-th*.5,x0,hy-3);g.bezierCurveTo(x0+len*.3,hy+th*.5,hx-len*.4,hy+th*1.05,hx+10,hy+th);g.closePath();g.fill();
@@ -417,5 +437,5 @@ function criatura(tipo,pal){
   else d=cuadrupedo(P,false);
   return reemplazar(d,P.reemplazos);
 }
-window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null,TABLAS:{ESP,ER,EB,ESS},mezclar};
+window.CreadorArte={criatura,BASE,NOMBRES,alCargarTex:null,TABLAS:{ESP,ER,EB,ESS},mezclar,afinar};
 })();

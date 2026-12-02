@@ -60,9 +60,10 @@ function cabeza(c,t){
   const L=ESP[t.id]||[["","Genérico"]];let cuerpo="",cab="";
   c.innerHTML=`<p class="hub-mig">${t.e} ${t.n}: elige la <b>especie</b> (cuerpo) y, si quieres, otra <b>cabeza</b>.</p>
   <h4 style="margin:8px 0 2px">Especie / cuerpo</h4><div class="hub-g hE"></div><h4 style="margin:8px 0 2px">Cabeza</h4><div class="hub-g hC"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri hGo">Continuar al editor →</button><button class="hSub" disabled title="Llega en la siguiente fase">📷 Subir mi propia cabeza (próximamente)</button></div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri hGo">Continuar al editor →</button><button class="hSub" title="Abre el editor en «Partes»: reemplaza la cabeza (o cualquier parte) por tu imagen">📷 Subir mi propia cabeza</button></div>`;
   const pintaG=(sel,cual,cur)=>{const g=c.querySelector(sel);g.innerHTML="";for(const [k,n] of L){const b=$("button","hub-c"+(k===cur?" on":""),`<b>${esc(n)}</b>`);if(k===cur)b.style.borderColor="#4ecdc4";b.onclick=()=>{if(cual==="e")cuerpo=k;else cab=k;pintaG(sel,cual,k);};g.appendChild(b);}};
   const re=()=>{pintaG(".hE","e",cuerpo);pintaG(".hC","c",cab);};re();
+  c.querySelector(".hSub").onclick=()=>{const pal={};if(cuerpo)pal.esp=cuerpo;cerrar();Creador._editor({tipo:t.id,pal,pestana:"partes"});};
   c.querySelector(".hGo").onclick=()=>{const pal={};if(cuerpo)pal.esp=cuerpo;if(cab)pal.parte_cabeza=cab;cerrar();Creador._editor({tipo:t.id,pal});};
 }
 function desdeImagen(c){

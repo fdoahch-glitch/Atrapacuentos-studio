@@ -28,6 +28,7 @@ const OPC={
   cola:[["corta","Corta"],["larga","Larga"],["esponjosa","Esponjosa"]],
   pupila:[["redonda","Redonda"],["rendija","Rendija (reptil)"],["horizontal","Horizontal (cabra)"]],
   patron:[["liso","Liso"],["manchas","Manchas"],["rayas","Rayas"],["puntos","Puntos"],["escamas","Escamas"],["rombos","Rombos"],["franjas","Franjas (dino)"]],
+  patron_z:[["","Igual que el resto"],["liso","Liso"],["manchas","Manchas"],["rayas","Rayas"],["puntos","Puntos"],["escamas","Escamas"],["rombos","Rombos"],["franjas","Franjas"]],
   cresta:[["ninguna","Ninguna"],["espinas","Espinas"],["cuernos","Cuernos"]]
 };
 /* qué se puede cambiar de cada tipo, por pestañas */
@@ -37,19 +38,31 @@ const CTRL={
   ["Cuerpo",[["altura","Altura","rng",.8,1.25,.01],["grosor","Grosor (flaco ↔ ancho)","rng",.75,1.3,.01],["piernas","Largo de las piernas","rng",.8,1.3,.01]]],
   ["Ropa",[["camisa","Color de la polera","col"],["camisa_tex","Textura de la polera","tex","camisa"],["pantalon","Color del pantalón","col"],["pantalon_tex","Textura del pantalón","tex","pantalon"],["corto","Pantalón corto","chk"],["zapato","Color de los zapatos","col"],["capa","Capa","opc"],["mochila","Mochila","opc"],["bufanda","Bufanda","opc"]]]],
  cuadrupedo:[
-  ["Cuerpo",[["cuerpo_largo","Largo del cuerpo","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["patas","Largo de las patas","rng",.6,1.4,.01],["cola","Cola","sel",OPC.cola]]],
-  ["Cabeza",[["hocico","Hocico","sel",OPC.hocico],["orejas","Orejas","sel",OPC.orejas],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Cuerpo",[["cuerpo_largo","Largo del cuerpo","rng",.75,1.35,.01],["grosor","Grosor del cuerpo","rng",.7,1.4,.01],["cola","Cola","sel",OPC.cola],["cola_largo","Largo de la cola","rng",.4,2,.01],["cola_g","Grosor de la cola","rng",.4,2,.01]]],
+  ["Cabeza",[["cabeza_tam","Tamaño de la cabeza","rng",.5,1.8,.01],["hocico","Tipo de hocico","sel",OPC.hocico],["hocico_largo","Largo del hocico","rng",.4,2,.01],["hocico_alto","Alto del hocico","rng",.5,1.8,.01],["orejas","Orejas","sel",OPC.orejas],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Cuello",[["cuello_largo","Largo del cuello","rng",.3,2.4,.01],["cuello_base","Grosor en la base (hombros)","rng",.4,2,.01],["cuello_cabeza","Grosor junto a la cabeza","rng",.4,2,.01]]],
+  ["Patas",[["patas","Largo de las patas","rng",.6,1.4,.01],["muslo_g","Grosor arriba (muslo)","rng",.5,2,.01],["canilla_g","Grosor abajo (canilla y pie)","rng",.5,2,.01]]],
   ["Mezclar especies",[["parte_cabeza","Cabeza y cuello de…","sel",OPC.especies],["parte_patas","Patas de…","sel",OPC.especies],["parte_cola","Cola de…","sel",OPC.especies]]],
-  ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre y hocico","col"],["c3","Color de manchas","col"],["patron","Patrón","sel",OPC.patron]]]],
+  ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre y hocico","col"],["c3","Color de manchas","col"],["patron","Patrón general","sel",OPC.patron]]],
+  ["Pintura por zonas",[["patron_cabeza","Dibujo en cabeza","sel",OPC.patron_z],["c3_cabeza","Color del dibujo en cabeza","opc"],["c_cabeza","Color propio de cabeza","opc"],["patron_cuerpo","Dibujo en cuerpo","sel",OPC.patron_z],["c3_cuerpo","Color del dibujo en cuerpo","opc"],["c_cuerpo","Color propio de cuerpo","opc"],["patron_patas","Dibujo en patas","sel",OPC.patron_z],["c3_patas","Color del dibujo en patas","opc"],["c_patas","Color propio de patas","opc"],["patron_cola","Dibujo en cola","sel",OPC.patron_z],["c3_cola","Color del dibujo en cola","opc"],["c_cola","Color propio de cola","opc"]]],
+ ],
  reptil:[
-  ["Cuerpo",[["cuerpo_largo","Largo del cuerpo","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["patas","Largo de las patas","rng",.6,1.5,.01],["cresta","Cresta del lomo","sel",OPC.cresta]]],
-  ["Cabeza",[["hocico","Hocico","sel",OPC.hocico2],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Cuerpo",[["cuerpo_largo","Largo del cuerpo","rng",.75,1.35,.01],["grosor","Grosor del cuerpo","rng",.7,1.4,.01],["cresta","Cresta del lomo","sel",OPC.cresta],["cola_largo","Largo de la cola","rng",.4,2,.01],["cola_g","Grosor de la cola","rng",.4,2,.01]]],
+  ["Cabeza",[["cabeza_tam","Tamaño de la cabeza","rng",.5,1.8,.01],["hocico","Tipo de hocico","sel",OPC.hocico2],["hocico_largo","Largo del hocico","rng",.4,2,.01],["hocico_alto","Alto del hocico","rng",.5,1.8,.01],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Cuello",[["cuello_largo","Largo del cuello","rng",.3,2.4,.01],["cuello_base","Grosor en la base (hombros)","rng",.4,2,.01],["cuello_cabeza","Grosor junto a la cabeza","rng",.4,2,.01]]],
+  ["Patas",[["patas","Largo de las patas","rng",.6,1.5,.01],["muslo_g","Grosor arriba (muslo)","rng",.5,2,.01],["canilla_g","Grosor abajo (canilla y pie)","rng",.5,2,.01]]],
   ["Mezclar especies",[["parte_cabeza","Cabeza y cuello de…","sel",OPC.especies],["parte_patas","Patas de…","sel",OPC.especies],["parte_cola","Cola de…","sel",OPC.especies]]],
-  ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre","col"],["c3","Color de escamas y cresta","col"],["patron","Patrón","sel",OPC.patron]]]],
+  ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre","col"],["c3","Color de escamas y cresta","col"],["patron","Patrón general","sel",OPC.patron]]],
+  ["Pintura por zonas",[["patron_cabeza","Dibujo en cabeza","sel",OPC.patron_z],["c3_cabeza","Color del dibujo en cabeza","opc"],["c_cabeza","Color propio de cabeza","opc"],["patron_cuerpo","Dibujo en cuerpo","sel",OPC.patron_z],["c3_cuerpo","Color del dibujo en cuerpo","opc"],["c_cuerpo","Color propio de cuerpo","opc"],["patron_patas","Dibujo en patas","sel",OPC.patron_z],["c3_patas","Color del dibujo en patas","opc"],["c_patas","Color propio de patas","opc"],["patron_cola","Dibujo en cola","sel",OPC.patron_z],["c3_cola","Color del dibujo en cola","opc"],["c_cola","Color propio de cola","opc"]]],
+ ],
  bipedo:[
-  ["Cuerpo",[["cuerpo_largo","Largo del cuerpo y cola","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["patas","Largo de las patas","rng",.7,1.4,.01],["cola","Cola","sel",OPC.cola],["brazos","Tiene bracitos","chk"],["cresta","Espinas en el lomo","sel",OPC.cresta]]],
-  ["Cabeza",[["hocico","Hocico","sel",OPC.hocico2],["pico","Pico (ave)","chk"],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
-  ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre y hocico","col"],["c3","Color de rayas y espinas","col"],["patron","Patrón","sel",OPC.patron]]]],
+  ["Cuerpo",[["cuerpo_largo","Largo del cuerpo y cola","rng",.75,1.35,.01],["grosor","Grosor","rng",.7,1.4,.01],["cola","Cola","sel",OPC.cola],["cola_largo","Largo de la cola","rng",.4,2,.01],["brazos","Tiene bracitos","chk"],["cresta","Espinas en el lomo","sel",OPC.cresta]]],
+  ["Cabeza",[["cabeza_tam","Tamaño de la cabeza","rng",.5,1.8,.01],["hocico","Tipo de hocico","sel",OPC.hocico2],["hocico_largo","Largo del hocico","rng",.4,2,.01],["pico","Pico (ave)","chk"],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
+  ["Cuello",[["cuello_largo","Largo del cuello","rng",.3,2.4,.01]]],
+  ["Patas",[["patas","Largo de las patas","rng",.7,1.4,.01]]],
+  ["Colores y piel",[["c1","Color principal","col"],["c2","Vientre y hocico","col"],["c3","Color de rayas y espinas","col"],["patron","Patrón general","sel",OPC.patron]]],
+  ["Pintura por zonas",[["patron_cabeza","Dibujo en cabeza","sel",OPC.patron_z],["c3_cabeza","Color del dibujo en cabeza","opc"],["c_cabeza","Color propio de cabeza","opc"],["patron_cuerpo","Dibujo en cuerpo","sel",OPC.patron_z],["c3_cuerpo","Color del dibujo en cuerpo","opc"],["c_cuerpo","Color propio de cuerpo","opc"],["patron_patas","Dibujo en patas","sel",OPC.patron_z],["c3_patas","Color del dibujo en patas","opc"],["c_patas","Color propio de patas","opc"],["patron_cola","Dibujo en cola","sel",OPC.patron_z],["c3_cola","Color del dibujo en cola","opc"],["c_cola","Color propio de cola","opc"]]],
+ ],
  serpiente:[
   ["Cuerpo",[["cuerpo_largo","Largo","rng",.7,1.4,.01],["grosor","Grosor","rng",.6,1.5,.01]]],
   ["Cabeza",[["hocico","Hocico","sel",OPC.hocico2],["pupila","Pupila","sel",OPC.pupila],["ojo_color","Color de los ojos","col"],["ojo_tam","Tamaño de los ojos","rng",.7,1.4,.01]]],
@@ -115,7 +128,7 @@ function editor(o){
   css();cerrar();
   const tipo=o.tipo,item=o.item||null,T=TIPOS.find(t=>t.id===tipo);
   const P=Object.assign(baseDe(tipo),o.pal||{});
-  E={tipo,P,item,nombre:o.nombre||(item&&item.ficha&&item.ficha.nombre)||T.n,def:null,accion:"caminar",vista:tipo==="humanoide"?"":"",pestana:0,t0:performance.now(),raf:0,tmr:0,listo:false};
+  E={tipo,P,item,nombre:o.nombre||(item&&item.ficha&&item.ficha.nombre)||T.n,def:null,accion:"caminar",vista:tipo==="humanoide"?"":"",pestana:o.pestana==="partes"?CTRL[tipo].length:0,t0:performance.now(),raf:0,tmr:0,listo:false};
   const d=el("div","modal");d.id="crDlg";
   d.innerHTML=`<div class="mbox"><div class="crHead"><h2>${T.e} ${item?"Editar":"Crear"} · ${T.n}</h2><p>Cambia lo que quieras: la vista previa camina y habla con el esqueleto real del programa.</p></div>
    <div class="crBody"><div class="crPrev"><canvas class="pv" id="crPv" width="380" height="430"></canvas><div class="crAcc" id="crAcc"></div>${tipo==="humanoide"?`<div class="crAcc" id="crVista"><button data-v="" class="on">De frente</button><button data-v="perfil">De perfil</button></div>`:""}</div>
@@ -137,10 +150,28 @@ function pestanas(){
   const tabs=$("crTabs");tabs.innerHTML="";const lista=CTRL[E.tipo];
   lista.forEach(([n],i)=>{const b=el("button",i===E.pestana?"on":"",n);b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);});
   const conPartes=E.tipo!=="humanoide";
-  if(conPartes){const i=lista.length,b=el("button",i===E.pestana?"on":"","🧩 Partes");b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);}
+  if(conPartes){const i=lista.length,b=el("button",i===E.pestana?"on":"","🧩 Partes");b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);
+    const i2=lista.length+1,b2=el("button",i2===E.pestana?"on":"","🚶 Cómo camina");b2.onclick=()=>{E.pestana=i2;pestanas();};tabs.appendChild(b2);}
   const c=$("crCtl");c.innerHTML="";
   if(conPartes&&E.pestana===lista.length){partesPanel(c);return;}
+  if(conPartes&&E.pestana===lista.length+1){caminarPanel(c);return;}
   for(const ct of lista[E.pestana][1])c.appendChild(control(ct));
+}
+/* ---------- Cómo camina: ciclo base + ajustes finos (se guarda como ciclo propio del proyecto) ---------- */
+const GP=[["hz","Velocidad de pasos",.4,2.2,.05,1],["aw","Balanceo de las piernas",0,2,.05,1],["bob","Rebote del cuerpo",0,3,.05,1],["lean","Inclinación hacia adelante",-.2,.3,.01,0],["lift","Altura de la pisada",0,2,.05,1],["stride","Largo del paso",.4,1.6,.05,1],["duty","Tiempo con el pie en el suelo",.5,.85,.01,.62]];
+function gaitBase(ci){const S=window.Serie,G=(S&&S.GAITS)||{};return Object.assign({},(G[ci||"normal"]||{g:{}}).g);}
+function gaitActual(){const c=E&&E.P.caminar;if(!c)return {};return Object.assign(gaitBase(c.ciclo),c.g||{});}
+function caminarPanel(c){
+  const P=E.P,S=window.Serie,G=(S&&S.GAITS)||{normal:{n:"Caminar normal"}},cam=P.caminar=P.caminar||{ciclo:"normal",g:{}};
+  c.appendChild(el("p","",`<small style="opacity:.75;line-height:1.45">Elige cómo camina y ajusta cada detalle. La vista previa (botón «Caminar») lo muestra. Se guarda como un ciclo propio del proyecto.</small>`));
+  const sel=el("select");for(const [k,v] of Object.entries(G)){const o=el("option","",esc(v.n));o.value=k;sel.appendChild(o);}sel.value=cam.ciclo||"normal";
+  c.appendChild(fila("Forma de caminar",sel));
+  const filas=el("div");filas.style.cssText="display:flex;flex-direction:column;gap:9px;margin-top:8px";c.appendChild(filas);
+  const pinta=()=>{filas.innerHTML="";const base=gaitActual();
+    for(const [k,l,mn,mx,st,d] of GP){const w=el("div");w.style.cssText="display:flex;gap:8px;align-items:center";const i=el("input");i.type="range";i.min=mn;i.max=mx;i.step=st;i.value=base[k]!=null?base[k]:d;
+      const v=el("small","",(+i.value).toFixed(2));v.style.cssText="width:38px;opacity:.7";i.oninput=()=>{cam.g[k]=+i.value;v.textContent=(+i.value).toFixed(2);E.accion="caminar";};w.append(i,v);filas.appendChild(fila(l,w));}};
+  sel.onchange=()=>{cam.ciclo=sel.value;cam.g={};E.accion="caminar";pinta();};pinta();
+  const b=el("button","","▶ Probar caminando");b.onclick=()=>{E.accion="caminar";E.t0=performance.now();};c.appendChild(b);
 }
 /* ---------- Editar partes: reemplazar piezas por tus dibujos ---------- */
 const PROMPT_PARTES=`Te paso una plantilla con las partes de un dinosaurio, cada una con su nombre, ya en su posición. Redibuja SOLO esas partes con el diseño del personaje que te indico, en el mismo estilo de mi referencia. Reglas: (1) mantén cada parte en el mismo lugar, tamaño y orientación de la plantilla; (2) cada parte separada de las demás, fondo verde plano #00FF00, sin sombras en el suelo; (3) muslo y canilla de cada pata como piezas distintas, con los extremos redondeados y largos para que se solapen al doblar la rodilla; (4) no cambies el diseño entre partes (mismos colores y textura); (5) no agregues partes nuevas ni escribas texto.`;
@@ -179,7 +210,7 @@ function control([k,l,t,a,b,c]){
   const P=E.P;
   if(t==="col"){const i=el("input");i.type="color";i.value=P[k]||"#888888";i.oninput=()=>{P[k]=i.value;reconstruir();};return fila(l,i);}
   if(t==="rng"){const w=el("div");w.style.cssText="display:flex;gap:8px;align-items:center";const i=el("input");i.type="range";i.min=a;i.max=b;i.step=c;i.value=P[k]==null?1:P[k];const v=el("small","",(+i.value).toFixed(2));v.style.cssText="width:38px;opacity:.7";i.oninput=()=>{P[k]=+i.value;v.textContent=(+i.value).toFixed(2);reconstruir();};w.append(i,v);return fila(l,w);}
-  if(t==="sel"){const s=el("select");for(const [v,n] of a){const o=el("option","",esc(n));o.value=v;s.appendChild(o);}s.value=P[k];s.onchange=()=>{P[k]=s.value;reconstruir();};return fila(l,s);}
+  if(t==="sel"){const s=el("select");for(const [v,n] of a){const o=el("option","",esc(n));o.value=v;s.appendChild(o);}s.value=P[k]==null?a[0][0]:P[k];s.onchange=()=>{P[k]=s.value;reconstruir();};return fila(l,s);}
   if(t==="chk"){const i=el("input");i.type="checkbox";i.checked=!!P[k];i.onchange=()=>{P[k]=i.checked;reconstruir();};return fila(l,i);}
   if(t==="opc"){const w=el("div");w.style.cssText="display:flex;gap:8px;align-items:center";const ch=el("input");ch.type="checkbox";ch.checked=!!P[k];const col=el("input");col.type="color";col.value=P[k]||OPC_DEF[k]||"#d9b878";
     ch.onchange=()=>{P[k]=ch.checked?col.value:null;reconstruir();};col.oninput=()=>{if(ch.checked){P[k]=col.value;reconstruir();}};w.append(ch,col);return fila(l,w);}
@@ -240,7 +271,7 @@ function bucle(){
   const ACC=Rig.ACC||{},per=(ACC[a]&&ACC[a].d)||2.4;
   if(!["quieto","caminar","hablar"].includes(a)){const u=(t%(per+.8))/per;if(u<1)acts.push({k:a,u,fe:.16,fs:.16,w:1,tt:t});}
   if(a==="hablar"){const b=.5+.5*Math.abs(Math.sin(t*6.2+Math.sin(t*1.3)*2));speak=.7*b;vis=1+Math.floor(b*3.6)%4;}
-  const RO={ax,ay,s,flip:1,t,walk,speak,vis,hz:1,gait:{},run:false,stride:1,velFn:()=>0,acts,aim:null,fq:1,vient:0,expr:a==="dormir"?"dormido":"",vista,fwd:0,rot:0,seed:1,alpha:1,sec:undefined};
+  const gt=gaitActual(),RO={ax,ay,s,flip:1,t,walk,speak,vis,hz:gt.hz||1,gait:gt,run:false,stride:gt.stride||1,velFn:()=>0,acts,aim:null,fq:1,vient:0,expr:a==="dormir"?"dormido":"",vista,fwd:0,rot:0,seed:1,alpha:1,sec:undefined};
   try{Rig.draw(g,E.def,RO);}catch(e){console.warn("Vista previa:",e);}
 }
 
@@ -248,11 +279,13 @@ function bucle(){
 function aceptar(){
   const S=window.Serie,P=E.P,tipo=E.tipo,nombre=(E.nombre||"").trim()||TIPOS.find(t=>t.id===tipo).n,ref=refDe(tipo);
   const pal=JSON.parse(JSON.stringify(P)),item=E.item;
-  if(item){item.ficha=Object.assign({},item.ficha,{nombre});item.pal=pal;item._dk=null;if(S.changed)S.changed();if(S.renderProps)S.renderProps();if(S.draw)S.draw();if(S.renderLib)S.renderLib();cerrar();if(S.say)S.say("Personaje actualizado.");return;}
+  const gFinal=gaitActual();
+  const aplicaCiclo=it=>{const c=P.caminar;if(!it||!c)return;if(c.g&&Object.keys(c.g).length){const pr=S.proj;pr.ciclos=pr.ciclos||{};const id=(it.ciclo&&it.ciclo.startsWith("mio_"))?it.ciclo:"mio_"+rid();pr.ciclos[id]={n:nombre+" (mi forma de caminar)",g:gFinal};it.ciclo=id;}else if(c.ciclo&&c.ciclo!=="normal")it.ciclo=c.ciclo;else delete it.ciclo;};
+  if(item){item.ficha=Object.assign({},item.ficha,{nombre});item.pal=pal;item._dk=null;aplicaCiclo(item);if(S.changed)S.changed();if(S.renderProps)S.renderProps();if(S.draw)S.draw();if(S.renderLib)S.renderLib();cerrar();if(S.say)S.say("Personaje actualizado.");return;}
   const guardar=$("crGuardar")&&$("crGuardar").checked;
   cerrar();
   if(guardar){const pr=S.proj;pr.personajes=pr.personajes||[];pr.personajes.push({id:rid(),n:nombre,tipo,ref,pal});}
-  S.addActor(ref,nombre,pal);
+  S.addActor(ref,nombre,pal);try{aplicaCiclo(S.curItem());if(S.changed)S.changed();}catch(e){}
   if(S.say)S.say("«"+nombre+"» creado con su esqueleto. Dale ▶ para verlo caminar.");
   if(S.renderLib)S.renderLib();
 }

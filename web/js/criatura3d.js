@@ -27,7 +27,7 @@ function construir(B,scene,tipo,pal){
   const VD=VDde(B);
   const CA=window.CreadorArte,T=CA.TABLAS,P=Object.assign({},CA.BASE[tipo]||CA.BASE.cuadrupedo,pal||{});
   const rep=tipo==="reptil",bip=tipo==="bipedo",ser=tipo==="serpiente";
-  const E=ser?(T.ESS[P.esp]||{}):bip?(T.EB[P.esp]||{}):CA.mezclar(rep?T.ER:T.ESP,P);
+  const E=ser?(T.ESS[P.esp]||{}):bip?(T.EB[P.esp]||{}):CA.afinar(CA.mezclar(rep?T.ER:T.ESP,P),P,rep);
   const kL=clamp(P.cuerpo_largo||1,.7,1.4),kP=clamp(P.patas||1,.55,1.45),kG=clamp(P.grosor||1,.6,1.5);
   const holder=new B.TransformNode("criatura3d",scene),cm=new Map();
   const col=h=>B.Color3.FromHexString((h&&/^#[0-9a-f]{6}/i.test(h))?h.slice(0,7):"#888888");
