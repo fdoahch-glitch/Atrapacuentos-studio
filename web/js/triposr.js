@@ -55,7 +55,7 @@ function muestreo(tri,C,pts,ini,n,out){
   }
 }
 async function campo(tri,C,pts,n,prog,quiereColor){
-  const CH=32768,dens=new Float32Array(n),col=quiereColor?new Float32Array(n*3):null,buf=new Float32Array(CH*3*C);
+  const CH=8192,dens=new Float32Array(n),col=quiereColor?new Float32Array(n*3):null,buf=new Float32Array(CH*3*C);
   for(let ini=0;ini<n;ini+=CH){
     const m=Math.min(CH,n-ini);muestreo(tri,C,pts,ini,m,buf);
     const sal=await correr(DEC,["features","input","x"],nom=>({[nom]:{dims:[m,3*C],datos:buf.subarray(0,m*3*C)}}));

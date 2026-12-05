@@ -43,13 +43,14 @@ pub fn escribir_salidas(s: &[Sal]) -> Vec<u8> {
     o
 }
 
-fn abrir(modelo: &Path, ort_lib: &Path) -> Result<Session> {
+fn abrir(modelo: &Path, ort_lib: &Path, gpu: bool) -> Result<Session> {
     let env = crate::relieve::entorno(ort_lib)?;
     let mut b = Session::builder(&env).map_err(|e| anyhow!("{e}"))?;
-    #[cfg(windows)] {
+    #[cfg(windows)] if gpu {
         use ort::ep::DirectML;
         match b.with_execution_providers([DirectML::default().build().error_on_failure()]) { Ok(nb) => b = nb, Err(e) => b = e.recover() }
     }
+    let _ = gpu;
     b.commit_from_file(modelo).map_err(|e| anyhow!("no pude abrir el modelo: {e}"))
 }
 
@@ -57,8 +58,23 @@ fn abrir(modelo: &Path, ort_lib: &Path) -> Result<Session> {
 pub fn ejecutar(modelo: &Path, ort_lib: &Path, entradas: Vec<Ent>) -> Result<Vec<Sal>> {
     let mapa = SESIONES.get_or_init(|| Mutex::new(HashMap::new()));
     let mut g = mapa.lock().unwrap_or_else(|p| p.into_inner());
-    if !g.contains_key(modelo) { let s = abrir(modelo, ort_lib)?; g.insert(modelo.to_path_buf(), s); }
-    let s = g.get_mut(modelo).unwrap();
+    let en_cpu = EN_CPU.get_or_init(|| Mutex::new(std::collections::HashSet::new()));
+    let mut cpu = en_cpu.lock().unwrap_or_else(|p| p.into_inner());
+    let clon: Vec<Ent> = entradas.iter().map(|e| Ent { nombre: e.nombre.clone(), dims: e.dims.clone(), datos: match &e.datos { Datos::F32(d) => Datos::F32(d.clone()), Datos::I64(d) => Datos::I64(d.clone()) } }).collect();
+    if !g.contains_key(modelo) { let s = abrir(modelo, ort_lib, !cpu.contains(modelo))?; g.insert(modelo.to_path_buf(), s); }
+    match correr(g.get_mut(modelo).unwrap(), entradas) {
+        Ok(r) => Ok(r),
+        Err(e) if !cpu.contains(modelo) => {
+            // la GPU se quedó sin memoria (o falló): se reintenta este modelo en CPU, más lento pero sin límite de VRAM
+            eprintln!("GPU falló ({e}); reintento en CPU");
+            g.remove(modelo); cpu.insert(modelo.to_path_buf());
+            let s = abrir(modelo, ort_lib, false)?; g.insert(modelo.to_path_buf(), s);
+            correr(g.get_mut(modelo).unwrap(), clon)
+        }
+        Err(e) => Err(e),
+    }
+}
+fn correr(s: &mut Session, entradas: Vec<Ent>) -> Result<Vec<Sal>> {
     let mut ins: Vec<(String, ort::value::DynValue)> = vec![];
     for e in entradas {
         let v: ort::value::DynValue = match e.datos {
@@ -74,6 +90,7 @@ pub fn ejecutar(modelo: &Path, ort_lib: &Path, entradas: Vec<Ent>) -> Result<Vec
     }
     Ok(out)
 }
+static EN_CPU: OnceLock<Mutex<std::collections::HashSet<PathBuf>>> = OnceLock::new();
 
 pub fn olvidar(modelo: &Path) { if let Some(m) = SESIONES.get() { m.lock().unwrap_or_else(|p| p.into_inner()).remove(modelo); } }
 
