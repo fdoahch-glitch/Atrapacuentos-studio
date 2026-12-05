@@ -15,6 +15,10 @@ function cargar(){if(cols)return cols;try{cols=JSON.parse(localStorage.getItem(K
   if(!sem){const C=window.Catalogo&&window.Catalogo.porId("aracar");
     cols.push({id:"huellas",n:"Huellas serie",grupos:{proc:C?[{id:"aracar",n:C.n.replace(" (procedural)",""),tipo:"cat",ref:"cr:"+C.tipo,pal:JSON.parse(JSON.stringify(C.pal))}]:[],malla:[],td:[]}});
     try{localStorage.setItem(KS,"1");}catch(e){}guardar();}
+  /* el Aracar 2D con malla (tu imagen, con huesos) se agrega siempre si falta, también a quien ya tenía la categoría */
+  const h=cols.find(c=>c.id==="huellas");
+  if(h){h.grupos=h.grupos||{proc:[],malla:[],td:[]};h.grupos.malla=h.grupos.malla||[];
+    if(!h.grupos.malla.some(x=>x.ref==="aracar_malla")){h.grupos.malla.unshift({id:"aracar_malla",n:"Aracar",tipo:"mesh2d",ref:"aracar_malla",url:"assets/arackar/aracar_malla.json",thumb:"assets/arackar/aracar_malla_mini.png"});guardar();}}
   return cols;}
 function guardar(){try{localStorage.setItem(K,JSON.stringify(cols));}catch(e){try{window.Serie&&window.Serie.say&&window.Serie.say("No cabe más en el almacenamiento del programa: exporta una categoría y bórrala.");}catch(_){}}}
 const lista=()=>cargar();
@@ -40,6 +44,7 @@ function desdeItem(colId,grupo,it,proj){
   return false;}
 /* pone el personaje de una categoría en el proyecto abierto */
 function usar(it){const S=window.Serie;if(!S)return;
+  if(it.tipo==="mesh2d"&&!it.def&&it.url){fetch(it.url).then(r=>r.json()).then(d=>{d.id="m"+Date.now();S.addActorDef(d);}).catch(()=>{window.Serie.say&&window.Serie.say("No pude cargar el personaje.");});return;}
   if(it.tipo==="mesh2d"&&it.def){const d=JSON.parse(JSON.stringify(it.def));d.id="m"+Date.now();S.addActorDef(d);return;}
   S.addActor(it.ref,it.n,JSON.parse(JSON.stringify(it.pal||{})));}
 window.Colecciones={GRUPOS,lista,porId,crear,renombrar,borrar,agregar,quitar,exportar,importar,desdeItem,usar};
