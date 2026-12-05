@@ -140,7 +140,7 @@ function initMesh2D({ root, status = () => {}, onUsar = null }) {
     im.onload = () => { URL.revokeObjectURL(u); if (S.img && (im.width !== S.img.width || im.height !== S.img.height)) { status("La imagen con la boca abierta debe tener el mismo tamaño que la principal (" + S.img.width + "×" + S.img.height + ")."); return; }
       const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); S.abierta = c; status("Imagen con la boca abierta cargada: se usa al hablar."); };
     im.src = u; };
-  window.__mesh2d = S;
+  S.vista = vista; S.dibujar = dibujar; window.__mesh2d = S;
   return { cargarImagen, estado: S };
 }
 

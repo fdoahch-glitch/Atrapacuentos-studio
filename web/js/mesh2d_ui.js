@@ -33,6 +33,7 @@ function abrir(){
     const root=dlg.querySelector("#m2dRoot");root.firstChild||0;
     window.Mesh2DPanel.initMesh2D({root:root,status:say,onUsar:usar});ini=true;
     root.firstElementChild.style.flex="1";
+    if(window.Mesh2DHerr)window.Mesh2DHerr.instalar(root);
   }
 }
 function cerrar(){if(dlg)dlg.hidden=true;}
