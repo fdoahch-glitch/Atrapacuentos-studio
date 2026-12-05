@@ -40,6 +40,7 @@ PRUEBAS = {
     "triposr.py": ["errores: []"],
     "hub_personajes.py": ["errores: []"],
     "editor_avanzado.py": ["errores: []"],
+    "ref_regenerar.py": ["errores: []"],
     "colecciones.py": ["errores: []"],
     "sauro_procedural.py": ["errores: []"],
     "mesh2d_actor.py": ["juntas: 26","actores con malla en el proyecto: 1","boca: al hablar cambia la cabeza","en la escena:","errores: []"],

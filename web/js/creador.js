@@ -151,11 +151,44 @@ function pestanas(){
   lista.forEach(([n],i)=>{const b=el("button",i===E.pestana?"on":"",n);b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);});
   const conPartes=E.tipo!=="humanoide";
   if(conPartes){const i=lista.length,b=el("button",i===E.pestana?"on":"","🧩 Partes");b.onclick=()=>{E.pestana=i;pestanas();};tabs.appendChild(b);
-    const i2=lista.length+1,b2=el("button",i2===E.pestana?"on":"","🚶 Cómo camina");b2.onclick=()=>{E.pestana=i2;pestanas();};tabs.appendChild(b2);}
+    const i2=lista.length+1,b2=el("button",i2===E.pestana?"on":"","🚶 Cómo camina");b2.onclick=()=>{E.pestana=i2;pestanas();};tabs.appendChild(b2);
+    if(window.RefAjuste&&RefAjuste.PARAMS[E.tipo]){const i3=lista.length+2,b3=el("button",i3===E.pestana?"on":"","🖼 Imagen de referencia");b3.onclick=()=>{E.pestana=i3;pestanas();};tabs.appendChild(b3);}}
   const c=$("crCtl");c.innerHTML="";
   if(conPartes&&E.pestana===lista.length){partesPanel(c);return;}
   if(conPartes&&E.pestana===lista.length+1){caminarPanel(c);return;}
+  if(conPartes&&E.pestana===lista.length+2){refPanel(c);return;}
   for(const ct of lista[E.pestana][1])c.appendChild(control(ct));
+}
+/* ---------- Imagen de referencia (tela de cebolla) + Regenerar ---------- */
+function refPanel(c){
+  const R=E.ref;
+  c.appendChild(el("p","",`<small style="opacity:.75;line-height:1.45">Sube un dibujo del animal <b>de lado</b>. Queda detrás del personaje, en transparencia. Muévelo hasta que quede sobre el personaje y toca <b>Regenerar</b>: el cuello, las patas, la cola y la cabeza cambian para calzar con la imagen.</small>`));
+  const subir=el("button","",R?"📁 Cambiar imagen":"📁 Subir imagen de referencia");
+  subir.onclick=()=>{const f=el("input");f.type="file";f.accept="image/*";f.onchange=()=>{const fl=f.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+    try{const ref=RefAjuste.desdeImagen(im),d=E.def;if(!d)throw new Error("Espera un momento a que cargue el personaje.");
+      const rc=RefAjuste.rectInicial(ref,d),sil=RefAjuste.silueta(d),a=RefAjuste.iou(sil,RefAjuste.mascara(ref,rc,false,d)),b=RefAjuste.iou(sil,RefAjuste.mascara(ref,rc,true,d));
+      E.ref={img:ref,rect:rc,base:Object.assign({},rc),flip:b>a,op:.5,charAlpha:.75,show:true,dx:0,dy:0,esc:1};pestanas();}
+    catch(e){alert(e.message||e);}};im.src=rd.result;};rd.readAsDataURL(fl);};f.click();};
+  c.appendChild(subir);
+  if(!R)return;
+  const sl=(t,k,mn,mx,st,fn)=>{const w=el("div");w.style.cssText="display:flex;gap:8px;align-items:center";const i=el("input");i.type="range";i.min=mn;i.max=mx;i.step=st;i.value=R[k];const v=el("small","",(+i.value).toFixed(2));v.style.cssText="width:42px;opacity:.7";
+    i.oninput=()=>{R[k]=+i.value;v.textContent=(+i.value).toFixed(2);if(fn)fn();};w.append(i,v);return fila(t,w);};
+  const mueve=()=>{const b=R.base,w=b.w*R.esc,h=b.h*R.esc;R.rect={x:b.x+b.w/2-w/2+R.dx,y:b.y+b.h-h+R.dy,w,h};};
+  c.append(sl("Transparencia de la imagen","op",.1,1,.05),sl("Transparencia del personaje","charAlpha",.2,1,.05),sl("Mover ← →","dx",-250,250,1,mueve),sl("Mover ↑ ↓","dy",-200,200,1,mueve),sl("Tamaño de la imagen","esc",.5,1.8,.01,mueve));
+  const fl=el("button","","↔ Voltear la imagen");fl.onclick=()=>{R.flip=!R.flip;};
+  const sh=el("button","",R.show?"👁 Ocultar":"👁 Mostrar");sh.onclick=()=>{R.show=!R.show;pestanas();};
+  const info=el("div");info.style.cssText="margin:8px 0;font-size:13px;min-height:18px";
+  const gen=el("button","pri","🔄 Regenerar: ajustar el personaje a la imagen");
+  gen.onclick=async()=>{if(gen.disabled)return;gen.disabled=true;const P0=Object.assign({},E.P);
+    try{const r=await RefAjuste.ajustar(E.tipo,E.P,R.img,R.rect,R.flip,(p,m)=>{info.textContent="Ajustando… "+Math.round(p*100)+"% · parecido "+Math.round(m*100)+"%";});
+      Object.assign(E.P,r.P);E.P._antesRegenerar=P0;R.rect=r.rect;R.flip=r.flip;R.base=Object.assign({},r.rect);R.esc=1;R.dx=0;R.dy=0;reconstruir(true);info.style.color="#7ee787";info.textContent="Listo"+(r.esp?" (especie base: "+r.esp+")":"")+": el parecido pasó de "+Math.round(r.inicial*100)+"% a "+Math.round(r.iou*100)+"%. Puedes afinar a mano en las otras pestañas.";}
+    catch(e){info.style.color="#ffb347";info.textContent=String(e.message||e);}
+    gen.disabled=false;};
+  const des=el("button","","↩ Deshacer regenerar");des.onclick=()=>{const a=E.P._antesRegenerar;if(!a)return;for(const k of Object.keys(E.P))if(k!=="_antesRegenerar"&&!(k in a))delete E.P[k];Object.assign(E.P,a);delete E.P._antesRegenerar;reconstruir(true);info.textContent="Volví a como estaba antes de regenerar.";};
+  const col=el("button","","🎨 Tomar colores y patrón de la imagen");col.onclick=()=>{try{const b=RefAjuste.cajaDe(R.img),pal=window.AjusteProc.paleta(R.img,b);Object.assign(E.P,pal);reconstruir(true);info.style.color="#7ee787";info.textContent="Colores y patrón tomados de la imagen ("+(pal.patron||"liso")+").";}catch(e){info.textContent=String(e.message||e);}};
+  const q=el("button","","🗑 Quitar la imagen");q.onclick=()=>{E.ref=null;pestanas();};
+  const fila2=el("div");fila2.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px";fila2.append(fl,sh,col,des,q);
+  c.append(el("div","",""),gen,info,fila2);
 }
 /* ---------- Cómo camina: ciclo base + ajustes finos (se guarda como ciclo propio del proyecto) ---------- */
 const GP=[["hz","Velocidad de pasos",.4,2.2,.05,1],["aw","Balanceo de las piernas",0,2,.05,1],["bob","Rebote del cuerpo",0,3,.05,1],["lean","Inclinación hacia adelante",-.2,.3,.01,0],["lift","Altura de la pisada",0,2,.05,1],["stride","Largo del paso",.4,1.6,.05,1],["duty","Tiempo con el pie en el suelo",.5,.85,.01,.62]];
@@ -272,13 +305,16 @@ function bucle(){
   if(!["quieto","caminar","hablar"].includes(a)){const u=(t%(per+.8))/per;if(u<1)acts.push({k:a,u,fe:.16,fs:.16,w:1,tt:t});}
   if(a==="hablar"){const b=.5+.5*Math.abs(Math.sin(t*6.2+Math.sin(t*1.3)*2));speak=.7*b;vis=1+Math.floor(b*3.6)%4;}
   const gt=gaitActual(),RO={ax,ay,s,flip:1,t,walk,speak,vis,hz:gt.hz||1,gait:gt,run:false,stride:gt.stride||1,velFn:()=>0,acts,aim:null,fq:1,vient:0,expr:a==="dormir"?"dormido":"",vista,fwd:0,rot:0,seed:1,alpha:1,sec:undefined};
+  const RF=E.ref;
+  if(RF&&RF.show&&!vista&&E.def.feet){const r=RF.rect,x=ax+(r.x-E.def.feet[0])*s,y=ay+(r.y-E.def.feet[1])*s,w=r.w*s,h=r.h*s;
+    g.save();g.globalAlpha=RF.op;if(RF.flip){g.translate(x*2+w,0);g.scale(-1,1);}g.drawImage(RF.img,x,y,w,h);g.restore();RO.alpha=RF.charAlpha;}
   try{Rig.draw(g,E.def,RO);}catch(e){console.warn("Vista previa:",e);}
 }
 
 /* ---------- aceptar: crear o guardar cambios ---------- */
 function aceptar(){
   const S=window.Serie,P=E.P,tipo=E.tipo,nombre=(E.nombre||"").trim()||TIPOS.find(t=>t.id===tipo).n,ref=refDe(tipo);
-  const pal=JSON.parse(JSON.stringify(P)),item=E.item;
+  const pal=JSON.parse(JSON.stringify(P)),item=E.item;delete pal._antesRegenerar;
   const gFinal=gaitActual();
   const aplicaCiclo=it=>{const c=P.caminar;if(!it||!c)return;if(c.g&&Object.keys(c.g).length){const pr=S.proj;pr.ciclos=pr.ciclos||{};const id=(it.ciclo&&it.ciclo.startsWith("mio_"))?it.ciclo:"mio_"+rid();pr.ciclos[id]={n:nombre+" (mi forma de caminar)",g:gFinal};it.ciclo=id;}else if(c.ciclo&&c.ciclo!=="normal")it.ciclo=c.ciclo;else delete it.ciclo;};
   if(item){item.ficha=Object.assign({},item.ficha,{nombre});item.pal=pal;item._dk=null;aplicaCiclo(item);if(S.changed)S.changed();if(S.renderProps)S.renderProps();if(S.draw)S.draw();if(S.renderLib)S.renderLib();cerrar();if(S.say)S.say("Personaje actualizado.");return;}

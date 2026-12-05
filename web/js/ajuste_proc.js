@@ -61,5 +61,15 @@ function desdeMalla(S){
   }
   return {tipo,pal,notas,medidas:{tronco:Math.round(tronco),cuelloV:+cuelloV.toFixed(2),cuelloH:+cuelloH.toFixed(2),cola:+cola.toFixed(2),pata:+pata.toFixed(2),grueso:+grueso.toFixed(2)}};
 }
-window.AjusteProc={desdeMalla,colores};
+/* colores y patrón de una imagen con fondo transparente (sin esqueleto): {c1,c2,c3,patron} */
+function paleta(img,box){
+  const a={box},out={},cs=colores(img,a).lista;if(!cs.length)return out;
+  const c1=cs[0];out.c1=hex(c1.r,c1.g,c1.b);const otros=cs.slice(1);
+  const claro=otros.filter(c=>lum(c.r,c.g,c.b)>lum(c1.r,c1.g,c1.b)+25&&sat(c.r,c.g,c.b)<.35).sort((p,q)=>q.n-p.n)[0]||{r:Math.min(255,c1.r+60),g:Math.min(255,c1.g+60),b:Math.min(255,c1.b+60)};
+  out.c2=hex(claro.r,claro.g,claro.b);
+  const viv=otros.filter(c=>c!==claro&&sat(c.r,c.g,c.b)>.35&&c.n>cs[0].n*.04).sort((p,q)=>q.n-p.n)[0];
+  if(viv){out.c3=hex(viv.r,viv.g,viv.b);out.patron=franjas(img,a,c1,viv)>=6?"franjas":"manchas";}else{out.c3=hex(c1.r*.6,c1.g*.6,c1.b*.6);out.patron="liso";}
+  return out;
+}
+window.AjusteProc={desdeMalla,colores,paleta};
 })();
