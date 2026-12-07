@@ -2,8 +2,18 @@
   "nota": "Cambia este archivo y súbelo a la rama: GitHub dibuja lo pedido. 'casillas' puede ser una lista o el nombre de un grupo de personajes.json.",
   "tope_neurons": 9000,
   "rehacer": false,
-  "trabajos": [],
+  "trabajos": [
+    {
+      "personaje": "gonkoken",
+      "casillas": "prueba",
+      "semilla": 7
+    }
+  ],
   "ejemplo": [
-    {"personaje": "gonkoken", "casillas": "prueba", "semilla": 7}
+    {
+      "personaje": "gonkoken",
+      "casillas": "prueba",
+      "semilla": 7
+    }
   ]
 }
