@@ -22,7 +22,20 @@ async function guardar(f){FICHAS[f.id]=f;AP().registrarFicha(f);
 async function borrarFicha(id){delete FICHAS[id];try{const d=await db();d.transaction("pj","readwrite").objectStore("pj").delete(id);}catch(e){}
   try{for(const c of Colecciones.lista())for(const it of (c.grupos.poses||[]))if(it.ref===id)Colecciones.quitar(c.id,"poses",it.id);}catch(e){}refrescar();}
 async function cargarTodas(){try{const d=await db();const L=await new Promise(ok=>{const r=d.transaction("pj").objectStore("pj").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([]);});
-  for(const f of L){FICHAS[f.id]=f;AP().registrarFicha(f);}if(L.length)refrescar();}catch(e){}}
+  for(const f of L){FICHAS[f.id]=f;AP().registrarFicha(f);}if(L.length)refrescar();}catch(e){}
+  sembrarGonkoken();}
+/* primera vez: el Gonkoken de prueba (36 dibujos en assets/gonkoken/w) como personaje propio, editable en sus casillas y en «Huellas serie» */
+async function sembrarGonkoken(){
+  const K="atr_gonkoken_sembrado";try{if(localStorage.getItem(K)==="1")return;}catch(e){return;}
+  if(Object.values(FICHAS).some(f=>f.n==="Gonkoken"))return;
+  const imgs={};
+  await Promise.all(AP().casillasDe(36).map(async c=>{try{const r=await fetch("assets/gonkoken/w/"+c.id+".webp");if(!r.ok)return;const b=await r.blob();
+    imgs[c.id]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b);});}catch(e){}}));
+  if(!Object.keys(imgs).length)return;
+  /* tamaño: sus hojas de perfil miden 477 px de alto; el perfil del Arackar mide 679 en una de 925 */
+  await guardar({id:"pj_gonkoken",n:"Gonkoken",nivel:36,imgs,ref:Math.round(477*925/679),refDe:"perfil_c2"});
+  try{window.Colecciones&&Colecciones.agregar("huellas","poses",{n:"Gonkoken",tipo:"poses",ref:"pj_gonkoken"});}catch(e){}
+  try{localStorage.setItem(K,"1");}catch(e){}refrescar();}
 function refrescar(){try{S().renderLib();S().draw();}catch(e){}}
 /* al ponerlo en una escena: copia dentro del proyecto (así el proyecto se abre igual en otro computador) */
 function alProyecto(id){const f=FICHAS[id];if(!f)return;const p=S()&&S().proj;if(!p)return;p.posesPj=p.posesPj||{};p.posesPj[id]=JSON.parse(JSON.stringify(f));}

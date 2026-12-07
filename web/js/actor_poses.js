@@ -94,7 +94,7 @@ function elegir(it,wk,lv,t,flipDir,camZ){
   }
   return {id,flip:(fl?1:0)^(flipDir?1:0),bob,vista:vk,abre,jaw:Math.min(1,jaw)};
 }
-const ROJO={};
+const ROJO={},ULT={};  /* ULT: último dibujo usado por cada personaje (para pruebas y diagnóstico) */
 function interior(e,id,im){let c=ROJO[e.id+id];if(c)return c;c=ROJO[e.id+id]=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
   const x=c.getContext("2d");x.drawImage(im,0,0);x.globalCompositeOperation="source-in";x.fillStyle="#5a1a26";x.fillRect(0,0,c.width,c.height);return c;}
 /* cabeza sin mandíbula + interior de la boca + mandíbula girada alrededor de la bisagra */
@@ -106,7 +106,7 @@ function dibujaMandibula(g,e,id,im,m,ww,hh,jaw){
   g.save();g.translate(hg[0],hg[1]);g.rotate(ang);g.translate(-hg[0],-hg[1]);ruta();g.clip();g.drawImage(im,-ww/2,-hh,ww,hh);g.restore();
 }
 function draw(g,it,c){
-  const e=E(it),r=elegir(it,c.wk,c.speak||0,c.t,c.fl>0,c.camZ||1);
+  const e=E(it),r=elegir(it,c.wk,c.speak||0,c.t,c.fl>0,c.camZ||1);if(it.uid)ULT[it.uid]=r.id;
   let im=img(e,r.id);if(!im){const q=img(e,e.vistas.perfil.c);if(!q)return null;im=q;}
   const u=(it.h0||360)*c.k/e.ref,hh=im.naturalHeight*u,ww=im.naturalWidth*u;
   g.save();
@@ -172,7 +172,7 @@ function enlazar(P,it,cb){
     it.vista=f;it.vuelta=0;it.h0=Math.max(it.h0||360,520);cb.changed();cb.renderProps();};
   if(q("#apL"))q("#apL").onclick=()=>window.PosesPJ&&PosesPJ.ver(it.esp||"arackar");
 }
-window.ActorPoses={registrar,registrarFicha,CASILLAS,casillasDe,vistasDe,PRIMER_PLANO,existe:id=>!!ESP[id],especie:id=>ESP[id],url:(id,img)=>ESP[id]?urlDe(ESP[id],img):"",get VISTAS(){return ESP.arackar.vistas;},get GIRO(){return ESP.arackar.giro;},elegir,draw,nuevo,panel,enlazar,editor,
+window.ActorPoses={registrar,registrarFicha,CASILLAS,casillasDe,ultimo:uid=>ULT[uid],vistasDe,PRIMER_PLANO,existe:id=>!!ESP[id],especie:id=>ESP[id],url:(id,img)=>ESP[id]?urlDe(ESP[id],img):"",get VISTAS(){return ESP.arackar.vistas;},get GIRO(){return ESP.arackar.giro;},elegir,draw,nuevo,panel,enlazar,editor,
   lista:()=>Object.values(ESP).map(e=>({id:e.id,n:e.n,icono:urlDe(e,e.icono),propio:!!e.propio})),
   precargar(){for(const e of Object.values(ESP))for(const v of Object.values(e.vistas))img(e,v.c);},set alCargar(f){alCargar=f;}};
 })();
