@@ -46,6 +46,7 @@ PRUEBAS = {
     "mesh2d_herr.py": ["fondo:","partes:","elegida: dl","píxeles tras borrar/colocar:","malla:","errores: []"],
     "mesh2d_actor.py": ["juntas: 26","actores con malla en el proyecto: 1","boca: al hablar cambia la cabeza","en la escena:","errores: []"],
     "arackar_boca_perfil.py": ["abre con los 4 dibujos abiertos: True","cierra con los 4 cerrados: True","los 4 archivos existen: True","errores: []"],
+    "poses_propias.py": ["16 casillas con nombre: True", "casillas llenas: 11", "camina con 4 pasos: True", "habla caminando con boca abierta: True", "primer plano cerrada/media/abierta: ['cabp_c', 'cabp_m', 'cabp_a'] True", "Huellas tiene Arackar y Gonkoken: True", "Arackar 24 de 24: True", "Arackar plano general / primer plano hablando: ['p09', 'p16'] True", "sigue guardado al reabrir: True", "errores: []"],
     "arackar_poses.py": ["agregado: poses|poses:arackar", "8 vistas distintas o espejo: True", "girar izquierda retrocede: True", "camina de perfil usa 4 pasos: True", "de frente: cerrada, abierta, corre:", "cabeza de frente cerrada/media/abierta:", "errores: []"],
     "modulos_ia.py": ["botón en Ayuda: True", "antes de descargar: True", "después de descargar: True", "mejorar: True True", "vectorizar: True True True", "quitar vuelve a pedir descarga: True", "errores: []"],
     "dino_toon.py": ["vistas con dibujo: 8 de 8", "la boca cambia el dibujo: True | camina cambia el dibujo: True", "errores: []"],

@@ -72,7 +72,7 @@ function distribuir(eje){const g=quedan().filter(i=>i._bb);if(g.length<3){say("P
   changed();draw();}
 function alternar(it,que){it[que]=!it[que];if(it[que]&&sel===it.uid&&que==="bloq"){}if(it.oculto&&sel===it.uid){sel=null;msel.clear();}changed();renderProps();draw();}
 function strip(k,v){return(k[0]==="_"||k==="marRot"||k==="dubLv"||k==="dubVis"||k==="dubExpr")?undefined:v;}
-function snapshot(){return JSON.stringify(Object.assign({},proj,{imgs:undefined,actores:undefined,modelos:undefined}),strip);}
+function snapshot(){return JSON.stringify(Object.assign({},proj,{imgs:undefined,actores:undefined,modelos:undefined,posesPj:undefined}),strip);}
 function changed(quiet){
   const s=snapshot();if(s!==lastSnap){undo.push(lastSnap);if(undo.length>60)undo.shift();redo=[];lastSnap=s;}
   $("bUndo").disabled=!undo.length;$("bRedo").disabled=!redo.length;
@@ -250,7 +250,7 @@ function drawItemIn(g,sc,it,t,cam,sx,opt){
   }else if(it.kind==="poses"&&window.ActorPoses){
     /* dibujo por poses: girar cambia de vista, camina con sus pasos y la boca sigue el doblaje */
     let wk=P.walk;if(it.go){const a=it.go.t0||0,b=Math.max(a+.1,it.go.t1||a+3);wk*=clamp(Math.min(t-a,b-t)/.4,0,1);}
-    bb=ActorPoses.draw(g,it,{X,Y,k,t:t+hash(it.uid)%7,wk,fl:(it.flip?-1:1)*P.dir,speak:it.dubLv||0});
+    bb=ActorPoses.draw(g,it,{X,Y,k,t:t+hash(it.uid)%7,wk,fl:(it.flip?-1:1)*P.dir,speak:it.dubLv||0,camZ:z});
   }else if(it.kind==="modelo3d"){
     /* sin el motor GPU un modelo 3D no se puede dibujar: se muestra una caja con su nombre para poder moverlo igual */
     const hh=(it.h0||360)*k,ww=hh*.6,m=(proj.modelos&&proj.modelos[it.ref])||{};
@@ -346,7 +346,10 @@ async function thumbActor(def){
 function addAt(item){
   const sc=curScene();item.uid=uid();sc.items.push(item);sel=item.uid;changed();renderProps();say("Agregado. Arrástralo para moverlo; la esquina naranja cambia el tamaño.");
 }
-function addPoses(esp){if(!window.ActorPoses)return;const n=curScene().items.filter(i=>i.kind==="poses").length;addAt(Object.assign(ActorPoses.nuevo(0,0,esp),{x:Math.round(UW()*.3+(n*UW()*.2)%(UW()*.5)),y:650}));}
+/* botón «📋 Poses» en la tarjeta: muestra todas las poses del personaje y cuáles faltan */
+function tilePoses(t,esp){if(!window.PosesPJ)return t;t.style.position="relative";const b=document.createElement("button");b.textContent="📋";b.title="Ver sus poses (y cuáles faltan)";b.className="tPoses";
+  b.style.cssText="position:absolute;left:4px;top:4px;padding:1px 6px;font-size:12px;border-radius:6px;opacity:.85";b.onclick=ev=>{ev.stopPropagation();PosesPJ.ver(esp);};t.appendChild(b);return t;}
+function addPoses(esp){if(!window.ActorPoses)return;if(window.PosesPJ)PosesPJ.alProyecto(esp);const n=curScene().items.filter(i=>i.kind==="poses").length;addAt(Object.assign(ActorPoses.nuevo(0,0,esp),{x:Math.round(UW()*.3+(n*UW()*.2)%(UW()*.5)),y:650}));}
 function addActor(ref,nombre,pal){
   const n=curScene().items.filter(i=>i.kind==="actor").length;
   addAt({kind:"actor",ref,ficha:{nombre:nombre||"Personaje"},x:Math.round(UW()*.23+(n*UW()*.19)%(UW()*.55)),y:650,s:1,d:60,flip:0,pal:pal||undefined,paso:1});
@@ -391,10 +394,11 @@ function renderLib(){
         bt("🗑 Borrar categoría",()=>{if(confirm("¿Borrar la categoría «"+col.n+"»? Los personajes que ya pusiste en escenas se quedan."))  {C.borrar(col.id);libCol="";renderLib();}});
         body.appendChild(hd);
         for(const [gk,gt] of C.GRUPOS){sec(gt);const gg=grid(),its=(col.grupos[gk]||[]);
-          if(!its.length){const e=document.createElement("div");e.className="sub";e.style.cssText="font-size:11px;opacity:.65;grid-column:1/-1";e.textContent=gk==="malla"?"Aquí van los que armes en «Personaje 2D con malla» y guardes en esta categoría.":gk==="td"?"Aquí van tus personajes 3D de esta categoría.":"Aquí van tus personajes procedurales. Ponlos desde la escena con «Guardar en categoría».";gg.appendChild(e);}
+          if(!its.length){const e=document.createElement("div");e.className="sub";e.style.cssText="font-size:11px;opacity:.65;grid-column:1/-1";e.textContent=gk==="poses"?"Aquí van los personajes por poses (dibujos con boca) que crees en «Creación de personajes».":gk==="malla"?"Aquí van los que armes en «Personaje 2D con malla» y guardes en esta categoría.":gk==="td"?"Aquí van tus personajes 3D de esta categoría.":"Aquí van tus personajes procedurales. Ponlos desde la escena con «Guardar en categoría».";gg.appendChild(e);}
           for(const it of its){const t=tile(null,it.n,()=>C.usar(it));t.style.position="relative";
             const x=document.createElement("button");x.textContent="✕";x.title="Quitar de esta categoría";x.style.cssText="position:absolute;right:4px;top:4px;padding:1px 6px;font-size:11px;border-radius:6px;opacity:.75";x.onclick=ev=>{ev.stopPropagation();C.quitar(col.id,gk,it.id);renderLib();};t.appendChild(x);gg.appendChild(t);
-            if(it.tipo==="mesh2d"&&(it.thumb||(it.def&&it.def.mesh2d))){const im=new Image();im.src=it.thumb||it.def.mesh2d.img;im.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#dfeef8;border-radius:7px";t.insertBefore(im,t.firstChild);}
+            if(it.tipo==="poses"&&window.ActorPoses){const lp=ActorPoses.lista().find(x=>x.id===it.ref);if(lp){const im=new Image();im.src=lp.icono;im.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#dfeef8;border-radius:7px";t.insertBefore(im,t.firstChild);}tilePoses(t,it.ref);}
+            else if(it.tipo==="mesh2d"&&(it.thumb||(it.def&&it.def.mesh2d))){const im=new Image();im.src=it.thumb||it.def.mesh2d.img;im.style.cssText="width:100%;aspect-ratio:1;object-fit:contain;background:#dfeef8;border-radius:7px";t.insertBefore(im,t.firstChild);}
             else if(window.Creador)Creador.miniatura({tipo:(it.ref||"cr:cuadrupedo").slice(3),ref:it.ref,pal:it.pal}).then(cv=>{cv.style.cssText="width:100%;aspect-ratio:1;border-radius:7px";t.insertBefore(cv,t.firstChild);}).catch(()=>{});}}
         return;}}
     sec("Tu ilustración");let g=grid();const t0=tile(null,"Dino con niño",()=>addActor("dino_nino","Dino y niño"),"act:dino_nino");g.appendChild(t0);
@@ -412,7 +416,7 @@ function renderLib(){
         for(const m of its){const im=document.createElement("img");im.src="assets/miniaturas_cat/"+m.id+".webp";im.loading="lazy";
           im.onerror=()=>{im.onerror=null;im.removeAttribute("src");Creador.miniatura({tipo:m.tipo,ref:"cr:"+m.tipo,pal:m.pal}).then(cv=>{im.src=cv.toDataURL();}).catch(()=>{});};
           gg.appendChild(tile(im,m.n,()=>Catalogo.agregar(m.id),"act:cat:"+m.id));}}}
-    if(window.ActorPoses){sec("🦕 Dinosaurios chilenos · dibujo (varios ángulos, con boca)");const gp=grid();for(const e of ActorPoses.lista()){const im=document.createElement("img");im.src=e.icono;gp.appendChild(tile(im,e.n,()=>addPoses(e.id),"act:poses:"+e.id));}}
+    if(window.ActorPoses){sec("🦕 Dinosaurios chilenos · dibujo (varios ángulos, con boca)");const gp=grid();for(const e of ActorPoses.lista()){const im=document.createElement("img");im.src=e.icono;gp.appendChild(tilePoses(tile(im,e.n,()=>addPoses(e.id),"act:poses:"+e.id),e.id));}}
     const tok=++libTok;
     cat3d().then(L=>{if(rail!=="act"||tok!==libTok||!L.length)return;
       for(const [c,tt] of [["Dinosaurios","🦖 Dinosaurios 3D (CC0 · Quaternius)"],["Granja","🐄 Animales de granja 3D"],["Animales","🐾 Animales 3D"],["Chilenos","🦕 Dinosaurios chilenos · libro Huellas"],["Rigs","🦴 Rigs con muchas animaciones (CC0 · Mesh2Motion)"]]){
@@ -926,7 +930,7 @@ if(window.ActorPoses){ActorPoses.alCargar=()=>{try{if(proj&&proj.mundos)draw();}
 function addModeloGlb(nombre,url){const id="m"+uid().slice(1);proj.modelos[id]={n:String(nombre||"3D").slice(0,40),url,anims:[]};
   addAt({kind:"modelo3d",ref:id,x:Math.round(UW()/2),y:650,s:1,d:55,h0:360,ry:0,vel:1,anim:""});
   if(!(window.GPUEsc&&GPUEsc.activo))say("Modelo agregado. Para verlo, elige un motor GPU en 💾 Proyecto → Motor gráfico.");else say("Modelo 3D agregado al proyecto.");return id;}
-window.Serie={subirUrl,addModeloGlb,setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="poses"?((it.ficha&&it.ficha.nombre)||"Personaje"):it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
+window.Serie={subirUrl,addPoses,addModeloGlb,setKf,posAt,getT:()=>edT,curItem,quedan,dim,renderTl,renderProps,GAITS,gaitOf,poseOf,easeFn,bez,curScene,setT(t){if(pv.on)return;edT=clamp(t,0,curScene().dur);syncScrub();draw();},select(u){sel=u;renderProps();draw();},get sel(){return sel;},get playing(){return pv.on;},posAt,setKf,EASE,itemName(it){return it.kind==="poses"?((it.ficha&&it.ficha.nombre)||"Personaje"):it.kind==="modelo3d"?((proj.modelos&&proj.modelos[it.ref]||{}).n||"Modelo 3D"):it.kind==="actor"?(it.ficha&&it.ficha.nombre)||"Personaje":it.kind==="deco"?(SPD[it.ref]||{n:"Decoración"}).n:(proj.imgs[it.ref]||{}).n||"Imagen";},loadImgs,addImg,thumbs,saveAuto,addActorDef(def){proj.actores.push(def);changed();renderLib();say("Personaje guardado en «Mis personajes».");},get proj(){return proj;},changed,renderLib,say,addActor,play,draw,frame,defOf};
 
 async function init(){
   if(!Rig.ok()){$("status").hidden=false;$("status").textContent="Este navegador no puede usar WebGL: actívalo para ver los personajes.";}

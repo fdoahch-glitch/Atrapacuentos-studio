@@ -1,4 +1,4 @@
-"""Categorías de personajes: Genéricos + «Huellas serie», crear categoría; queda un solo Arackar (el de dibujos 2D con boca) y se pone en la escena.
+"""Categorías de personajes: Genéricos + «Huellas serie» (con el Arackar de dibujos en «Por poses»), crear categoría; un solo Arackar y se pone en la escena.
    Uso: python3 pruebas/ui/colecciones.py"""
 import os,asyncio
 from playwright.async_api import async_playwright
@@ -12,7 +12,8 @@ async def main():
     chips=await pg.eval_on_selector_all("#libBody .chips .chip","e=>e.map(x=>x.textContent)");print("chips:",chips)
     assert "Genéricos" in chips and "📁 Huellas serie" in chips
     await pg.click("#libBody .chip:has-text('Huellas serie')");await pg.wait_for_timeout(1500)
-    nm=await pg.eval_on_selector_all("#libBody .tile .nm","e=>e.map(x=>x.textContent)");print("en Huellas:",nm);assert not any("aracar" in x.lower() or "arackar" in x.lower() for x in nm)
+    nm=await pg.eval_on_selector_all("#libBody .tile .nm","e=>e.map(x=>x.textContent)");print("en Huellas:",nm);assert [x for x in nm if "aracar" in x.lower() or "arackar" in x.lower()]==["Arackar"]
+    assert await pg.locator("#libBody .tile:has-text('Arackar') .tPoses").count()==1
     await pg.screenshot(path="/tmp/tal/col_huellas.png")
     await pg.click("#libBody .chip:has-text('Genéricos')");await pg.wait_for_timeout(2500)
     nm=await pg.eval_on_selector_all("#libBody .tile .nm","e=>e.map(x=>x.textContent)")

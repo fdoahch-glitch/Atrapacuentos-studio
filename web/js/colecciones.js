@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 const K="atr_colecciones_v1",KS="atr_colecciones_sembrado";
-const GRUPOS=[["proc","🧬 Procedurales (editables)"],["malla","🧩 2D con malla (tu dibujo)"],["td","🧊 3D"]];
+const GRUPOS=[["poses","🦕 Por poses (dibujos con boca)"],["proc","🧬 Procedurales (editables)"],["malla","🧩 2D con malla (tu dibujo)"],["td","🧊 3D"]];
 const rid=()=>Math.random().toString(36).slice(2,9);
 let cols=null;
 function cargar(){if(cols)return cols;try{cols=JSON.parse(localStorage.getItem(K)||"null");}catch(e){cols=null;}
@@ -18,6 +18,8 @@ function cargar(){if(cols)return cols;try{cols=JSON.parse(localStorage.getItem(K
   const h=cols.find(c=>c.id==="huellas");
   if(h&&h.grupos){let q=false;const fuera=x=>x&&(x.id==="aracar"||x.ref==="aracar_malla");
     for(const g in h.grupos)if(Array.isArray(h.grupos[g])&&h.grupos[g].some(fuera)){h.grupos[g]=h.grupos[g].filter(x=>!fuera(x));q=true;}
+    /* el Arackar de dibujos va en Huellas, en «Por poses»: así al elegirlo se ven todas sus poses */
+    h.grupos.poses=h.grupos.poses||[];if(!h.grupos.poses.some(x=>x.ref==="arackar")){h.grupos.poses.unshift({id:"arackar_poses",n:"Arackar",tipo:"poses",ref:"arackar"});q=true;}
     if(q)guardar();}
   return cols;}
 function guardar(){try{localStorage.setItem(K,JSON.stringify(cols));}catch(e){try{window.Serie&&window.Serie.say&&window.Serie.say("No cabe más en el almacenamiento del programa: exporta una categoría y bórrala.");}catch(_){}}}
@@ -44,8 +46,11 @@ function desdeItem(colId,grupo,it,proj){
   return false;}
 /* pone el personaje de una categoría en el proyecto abierto */
 function usar(it){const S=window.Serie;if(!S)return;
+  if(it.tipo==="poses"){S.addPoses(it.ref);return;}
   if(it.tipo==="mesh2d"&&!it.def&&it.url){fetch(it.url).then(r=>r.json()).then(d=>{d.id="m"+Date.now();S.addActorDef(d);}).catch(()=>{window.Serie.say&&window.Serie.say("No pude cargar el personaje.");});return;}
   if(it.tipo==="mesh2d"&&it.def){const d=JSON.parse(JSON.stringify(it.def));d.id="m"+Date.now();S.addActorDef(d);return;}
   S.addActor(it.ref,it.n,JSON.parse(JSON.stringify(it.pal||{})));}
-window.Colecciones={GRUPOS,lista,porId,crear,renombrar,borrar,agregar,quitar,exportar,importar,desdeItem,usar};
+/* cambia el nombre de un personaje en todas las categorías donde está */
+function renombrarRef(ref,n){let q=false;for(const c of cargar())for(const g in c.grupos)for(const it of (c.grupos[g]||[]))if(it.ref===ref){it.n=n;q=true;}if(q)guardar();}
+window.Colecciones={GRUPOS,renombrarRef,lista,porId,crear,renombrar,borrar,agregar,quitar,exportar,importar,desdeItem,usar};
 })();
