@@ -17,28 +17,34 @@ const VISTAS_ESTANDAR={
 };
 /* giro: 8 pasos alrededor del personaje; flip = espejo del dibujo */
 const GIRO_ESTANDAR=[["perfil",0],["tres_cuartos",0],["frente",0],["tres_cuartos",1],["perfil",1],["tres_cuartos_atras",1],["espalda",0],["tres_cuartos_atras",0]];
-/* casillas con nombre de cada pose (para crear un personaje nuevo por dibujos). n8/n16/n24 = juego mínimo, recomendado y completo.
-   ark = el dibujo del Arackar que corresponde a esa casilla. v = vista, r = papel en la vista (c cerrada, a abierta, m media, o ojos cerrados, w/wa pasos). */
+/* casillas con nombre de cada pose (para crear un personaje nuevo por dibujos).
+   en = juegos que la traen: 8 mínimo, 16 recomendado, 24 completo (como el Arackar), 36 completo con caminata de 8 cuadros (como el Gonkoken).
+   ark = el dibujo del Arackar que corresponde. v = vista, r = papel en la vista (c cerrada, a abierta, m media, o ojos cerrados, w/wa pasos). g = grupo en pantalla. */
+const T=[8,16,24,36],R=[16,24,36],C=[24,36],S36=[36];
+const G={wc:"🚶 Caminar de perfil · boca cerrada",wa:"🗣 Caminar de perfil · boca abierta",qp:"🧍 Quieto de perfil hablando",cp:"🎥 Cabeza de perfil (primer plano)",cf:"🎥 Cabeza de frente (primer plano)",fr:"⬆ De frente",ot:"🔄 Otros ángulos"};
 const CASILLAS=[
-  ["perfil_c1","Perfil · paso 1 · boca cerrada",8,"p08","perfil","w"],["perfil_c2","Perfil · paso 2 · boca cerrada",8,"p09","perfil","w"],
-  ["perfil_c3","Perfil · paso 3 · boca cerrada",8,"p10","perfil","w"],["perfil_c4","Perfil · paso 4 · boca cerrada",8,"p11","perfil","w"],
-  ["perfil_a1","Perfil · paso 1 · boca abierta",8,"po08","perfil","wa"],["perfil_a2","Perfil · paso 2 · boca abierta",8,"po09","perfil","wa"],
-  ["perfil_a3","Perfil · paso 3 · boca abierta",8,"po10","perfil","wa"],["perfil_a4","Perfil · paso 4 · boca abierta",8,"po11","perfil","wa"],
-  ["frente_c","De frente · boca cerrada",16,"p01","frente","c"],["frente_a","De frente · boca abierta",16,"p02","frente","a"],
-  ["cabp_c","Cabeza de perfil · boca cerrada",16,"p14","cabeza_perfil","c"],["cabp_m","Cabeza de perfil · boca a medias",16,"p15","cabeza_perfil","m"],["cabp_a","Cabeza de perfil · boca abierta",16,"p16","cabeza_perfil","a"],
-  ["cabf_c","Cabeza de frente · boca cerrada",16,"p17","cabeza_frente","c"],["cabf_m","Cabeza de frente · boca a medias",16,"p18","cabeza_frente","m"],["cabf_a","Cabeza de frente · boca abierta",16,"p19","cabeza_frente","a"],
-  ["tq_c","¾ de frente · boca cerrada",24,"p03","tres_cuartos","c"],["tq_a","¾ de frente · boca abierta",24,"p04","tres_cuartos","a"],
-  ["tqe","¾ de espalda",24,"p05","tres_cuartos_atras","c"],["espalda","De espalda",24,"p06","espalda","c"],["arriba","Desde arriba",24,"p07","arriba","c"],
-  ["frente_w1","De frente corriendo · paso 1",24,"p12","frente","w"],["frente_w2","De frente corriendo · paso 2",24,"p13","frente","w"],
-  ["cabf_o","Cabeza de frente · ojos cerrados",24,"p20","cabeza_frente","o"]
-].map(([id,n,nivel,ark,v,r])=>({id,n,nivel,ark,v,r}));
+  ...[1,2,3,4,5,6,7,8].map(k=>["perfil_c"+k,"Perfil · paso "+k+" · boca cerrada",k<=4?T:S36,k<=4?"p"+String(7+k).padStart(2,"0"):"","perfil","w","wc"]),
+  ...[1,2,3,4,5,6,7,8].map(k=>["perfil_a"+k,"Perfil · paso "+k+" · boca abierta",k<=4?T:S36,k<=4?"po"+String(7+k).padStart(2,"0"):"","perfil","wa","wa"]),
+  ["qp_c","Perfil quieto · boca cerrada",S36,"","perfil","c","qp"],["qp_m","Perfil quieto · boca a medias",S36,"","perfil","m","qp"],
+  ["qp_a","Perfil quieto · boca abierta",S36,"","perfil","a","qp"],["qp_o","Perfil quieto · ojos cerrados",S36,"","perfil","o","qp"],
+  ["cabp_c","Cabeza de perfil · boca cerrada",R,"p14","cabeza_perfil","c","cp"],["cabp_m","Cabeza de perfil · boca a medias",R,"p15","cabeza_perfil","m","cp"],
+  ["cabp_a","Cabeza de perfil · boca abierta",R,"p16","cabeza_perfil","a","cp"],["cabp_o","Cabeza de perfil · ojos cerrados",S36,"","cabeza_perfil","o","cp"],
+  ["cabf_c","Cabeza de frente · boca cerrada",R,"p17","cabeza_frente","c","cf"],["cabf_m","Cabeza de frente · boca a medias",R,"p18","cabeza_frente","m","cf"],
+  ["cabf_a","Cabeza de frente · boca abierta",R,"p19","cabeza_frente","a","cf"],["cabf_o","Cabeza de frente · ojos cerrados",C,"p20","cabeza_frente","o","cf"],
+  ["frente_c","De frente · quieto, boca cerrada",R,"p01","frente","c","fr"],["frente_a","De frente · boca abierta",[16,24],"p02","frente","a","fr"],
+  ["frente_w1","De frente caminando · paso 1",C,"p12","frente","w","fr"],["frente_w2","De frente caminando · paso 2",C,"p13","frente","w","fr"],
+  ["tq_c","¾ de frente · boca cerrada",C,"p03","tres_cuartos","c","ot"],["tq_a","¾ de frente · boca abierta",C,"p04","tres_cuartos","a","ot"],
+  ["tqe","¾ de espalda",C,"p05","tres_cuartos_atras","c","ot"],["espalda","De espalda",C,"p06","espalda","c","ot"],["arriba","Desde arriba",C,"p07","arriba","c","ot"]
+].map(([id,n,en,ark,v,r,g])=>({id,n,en,nivel:Math.min(...en),ark,v,r,g,gn:G[g]}));
+const casillasDe=juego=>CASILLAS.filter(c=>c.en.includes(juego));
 /* arma las vistas de un personaje propio con las casillas que ya tienen dibujo (las vacías no se usan) */
 function vistasDe(tiene){
   const V={},nom={perfil:"Perfil",tres_cuartos:"¾ de frente",frente:"De frente",tres_cuartos_atras:"¾ de espalda",espalda:"De espalda",arriba:"Desde arriba",cabeza_perfil:"Cabeza de perfil",cabeza_frente:"Cabeza de frente"};
   for(const c of CASILLAS){if(!tiene(c.id))continue;const v=V[c.v]=V[c.v]||{n:nom[c.v]};
     if(c.r==="w"||c.r==="wa")(v[c.r]=v[c.r]||[]).push(c.id);else v[c.r]=c.id;}
   for(const [k,v] of Object.entries(V)){
-    if(k==="perfil"){if(!v.c)v.c=(v.w||v.wa||[])[0];if(v.wa&&!v.a)v.a=v.wa[0];if(v.w&&v.w.length<2)delete v.w;v.fps=5;}
+    /* perfil: quieto usa sus dibujos de «quieto» si están; si no, el primer paso. La caminata de 8 cuadros va al doble de cuadros por segundo (mismo paso). */
+    if(k==="perfil"){if(!v.c)v.c=(v.w||v.wa||[])[0];if(v.wa&&!v.a)v.a=v.wa[0];if(v.w&&v.w.length<2)delete v.w;v.fps=v.w&&v.w.length>4?10:5;}
     if(k==="frente"&&v.w){if(!v.c)v.c=v.w[0];v.fps=3.5;}
     if(k.startsWith("cabeza"))v.cab=true;
     if(!v.c)delete V[k];}
@@ -81,6 +87,8 @@ function elegir(it,wk,lv,t,flipDir,camZ){
   }else{
     if(V.cab){id=abre&&V.a?V.a:media&&V.m?V.m:V.c;if(V.o&&!abre&&Math.sin(t*1.7)>.985)id=V.o;}
     else if(abre&&V.a&&existe(e,V.a))id=V.a;
+    else if(media&&V.m&&existe(e,V.m))id=V.m;
+    else if(V.o&&apertura<=.05&&Math.sin(t*1.7)>.985&&existe(e,V.o))id=V.o;
     else if(apertura>.05)jaw=apertura;
     if(wk>.12&&!V.w)bob=Math.sin(t*9)*.012;else bob=Math.sin(t*1.6)*.004;
   }
@@ -164,7 +172,7 @@ function enlazar(P,it,cb){
     it.vista=f;it.vuelta=0;it.h0=Math.max(it.h0||360,520);cb.changed();cb.renderProps();};
   if(q("#apL"))q("#apL").onclick=()=>window.PosesPJ&&PosesPJ.ver(it.esp||"arackar");
 }
-window.ActorPoses={registrar,registrarFicha,CASILLAS,vistasDe,PRIMER_PLANO,existe:id=>!!ESP[id],especie:id=>ESP[id],url:(id,img)=>ESP[id]?urlDe(ESP[id],img):"",get VISTAS(){return ESP.arackar.vistas;},get GIRO(){return ESP.arackar.giro;},elegir,draw,nuevo,panel,enlazar,editor,
+window.ActorPoses={registrar,registrarFicha,CASILLAS,casillasDe,vistasDe,PRIMER_PLANO,existe:id=>!!ESP[id],especie:id=>ESP[id],url:(id,img)=>ESP[id]?urlDe(ESP[id],img):"",get VISTAS(){return ESP.arackar.vistas;},get GIRO(){return ESP.arackar.giro;},elegir,draw,nuevo,panel,enlazar,editor,
   lista:()=>Object.values(ESP).map(e=>({id:e.id,n:e.n,icono:urlDe(e,e.icono),propio:!!e.propio})),
   precargar(){for(const e of Object.values(ESP))for(const v of Object.values(e.vistas))img(e,v.c);},set alCargar(f){alCargar=f;}};
 })();

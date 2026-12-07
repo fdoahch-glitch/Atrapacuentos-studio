@@ -8,8 +8,8 @@ if(window.__RENDER)return;
 const AP=()=>window.ActorPoses,S=()=>window.Serie;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const say=t=>{try{S().say(t);}catch(e){}};
-const NIVELES=[[8,"Mínimo · 8 poses (camina y habla de perfil)"],[16,"Recomendado · 16 poses (suma frente y cabezas para el primer plano)"],[24,"Completo · 24 poses (como el Arackar)"]];
-const nivelN=n=>({8:"mínimo",16:"recomendado",24:"completo"})[n]||"";
+const NIVELES=[[36,"Completo · 36 poses (caminata de 8 cuadros, quieto hablando, cabezas y ángulos; como el Gonkoken)"],[24,"24 poses (como el Arackar)"],[16,"16 poses (perfil, frente y cabezas para el primer plano)"],[8,"8 poses (solo camina y habla de perfil, para probar rápido)"]];
+const nivelN=n=>({8:"de 8",16:"de 16",24:"de 24",36:"completo de 36"})[n]||"";
 /* ---------- guardado en el programa ---------- */
 let dbp=null;
 function db(){if(!dbp)dbp=new Promise((ok,no)=>{const r=indexedDB.open("atr_poses_pj",1);r.onupgradeneeded=()=>r.result.createObjectStore("pj",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});return dbp;}
@@ -70,7 +70,7 @@ function crear(){
   const d=ventana(`<h2>🦕 Personaje por poses (dibujos) <button class="ppX" style="float:right">✕</button></h2>
    <p style="opacity:.85;font-size:13px">Escribe el nombre y elige cuántas poses vas a dibujar. Después aparecen las casillas con el nombre de cada pose para cargar tus dibujos.</p>
    <div class="row"><span>Nombre</span><input class="ppN" placeholder="Ej.: Gonkoken" maxlength="30" style="flex:1"></div>
-   <div style="margin:8px 0">${NIVELES.map(([n,t],i)=>`<label style="display:block;margin:4px 0"><input type="radio" name="ppNiv" value="${n}" ${i===1?"checked":""}> ${esc(t)}</label>`).join("")}</div>
+   <div style="margin:8px 0">${NIVELES.map(([n,t],i)=>`<label style="display:block;margin:4px 0"><input type="radio" name="ppNiv" value="${n}" ${i===0?"checked":""}> ${esc(t)}</label>`).join("")}</div>
    <div class="row"><span>Guardar en la categoría</span><select class="ppCol"><option value="">(solo en Genéricos)</option>${cols.map(c=>`<option value="${esc(c.id)}" ${c.id==="huellas"?"selected":""}>${esc(c.n)}</option>`).join("")}</select></div>
    <p style="opacity:.7;font-size:12px">Consejo: todos los dibujos mirando a la <b>izquierda</b>, con fondo transparente y en hojas del mismo tamaño (así no cambia de tamaño al caminar).</p>
    <div style="margin-top:10px"><button class="pri ppGo">Crear y ver las casillas →</button></div>`);
@@ -84,34 +84,34 @@ function crear(){
     refrescar();ver(f.id);};
 }
 /* ---------- casillas de un personaje (o lista de poses del Arackar) ---------- */
-function estado(f,tiene){
-  const fal=ids=>ids.filter(i=>!tiene(i));
-  const camina=fal(["perfil_c1","perfil_c2","perfil_c3","perfil_c4"]),habla=fal(["perfil_a1","perfil_a2","perfil_a3","perfil_a4"]),cab=fal(["cabp_c","cabp_m","cabp_a"]),cabf=fal(["cabf_c","cabf_m","cabf_a"]);
-  const L=[];
-  L.push(camina.length?`🚶 Para caminar faltan ${camina.length} de los 4 pasos de perfil con boca cerrada.`:"✅ Camina de perfil.");
-  L.push(habla.length?`🗣 Para hablar caminando faltan ${habla.length} de los 4 pasos con boca abierta.`:"✅ Habla mientras camina (boca abierta en los 4 pasos).");
-  L.push(!cab.length||!cabf.length?"✅ Primer plano: la cabeza abre y cierra la boca con las voces.":`🎥 Para el primer plano falta la cabeza (de perfil o de frente) con boca cerrada, a medias y abierta.`);
-  return L.map(t=>`<div>${t}</div>`).join("");}
+function estado(L,tiene){
+  const fal=g=>L.filter(c=>c.g===g&&!tiene(c.id)),n=g=>L.filter(c=>c.g===g).length;
+  const camina=fal("wc"),habla=fal("wa"),cab=["cabp_c","cabp_m","cabp_a"].filter(i=>!tiene(i)),cabf=["cabf_c","cabf_m","cabf_a"].filter(i=>!tiene(i));
+  const L2=[];
+  L2.push(camina.length?`🚶 Para caminar faltan ${camina.length} de los ${n("wc")} pasos de perfil con boca cerrada.`:"✅ Camina de perfil.");
+  L2.push(habla.length?`🗣 Para hablar caminando faltan ${habla.length} de los ${n("wa")} pasos con boca abierta.`:"✅ Habla mientras camina (boca abierta en todos los pasos).");
+  L2.push(!cab.length||!cabf.length?"✅ Primer plano: la cabeza abre y cierra la boca con las voces.":`🎥 Para el primer plano falta la cabeza (de perfil o de frente) con boca cerrada, a medias y abierta.`);
+  return L2.map(t=>`<div>${t}</div>`).join("");}
 function ver(id){
   const ap=AP();if(!ap)return;const e=ap.especie(id);const f=ficha(id);
   if(!e&&!f){say("No encontré ese personaje.");return;}
   const propio=!!f,nom=(f&&f.n)||(e&&e.n)||"Personaje";
-  let nivel=propio?(f.nivel||16):24;
-  const tiene=propio?(i=>!!f.imgs[i]):(i=>{const c=ap.CASILLAS.find(x=>x.id===i);return !!(c&&e&&ap.url(id,c.ark));});
+  let nivel=propio?(f.nivel||36):24;
+  const tiene=propio?(i=>!!f.imgs[i]):(i=>{const c=ap.CASILLAS.find(x=>x.id===i);return !!(c&&c.ark&&e&&ap.url(id,c.ark));});
   const urlDe=c=>propio?f.imgs[c.id]:ap.url(id,c.ark);
   function pinta(){
-    const L=ap.CASILLAS.filter(c=>c.nivel<=nivel),hechas=L.filter(c=>tiene(c.id)).length,extra=propio?ap.CASILLAS.filter(c=>c.nivel>nivel&&tiene(c.id)).length:0;
+    const L=ap.casillasDe(nivel),hechas=L.filter(c=>tiene(c.id)).length,extra=propio?ap.CASILLAS.filter(c=>!L.includes(c)&&tiene(c.id)).length:0,grupos=[...new Set(L.map(c=>c.g))];
     const d=ventana(`<h2>🦕 ${esc(nom)} · poses <button class="ppX" style="float:right">✕</button></h2>
      <div class="pp-est"><b>${hechas} de ${L.length}</b> poses (juego ${nivelN(nivel)})${extra?` · y ${extra} más`:""}. ${propio?"Pulsa una casilla vacía para cargar su dibujo (PNG, WEBP, JPG o SVG).":"Este personaje ya viene con sus dibujos."}</div>
-     <div class="pp-est" style="opacity:.9">${estado(f,tiene)}</div>
+     <div class="pp-est" style="opacity:.9">${estado(L,tiene)}</div>
      ${propio?`<div class="pp-t"><span style="font-size:12px;opacity:.8">Casillas:</span><select class="ppNv">${NIVELES.map(([n,t])=>`<option value="${n}" ${n===nivel?"selected":""}>${esc(t)}</option>`).join("")}</select>
        <button class="ppVarios" title="Elige varios dibujos de una vez: llenan las casillas vacías en orden">📂 Cargar varios…</button>
        <button class="ppSvg" title="Crea o importa un dibujo SVG / PSD; después cárgalo en su casilla">✏ Creador SVG / PSD</button>
        <button class="ppIA" title="Sube la resolución ×4 de un dibujo (Real-ESRGAN) o pásalo a vector; después carga el mejorado en su casilla">🔎 Mejorar calidad</button>
        <button class="ppRen">Renombrar</button><button class="ppDel">🗑 Borrar personaje</button></div>`:""}
-     ${[[8,"Mínimo: caminar y hablar de perfil"],[16,"Recomendado: de frente y cabezas para el primer plano"],[24,"Completo: los otros ángulos"]].filter(([n])=>n<=nivel).map(([n,t])=>`<div class="pp-sec">${t}</div><div class="pp-g" data-n="${n}"></div>`).join("")}
+     ${grupos.map(g=>`<div class="pp-sec">${esc(L.find(c=>c.g===g).gn)} · ${L.filter(c=>c.g===g).length}</div><div class="pp-g" data-g="${g}"></div>`).join("")}
      <div style="margin-top:10px;display:flex;gap:8px"><button class="pri ppPon">Poner en la escena</button><button class="ppCer">Cerrar</button></div>`);
-    for(const c of L){const g=d.querySelector(`.pp-g[data-n="${c.nivel}"]`),ok=tiene(c.id);
+    for(const c of L){const g=d.querySelector(`.pp-g[data-g="${c.g}"]`),ok=tiene(c.id);
       const k=document.createElement("div");k.className="pp-c "+(ok?"ok":"falta");k.dataset.casilla=c.id;
       k.innerHTML=`${ok?`<img class="pp-im" src="${esc(urlDe(c))}" alt="">`:`<div class="pp-im">${propio?"＋ Cargar dibujo":"Falta"}</div>`}<b>${ok?"✔":"○"} ${esc(c.n)}</b>
         ${propio?`<div class="pp-b"><button class="ppCar">📂 ${ok?"Cambiar":"Cargar"}</button>${ok?`<button class="ppQ" title="Vaciar la casilla">🗑</button>`:""}</div>`:""}`;

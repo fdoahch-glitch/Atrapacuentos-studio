@@ -19,6 +19,7 @@ async def main():
     # crear desde «Creación de personajes»
     await pg.evaluate("HubPersonajes.abrir()");await pg.click("#hubDlg .hub-c:has-text('Crear un personaje nuevo')")
     await pg.click("#hubDlg .hub-c:has-text('Personaje por poses')");await pg.fill("#ppDlg .ppN","Gonkoken")
+    print("36 viene marcado:",await pg.is_checked("#ppDlg input[name=ppNiv][value='36']"))
     await pg.check("#ppDlg input[name=ppNiv][value='16']");await pg.click("#ppDlg .ppGo");await pg.wait_for_timeout(800)
     nombres=await pg.eval_on_selector_all("#ppDlg .pp-c b","e=>e.map(x=>x.textContent.slice(2))");print("casillas:",len(nombres),nombres[:3])
     print("16 casillas con nombre:",len(nombres)==16 and "Perfil · paso 1 · boca cerrada" in nombres and "Cabeza de perfil · boca a medias" in nombres)
@@ -33,6 +34,10 @@ async def main():
     for k in ["cabp_c","cabp_m","cabp_a"]:
       async with pg.expect_file_chooser() as fc:await pg.click(f"#ppDlg .pp-c[data-casilla='{k}'] .ppCar")
       await (await fc.value).set_files(os.path.join(T,k+".png"));await pg.wait_for_function(f"!!PosesPJ._lista()[0].imgs.{k}",timeout=20000);await pg.wait_for_timeout(300)
+    # cambiar a 36: aparecen las 36 casillas con nombre y los dibujos ya cargados siguen
+    await pg.select_option("#ppDlg .ppNv","36");await pg.wait_for_timeout(600)
+    n36=await pg.eval_on_selector_all("#ppDlg .pp-c b","e=>e.map(x=>x.textContent.slice(2))");sec=await pg.eval_on_selector_all("#ppDlg .pp-sec","e=>e.map(x=>x.textContent)")
+    print("36 casillas:",len(n36)==36 and len(set(n36))==36,"Perfil · paso 8 · boca abierta" in n36,"Perfil quieto · boca a medias" in n36,"Cabeza de perfil · ojos cerrados" in n36);print("grupos:",sec)
     est=await pg.inner_text("#ppDlg .pp-est");print("estado:",est.replace("\n"," "))
     f=await pg.evaluate("(()=>{const f=PosesPJ._lista()[0];return {id:f.id,n:Object.keys(f.imgs).length,ok:Object.keys(f.imgs).sort().join(',')}})()");print("casillas llenas:",f["n"])
     print("perfil abierta en su casilla:",await pg.evaluate("PosesPJ._lista()[0].imgs.perfil_a3.startsWith('data:image/')"))
@@ -64,6 +69,14 @@ async def main():
     # el Arackar también: en primer plano muestra la cabeza
     await pg.evaluate("Serie.addPoses('arackar')");a=await pg.evaluate("(()=>{const i=Serie.curItem();i.giro=0;return [ActorPoses.elegir(i,0,0,0,false,1).id,ActorPoses.elegir(i,0,.9,0,false,1.8).id]})()")
     print("Arackar plano general / primer plano hablando:",a,a==["p09","p16"])
+    # juego de 36: caminata de 8 cuadros y perfil quieto con boca a medias
+    q=await pg.evaluate("""(async()=>{const imgs={};for(const c of ActorPoses.casillasDe(36))imgs[c.id]='assets/arackar/w/'+(c.ark||'p09')+'.webp';
+      ActorPoses.registrarFicha({id:'pj_prueba36',n:'Prueba36',imgs});const i={esp:'pj_prueba36',giro:0,vista:'perfil'};
+      for(const c of ActorPoses.casillasDe(36))ActorPoses.elegir(Object.assign({},i,{vista:c.v}),0,0,0,false);
+      ActorPoses.elegir(i,1,.9,0,false);ActorPoses.elegir(i,0,.2,0,false);ActorPoses.elegir(i,0,.9,0,false);await new Promise(r=>setTimeout(r,2500));
+      const pasos=new Set();for(let t=0;t<1;t+=.05)pasos.add(ActorPoses.elegir(i,1,0,t,false).id);
+      return {pasos:pasos.size,quieto:[0,.2,.9].map(lv=>ActorPoses.elegir(i,0,lv,0,false).id)}})()""")
+    print("36: caminata de 8 cuadros:",q["pasos"]==8,"| quieto cerrada/media/abierta:",q["quieto"],q["quieto"]==["qp_c","qp_m","qp_a"])
     # se queda guardado al volver a abrir el programa
     await pg.reload();await pg.wait_for_function("window.__serieReady",timeout=60000);await pg.wait_for_timeout(1500)
     print("sigue guardado al reabrir:",await pg.evaluate("PosesPJ._lista().some(f=>f.n==='Gonkoken'&&Object.keys(f.imgs).length===11)"))
