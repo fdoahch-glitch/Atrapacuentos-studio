@@ -1,0 +1,45 @@
+# Dibuja poses de personajes con IA (FLUX.2 klein 4B en Cloudflare Workers AI, capa gratis).
+# Corre solo cuando cambia herramientas/ia_personajes/pedido.json, o a mano desde la pestaña «Actions».
+# No toca los dibujos del programa: deja los resultados en herramientas/ia_personajes/resultados/ para revisarlos.
+# Necesita los secretos CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_API_TOKEN (ver herramientas/ia_personajes/LEEME.md).
+name: Dibujar poses con IA
+on:
+  push:
+    paths: ["herramientas/ia_personajes/pedido.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ia-personajes-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  dibujar:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy scipy requests
+      - name: Pedir los dibujos a la IA
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 -I herramientas/ia_personajes/generar.py herramientas/ia_personajes/pedido.json
+      - name: Guardar los resultados en la misma rama
+        if: always()
+        run: |
+          git config user.name "ia-personajes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add herramientas/ia_personajes/resultados || true
+          if git diff --cached --quiet; then echo "Nada nuevo que guardar"; exit 0; fi
+          git commit -m "Dibujos de IA: resultados del pedido"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dibujos-ia
+          path: herramientas/ia_personajes/resultados
+          if-no-files-found: ignore

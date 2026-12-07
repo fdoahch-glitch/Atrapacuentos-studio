@@ -1,0 +1,26 @@
+{
+  "gonkoken": {
+    "carpeta": "web/assets/gonkoken/w",
+    "modelo": ["perfil_c1", "perfil_c4"],
+    "descripcion": "a cute small quadruped dinosaur, sky blue body with darker blue stripes on the back and tail, lighter blue belly, a row of small rounded dark blue spikes along the back, pink cheeks, big friendly eyes, facing left",
+    "extra": "The body must be the same sky blue as the reference images, never gray.",
+    "grupos": {
+      "prueba": ["perfil_a1"],
+      "grises": ["perfil_a1","perfil_a2","perfil_a3","perfil_a4","perfil_a5","perfil_a6","perfil_a7","perfil_a8",
+                 "qp_c","qp_m","qp_a","qp_o","cabp_c","cabp_m","cabp_a","cabp_o","cabf_c","cabf_m","cabf_a","cabf_o",
+                 "frente_c","frente_w1","frente_w2","tq_c","tq_a","tqe","espalda","arriba"]
+    }
+  },
+  "arackar": {
+    "carpeta": "web/assets/arackar/w",
+    "modelo": ["p03", "p09"],
+    "descripcion": "a cute long-necked sauropod dinosaur, light gray body with orange-brown stripes on the back, neck and tail, pale gray belly, big friendly eyes, facing left",
+    "alias": {"po08":"perfil_a1","po09":"perfil_a2","po10":"perfil_a3","po11":"perfil_a4",
+              "p14":"cabp_c","p15":"cabp_m","p16":"cabp_a","p17":"cabf_c","p18":"cabf_m","p19":"cabf_a","p20":"cabf_o"},
+    "grupos": {
+      "prueba": ["po09"],
+      "boca_abierta_caminando": ["po08","po09","po10","po11"],
+      "cabezas": ["p14","p15","p16","p17","p18","p19","p20"]
+    }
+  }
+}
