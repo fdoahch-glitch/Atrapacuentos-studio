@@ -21,7 +21,7 @@ const BASE_HUM=Object.assign({},A.HUM_BASE,{piel:"#f3c9a0",pelo:"#6b4528",camisa
 const OPC={
   forma:[["redonda","Redonda"],["ovalada","Ovalada"],["cuadrada","Cuadrada"],["corazon","Corazón"]],
   pelo:[["corto","Corto"],["largo","Largo"],["coletas","Coletas"],["puntas","Puntas"],["rizado","Rizado"],["mono","Moño"],["flequillo","Flequillo"],["calvo","Sin pelo"]],
-  especies:[["","La misma"],["vaca","Vaca"],["caballo","Caballo"],["cerdo","Cerdo"],["oveja","Oveja"],["cabra","Cabra"],["sauro","Cuello largo (Aracar)"],["trice","Triceratops"],["stego","Estegosaurio"],["diplo","Diplodocus"],["anqui","Anquilosaurio"],["lagarto","Lagarto"],["cocodrilo","Cocodrilo"],["iguana","Iguana"]],
+  especies:[["","La misma"],["vaca","Vaca"],["caballo","Caballo"],["cerdo","Cerdo"],["oveja","Oveja"],["cabra","Cabra"],["sauro","Cuello largo"],["trice","Triceratops"],["stego","Estegosaurio"],["diplo","Diplodocus"],["anqui","Anquilosaurio"],["lagarto","Lagarto"],["cocodrilo","Cocodrilo"],["iguana","Iguana"]],
   hocico:[["corto","Corto"],["medio","Medio"],["largo","Largo"],["redondo","Redondo"]],
   hocico2:[["corto","Corto"],["medio","Medio"],["largo","Largo"]],
   orejas:[["ninguna","Sin orejas"],["puntiagudas","Puntiagudas"],["caidas","Caídas"],["redondas","Redondas"]],

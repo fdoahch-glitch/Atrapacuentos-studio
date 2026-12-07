@@ -378,15 +378,5 @@
   "lic": "Propio · libro Huellas",
   "ry": 0,
   "boca": false
- },
- {
-  "id": "m3d_hu_arackar",
-  "n": "Arackar",
-  "cat": "Chilenos",
-  "url": "assets/huellas/arackar.glb",
-  "anim": "Walk",
-  "lic": "Propio · libro Huellas",
-  "ry": -90,
-  "boca": false
  }
 ]
