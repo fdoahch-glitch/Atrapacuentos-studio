@@ -183,6 +183,17 @@ async fn paquetes_onnx(s: State<'_, Estado>, app: AppHandle, request: Request<'_
     let r = tauri::async_runtime::spawn_blocking(move || atrapa_core::onnx_gen::ejecutar(&modelo, &lib, entradas).map_err(|x| x.to_string())).await.map_err(e)??;
     Ok(Response::new(atrapa_core::onnx_gen::escribir_salidas(&r)))
 }
+/// Voces de IA que trae el equipo (Windows: OneCore y SAPI; Linux: espeak-ng). Sin internet ni cuenta.
+#[tauri::command]
+async fn voz_lista() -> R<Vec<atrapa_core::voz::Voz>> {
+    tauri::async_runtime::spawn_blocking(atrapa_core::voz::voces).await.map_err(e)
+}
+/// Convierte un texto en voz (WAV) con la voz elegida.
+#[tauri::command]
+async fn voz_sintetizar(texto: String, voz: String) -> R<Response> {
+    let b = tauri::async_runtime::spawn_blocking(move || atrapa_core::voz::sintetizar(&texto, &voz).map_err(|x| x.to_string())).await.map_err(e)??;
+    Ok(Response::new(b))
+}
 /// Entrega los bytes de un modelo ya descargado (los usa la interfaz con onnxruntime-web).
 #[tauri::command]
 async fn paquetes_leer(app: AppHandle, id: String, archivo: String) -> R<Response> {
@@ -354,7 +365,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_leer, paquetes_onnx, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release])
+        .invoke_handler(tauri::generate_handler![sistema, elegir_guardar_video, guardar_audio, exportar_iniciar, exportar_cuadro, exportar_terminar, exportar_cancelar, mostrar_en_carpeta, guardar_proyecto, abrir_proyecto, relieve_modelo_archivo, relieve_estimar, autoguardar, autoguardado_versiones, autoguardado_leer, autoguardado_recuperar, version_app, buscar_actualizacion, instalar_actualizacion, abrir_enlace, guardar_texto, ia_lista, ia_instalar, ia_borrar, ia_elegir_imagen, ia_mejorar, ia_vectorizar, paquetes_lista, paquetes_leer, paquetes_onnx, paquetes_descargar, paquetes_elegir_archivo, paquetes_agregar, paquetes_exportar, paquetes_importar, paquetes_desde_release, voz_lista, voz_sintetizar])
         .build(tauri::generate_context!())
         .expect("no se pudo abrir Atrapacuentos Studio")
         .run(|app, ev| {
