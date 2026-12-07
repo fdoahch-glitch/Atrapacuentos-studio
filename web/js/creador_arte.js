@@ -100,7 +100,8 @@ const ER={
   anqui:{hr:36,sn:28,snAlto:.8,placas:1,maza:1,pata:1.25,crestaH:1.2},
   lagarto:{hr:27,sn:46,snAlto:.8,dedos:1,pata:.8},
   cocodrilo:{hr:30,sn:122,snAlto:.62,placas:1,dientes:1,ojosAlto:1,pata:.9},
-  iguana:{hr:32,sn:28,snAlto:.8,crestaH:2.2,papada:1,mejilla:1,dedos:1,pata:.8}
+  iguana:{hr:32,sn:28,snAlto:.8,crestaH:2.2,papada:1,mejilla:1,dedos:1,pata:.8},
+  tortuga:{hr:30,sn:16,snAlto:.85,caparazon:1,pata:1.25,cuelloL:6,cuelloLX:10,cuelloG:.85}
 };
 /* partes intercambiables entre especies: la cabeza y el cuello, las patas y la cola pueden venir de otra especie (pal.parte_cabeza / parte_patas / parte_cola) */
 const GRUPOS_ESP={
@@ -205,6 +206,15 @@ function cuadrupedo(P,reptil){
     g.fillStyle=P.c2;g.beginPath();g.ellipse(bx,by+ry*.38,rx*.86,ry*.52,0,0,Math.PI);g.fill();}
     if(E.placasG){for(let i=0;i<7;i++){const x=bx-rx*.72+i*rx*.24,h=44+(i<4?i*9:(6-i)*10);g.fillStyle=P.c3;g.beginPath();g.moveTo(x-17,by-ry+6);g.lineTo(x-3,by-ry-h);g.lineTo(x+17,by-ry+6);g.closePath();g.fill();g.fillStyle=shade(P.c3,.18);g.beginPath();g.moveTo(x-6,by-ry+6);g.lineTo(x-1,by-ry-h*.7);g.lineTo(x+8,by-ry+6);g.closePath();g.fill();}}
     if(E.placas){g.fillStyle=shade(P.c1,-.16);for(let i=0;i<8;i++)for(let j=0;j<2;j++)rr(g,bx-rx*.85+i*rx*.22,by-ry*.78+j*ry*.38,rx*.17,ry*.28,5),g.fill();}
+    if(E.caparazon){ /* caparazón de tortuga: cúpula con placas y borde claro, encima del cuerpo */
+      const cx=bx-rx*.04,top=by-ry*2.15,base=by+ry*.42,ax=rx*1.06;
+      g.fillStyle=P.c2;g.beginPath();g.ellipse(cx,base-4,ax*1.02,ry*.34,0,0,TAU);g.fill();
+      g.fillStyle=P.c3;g.beginPath();g.moveTo(cx-ax,base);g.bezierCurveTo(cx-ax,top+ry*.25,cx-ax*.45,top,cx,top);g.bezierCurveTo(cx+ax*.45,top,cx+ax,top+ry*.25,cx+ax,base);g.closePath();g.fill();
+      g.save();g.clip();g.strokeStyle=shade(P.c3,-.32);g.lineWidth=4;g.fillStyle=shade(P.c3,.14);
+      const filas=[[top+ry*.62,3,.3],[top+ry*1.55,4,.27]];
+      for(const [yy,n,rw] of filas)for(let i=0;i<n;i++){const x=cx-ax*.72+i*ax*1.44/(n-1),w=ax*rw,h=ry*.5;g.beginPath();for(let k=0;k<6;k++){const an=k/6*TAU;g.lineTo(x+Math.cos(an)*w,yy+Math.sin(an)*h);}g.closePath();g.fill();g.stroke();}
+      g.restore();
+      g.strokeStyle=shade(P.c3,-.38);g.lineWidth=5;g.beginPath();g.moveTo(cx-ax,base);g.lineTo(cx+ax,base);g.stroke();}
     if(reptil&&P.cresta!=="ninguna"){g.fillStyle=P.c3;const n=Math.round(9*kL);for(let i=0;i<n;i++){const x=bx-rx+14+i*(2*rx-28)/(n-1),h=(P.cresta==="cuernos"?22:15+Math.sin(i*1.3)*4)*(E.crestaH||1);g.beginPath();g.moveTo(x-9,by-ry+3);g.lineTo(x,by-ry-h);g.lineTo(x+9,by-ry+3);g.closePath();g.fill();}}
   },{rol:"cuerpo"});
   for(const [nom,hx,ph,lejos,bend] of patas.slice(2)){const d=pataDraw(hx,lejos,nom.startsWith("del"));

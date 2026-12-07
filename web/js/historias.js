@@ -1,6 +1,6 @@
 /* Asistente de proyecto: 10 cuentos clásicos de dominio público, ya armados con fondos, personajes y narración.
-   Todo es editable. Los personajes de animales son figuras de piezas pintadas con otros colores: se pueden
-   cambiar en «Personajes» o reemplazar por un dibujo propio desde el Taller. */
+   Todo es editable. Los animales (cerditos, lobo, osos, patos, liebre, tortuga, gato, león, ratón, burro, perro, gallo) son los del
+   catálogo por código; las personas, la hormiga y la cigarra son figuras de piezas. Todos se pueden cambiar en 🧬 Creador o en «Personajes». */
 (function(){
 "use strict";
 const rid=()=>Math.random().toString(36).slice(2,7)+Date.now().toString(36).slice(-3);
@@ -39,6 +39,34 @@ const CHAR={
  gallo:["Gallo","nina",P("#f1d6b0","#d83a2a","#e8a02a","#c8501a","corto")],
  cazador:["Cazador","abuelo",P("#e0b088","#3a2a1a","#5a6a3a","#3a3a2a","corto","#5a6a3a")]
 };
+/* animales de los cuentos: usan el animal de verdad del catálogo (con esqueleto, patas, cola y boca que habla).
+   clave -> [id del catálogo, cambios de color o forma, tamaño relativo]. Los que no están aquí (o si falta el catálogo) usan la figura de piezas de arriba. */
+const ANIMAL={
+ cerdo1:["cerdo",{c1:"#f8c4d0",c3:"#ec9cb2"},.85],
+ cerdo2:["cerdo",{c1:"#e9a2b4",c3:"#d27894"},.95],
+ cerdo3:["cerdo",{c1:"#f2a9bc",c3:"#c9607e"},1.05],
+ lobo:["lobo",null,1.1],
+ patito:["pato",{c1:"#b9b4a8",c2:"#d8d4ca",c3:"#8a857a"},1],
+ cisne:["cisne",null,1],
+ pata:["pato",null,1],
+ liebre:["conejo",{c1:"#b98a5a",c2:"#ecd8b6",c3:"#7a5634",patas:.95,cuerpo_largo:.85},1.35],
+ tortuga:["tortuga",null,1],
+ oso:["oso",null,1],
+ osa:["oso",{c1:"#9a6a3e",c2:"#c9986a"},.88],
+ osito:["osito",null,1],
+ gato:["gato",null,1.5],
+ leon:["leon",null,1],
+ raton:["raton",null,1],
+ burro:["burro",null,1],
+ perro:["perro",null,1],
+ gallo:["gallo",null,1.1]
+};
+/* datos del actor de una clave: animal del catálogo o figura humana */
+function actorDe(key,esc){
+  const c=CHAR[key],a=ANIMAL[key],m=a&&window.Catalogo&&Catalogo.porId(a[0]);
+  if(m)return {ref:"cr:"+m.tipo,ficha:{nombre:c[0]},pal:Object.assign(JSON.parse(JSON.stringify(m.pal)),a[1]||{}),s:+(m.s*a[2]*1.45*esc).toFixed(3)};
+  return {ref:"hum:"+c[1],ficha:{nombre:c[0]},pal:Object.assign({},c[2]),s:1.45*esc};
+}
 /* escena: n=nombre, f=fondo, hora, ef=efecto, deco=[[ref,x(0-1),y,escala,profundidad,mov]], act=[[clave,x(0-1),{flip,hasta(0-1)}]], lin=[[quien|null,texto]] */
 const D=(ref,x,y,s,d,mov)=>[ref,x,y,s||1,d==null?50:d,mov||""];
 const HIST=[
@@ -145,7 +173,7 @@ function crear(id,lienzo,nombre,estilo){
     for(const [ref,fx,y,s,d,mov] of e.deco||[])sc.items.push({uid:"i"+rid(),kind:"deco",ref,x:X(fx,w),y,s:s*(w<1000?.8:1),d,mov});
     const uids={};
     for(const [key,fx,o0] of e.act||[]){
-      const c=CHAR[key],o=o0||{};const it={uid:"i"+rid(),kind:"actor",ref:"hum:"+c[1],ficha:{nombre:c[0]},pal:Object.assign({},c[2]),x:X(fx,w),y:650,s:1.45*esc,d:60,flip:o.flip?1:0,paso:1};
+      const o=o0||{},ad=actorDe(key,esc);const it={uid:"i"+rid(),kind:"actor",ref:ad.ref,ficha:ad.ficha,pal:ad.pal,x:X(fx,w),y:650,s:ad.s,d:60,flip:o.flip?1:0,paso:1};
       if(o.hasta!=null){it.go={x1:X(o.hasta,w),y1:650,t0:.6,t1:7};}
       uids[key]=it.uid;sc.items.push(it);}
     let t=.8;
@@ -158,5 +186,5 @@ function crear(id,lienzo,nombre,estilo){
   /* los personajes de animales quedan en el proyecto con su nombre para el estudio de grabación */
   return P;
 }
-window.Historias={LISTA:HIST.map(h=>({id:h.id,n:h.n,d:h.d,escenas:h.e.length})),crear,CHAR};
+window.Historias={LISTA:HIST.map(h=>({id:h.id,n:h.n,d:h.d,escenas:h.e.length})),crear,CHAR,ANIMAL};
 })();

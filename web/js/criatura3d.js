@@ -52,6 +52,8 @@ function construir(B,scene,tipo,pal){
     esf(holder,bx,by,0,2*rx,2*ry,2*rz,C1);esf(holder,bx,by-ry*.42,0,2*rx*.86,ry,2*rz*.9,C2);
     if(E.lana)for(let i=0;i<26;i++){const a=i*2.4,b=Math.acos(1-2*((i*.618)%1));esf(holder,bx+Math.cos(a)*Math.sin(b)*rx*.85,by+Math.cos(b)*ry*.8,Math.sin(a)*Math.sin(b)*rz*.85,ry*.9,ry*.9,ry*.9,C1);}
     if(E.joroba)esf(holder,bx+rx*.38,by+ry*.85,0,rx*.7,ry*.9,rz*1.4,C1);
+    if(E.caparazon){esf(holder,bx-rx*.04,by+ry*.55,0,2*rx*1.08,2*ry*1.7,2*rz*1.12,C3);esf(holder,bx-rx*.04,by-ry*.05,0,2*rx*1.12,ry*.5,2*rz*1.16,C2);
+      for(let i=0;i<5;i++){const a=-1+i*.5;esf(holder,bx-rx*.04+Math.sin(a)*rx*.62,by+ry*.55+Math.cos(a)*ry*1.42,0,rx*.5,ry*.32,rz*.9,sh(C3,.14));}}
     if(E.cerdas)for(let i=0;i<12;i++)cono(holder,V(bx-rx*.8+i*rx*.14,by+ry*.95,0),V(bx-rx*.8+i*rx*.14+4,by+ry*.95+26,0),5,C3,0);
     if(E.ubre){esf(holder,bx-rx*.46,by-ry*.95,0,rx*.4,ry*.5,rz*.8,"#f2b8b0");}
     /* patrón */
