@@ -42,6 +42,7 @@ function inicio(c){
 /* ---------- 1. crear ---------- */
 function crear(c){
   c.innerHTML=`<p class="hub-mig">¿Cómo quieres crearlo?</p>`;const g=$("div","hub-g");
+  g.appendChild(tarjeta("🦕","Personaje por poses (dibujos)","Le pones nombre y aparecen las 36 casillas con el nombre de cada pose (caminata, boca cerrada y abierta, cabeza…). Cargas tus dibujos y camina y habla.",()=>{cerrar();window.PosesPJ&&PosesPJ.crear();}));
   g.appendChild(tarjeta("🧬","Personaje procedural","Eliges el tipo (dinosaurio, animal…) y la cabeza. Nace con esqueleto: camina, habla, salta.",()=>ir(tipo)));
   g.appendChild(tarjeta("🖼","Desde una imagen","Subes tu dibujo y el programa lo convierte: malla, piezas o procedural ajustado.",()=>ir(desdeImagen)));
   g.appendChild(tarjeta("✏️","Dibujarlo","Dibujo cuadro a cuadro (esta parte la dejamos como está por ahora).",()=>{cerrar();irARail("Dibujo");}));
