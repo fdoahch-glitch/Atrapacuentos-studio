@@ -14,6 +14,9 @@ const S=()=>window.Studio;
 const SUBDEF={on:true,burn:true,pos:"abajo",off:0,size:6,font:"redondo",bold:true,italic:false,upper:false,col:"#ffffff",hi:"#ffd23f",hiMode:"color",outline:true,outCol:"#000000",outW:14,shadow:false,bg:true,bgCol:"#000000",bgOp:50,maxW:86,sepLine:1.3};
 function sub(){const p=S().proj;p.sub=Object.assign({},SUBDEF,p.sub||{});return p.sub;}
 const lines=w=>w.lineas||(w.lineas=[]);
+/* cada línea puede tener dos voces: la grabada (AUD[id]) y la de IA (AUD["ia:"+id]); «modo» dice cuál suena */
+const IAK=id=>"ia:"+id;
+function vozDe(ln){if(!ln)return null;const h=AUD[ln.id];if(ln.sfx)return h;const g=AUD[IAK(ln.id)];return ln.modo==="ia"?(g||h):(h||g);}
 
 /* ---------- guardado de voces (IndexedDB, para que no se pierdan al recargar) ---------- */
 function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open("atr2_aud",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}});}
@@ -49,21 +52,22 @@ async function attach(ln,blob){
   const end=ln.t0+au.dur+.3;if(end>(w.dur||6)){w.dur=Math.min(120,Math.ceil(end));}
   S().changed();
 }
-function dump(){const o={};const P=S()&&S().proj;if(!P)return o;if(AUD[MK]&&P.musica)o[MK]=AUD[MK].data;for(const w of P.mundos)for(const l of lines(w))if(AUD[l.id])o[l.id]=AUD[l.id].data;return Object.keys(o).length?o:undefined;}
+function dump(){const o={};const P=S()&&S().proj;if(!P)return o;if(AUD[MK]&&P.musica)o[MK]=AUD[MK].data;for(const w of P.mundos)for(const l of lines(w)){if(AUD[l.id])o[l.id]=AUD[l.id].data;if(AUD[IAK(l.id)])o[IAK(l.id)]=AUD[IAK(l.id)].data;}return Object.keys(o).length?o:undefined;}
 async function load(map){if(!map)return;for(const id in map){try{await setAudio(id,map[id]);idbPut(id,map[id]);}catch(e){}}}
 async function restore(){
   if(!AUD[MK]&&S().proj.musica){const d=await idbGet(MK);if(d){try{await setAudio(MK,d);}catch(e){}}}
   for(const w of S().proj.mundos)for(const l of lines(w)){
+    if(l.ia&&!AUD[IAK(l.id)]){const g=await idbGet(IAK(l.id));if(g){try{await setAudio(IAK(l.id),g);}catch(e){}}}
     if(AUD[l.id]||!l.voz)continue;const d=await idbGet(l.id);if(d){try{await setAudio(l.id,d);}catch(e){}}
   }
 }
 
 /* ---------- tiempos de cada palabra ---------- */
 function words(ln){
-  const au=AUD[ln.id],ws=(ln.txt||"").trim().split(/\s+/).filter(Boolean);
-  const key=ln.txt+"|"+ln.t0+"|"+(au?au.vs+"|"+au.ve:"x")+"|"+(ln.wt?ln.wt.length+":"+ln.wt[0][1]:"");
+  const au=vozDe(ln),ws=(ln.txt||"").trim().split(/\s+/).filter(Boolean);
+  const key=ln.txt+"|"+ln.t0+"|"+(au?au.vs+"|"+au.ve+"|"+au.dur:"x")+"|"+(ln.wt?ln.wt.length+":"+ln.wt[0][1]:"");
   if(ln._wk===key)return ln._w;
-  if(ln.wt&&ln.wt.length&&ws.length){/* tiempos reales de cada palabra (Whisper): cada palabra del texto toma el tramo que le toca */
+  if(ln.wt&&ln.wt.length&&ws.length&&au===AUD[ln.id]){/* tiempos reales de cada palabra (Whisper): cada palabra del texto toma el tramo que le toca */
     const n=ln.wt.length,m=ws.length;
     ln._w=ws.map((w,i)=>{const a=ln.wt[Math.min(n-1,Math.floor(i*n/m))],b=ln.wt[Math.max(0,Math.min(n-1,Math.ceil((i+1)*n/m)-1))];return {w,t0:ln.t0+a[1],t1:ln.t0+Math.max(b[2],a[1]+.05)};});
     ln._wk=key;ln._s=ln._w[0].t0;ln._e=ln._w[ln._w.length-1].t1;return ln._w;}
@@ -87,7 +91,7 @@ function musicBegin(w,from){
   }
   /* la música baja un poco mientras alguien habla */
   const gp=mus.g.gain,now=a.currentTime,ov=o.vol*(w.musVol==null?1:w.musVol);gp.cancelScheduledValues(now);gp.setValueAtTime(ov,now);
-  if(o.duck)for(const ln of lines(w)){if(ln.sfx||(!AUD[ln.id]&&!ln.txt))continue;words(ln);const s0=now+ln._s-from,e0=now+ln._e-from;
+  if(o.duck)for(const ln of lines(w)){if(ln.sfx||(!vozDe(ln)&&!ln.txt))continue;words(ln);const s0=now+ln._s-from,e0=now+ln._e-from;
     if(e0<=now)continue;gp.linearRampToValueAtTime(ov,Math.max(now,s0-.25));gp.linearRampToValueAtTime(ov*.3,Math.max(now,s0));gp.setValueAtTime(ov*.3,Math.max(now,e0));gp.linearRampToValueAtTime(ov,e0+.4);}
 }
 /* ---- estéreo y eco (reverberación) por línea ---- */
@@ -105,16 +109,22 @@ function bindMix(d,ln){const p=d.querySelector(".pan"),pv=d.querySelector(".pv")
   k.onchange=()=>{ln.rvk=k.value||undefined;m.disabled=!k.value;S().changed();};m.oninput=()=>{ln.rvm=+m.value/100;S().changed();};}
 
 let recId=null;
+const guia=()=>{try{return localStorage.atr_guia_ia!=="0";}catch(e){return true;}};
 function begin(w,live,from){
   from=from||0;stopSrc();cur=w;state=null;if(!live)return;
   musicBegin(w,from);
   const a=ac();if(a.state==="suspended")a.resume();
-  for(const ln of lines(w)){const au=AUD[ln.id];if(!au||ln.id===recId)continue;
+  if(window.Voces&&!window.__RENDER)Voces.enVivo(w,from);
+  for(const ln of lines(w)){
+    if(ln.id===recId){/* mientras se graba esta línea: su voz IA suena bajito como guía (mejor con audífonos) */
+      const g=AUD[IAK(ln.id)];if(!g||!guia())continue;const dt=Math.max(0,ln.t0)-from,off=dt<0?-dt:0;if(off>=g.buf.duration-.02)continue;
+      const s=a.createBufferSource(),gn=a.createGain();gn.gain.value=.55;s.buffer=g.buf;s.connect(gn);gn.connect(a.destination);s.start(a.currentTime+Math.max(0,dt),off);srcs.push(s);continue;}
+    const au=vozDe(ln);if(!au)continue;
     const dt=Math.max(0,ln.t0)-from,off=dt<0?-dt:0;if(off>=au.buf.duration-.02)continue;
     srcs.push(voiceNode(a,ln,au.buf,a.destination,a.currentTime+Math.max(0,dt),off));}
 }
 function stop(){
-  stopSrc();musicStop();state=null;cur=null;
+  stopSrc();if(window.Voces)Voces.parar();musicStop();state=null;cur=null;
   if(S()&&S().placed)for(const i of S().placed)i.dubLv=null;
   clearSub();
 }
@@ -152,7 +162,7 @@ function tick(t,w){
   for(const ln of lines(w)){if(ln.sfx||(!ln.txt&&!AUD[ln.id]))continue;words(ln);if(t>=ln._s-.05&&t<=ln._e+.5){act=ln;}}
   for(const i of S().placed){i.dubLv=null;i.dubVis=0;i.dubExpr="";}
   if(act){
-    const au=AUD[act.id],ws=words(act);let idx=-1;
+    const au=vozDe(act),ws=words(act);let idx=-1;
     for(let k=0;k<ws.length;k++)if(t>=ws[k].t0)idx=k;
     if(t>act._e)idx=-1;
     state={ln:act,words:ws,idx};
@@ -160,7 +170,7 @@ function tick(t,w){
       const it=S().placed.find(i=>i.uid===act.quien);
       if(it){
         let lv,vs=1;
-        if(au){if(act.rh&&!au._rh&&window.IA){au.vis=IA.visDeCues(act.rh.map(c=>({start:c[0],end:c[1],value:c[2]})),au.vis.length,Math.max(1,Math.round(au.buf.sampleRate/50)),au.buf.sampleRate);au._rh=1;}const k=Math.floor((t-act.t0+.03)*50);lv=k>=0&&k<au.env.length?au.env[k]:0;vs=au.vis&&k>=0&&k<au.vis.length?au.vis[k]:1;}
+        if(au){if(act.rh&&au===AUD[act.id]&&!au._rh&&window.IA){au.vis=IA.visDeCues(act.rh.map(c=>({start:c[0],end:c[1],value:c[2]})),au.vis.length,Math.max(1,Math.round(au.buf.sampleRate/50)),au.buf.sampleRate);au._rh=1;}const k=Math.floor((t-act.t0+.03)*50);lv=k>=0&&k<au.env.length?au.env[k]:0;vs=au.vis&&k>=0&&k<au.vis.length?au.vis[k]:1;}
         else{const r=visTexto(ws,t);lv=(t>=act._s&&t<=act._e)?r.lv:0;vs=r.vs;}
         it.dubLv=lv;it.dubVis=vs||1;if(it.exprAuto!==false)it.dubExpr=exprDeTexto(act.txt);
       }
@@ -184,7 +194,7 @@ function drawPreview(){
 }
 
 /* ---------- mezcla final para el MP4 ---------- */
-function hasAudio(){return !!(AUD[MK]&&S().proj.musica)||S().proj.mundos.some(w=>lines(w).some(l=>AUD[l.id]));}
+function hasAudio(){return !!(AUD[MK]&&S().proj.musica)||S().proj.mundos.some(w=>lines(w).some(l=>vozDe(l)));}
 async function mixdown(sr){
   const P=S().proj,total=P.mundos.reduce((a,w)=>a+(w.dur||6),0);
   if(!hasAudio())return null;
@@ -195,12 +205,12 @@ async function mixdown(sr){
     const fg=oc.createGain(),dg=oc.createGain(),sg=oc.createGain();s.connect(fg);fg.connect(dg);dg.connect(sg);sg.connect(oc.destination);{let o3=0,pv=1;for(const w of P.mundos){const v=w.musVol==null?1:w.musVol;if(o3===0)sg.gain.setValueAtTime(v,0);else{sg.gain.setValueAtTime(pv,o3);sg.gain.linearRampToValueAtTime(v,o3+.3);}pv=v;o3+=(w.dur||6);}}
     fg.gain.setValueAtTime(0,0);fg.gain.linearRampToValueAtTime(mo.vol,Math.min(1,total/3));fg.gain.setValueAtTime(mo.vol,Math.max(0,total-1.5));fg.gain.linearRampToValueAtTime(0,total);
     dg.gain.setValueAtTime(1,0);
-    if(mo.duck){let o2=0;for(const w of P.mundos){for(const ln of lines(w)){if(ln.sfx||(!AUD[ln.id]&&!ln.txt))continue;words(ln);const s0=o2+ln._s,e0=o2+ln._e;
+    if(mo.duck){let o2=0;for(const w of P.mundos){for(const ln of lines(w)){if(ln.sfx||(!vozDe(ln)&&!ln.txt))continue;words(ln);const s0=o2+ln._s,e0=o2+ln._e;
       dg.gain.setValueAtTime(1,Math.max(0,s0-.25));dg.gain.linearRampToValueAtTime(.3,s0);dg.gain.setValueAtTime(.3,e0);dg.gain.linearRampToValueAtTime(1,e0+.4);}o2+=(w.dur||6);}}
     s.start(0);
   }
   for(const w of P.mundos){
-    for(const ln of lines(w)){const au=AUD[ln.id];if(!au)continue;voiceNode(oc,ln,au.buf,oc.destination,off+Math.max(0,ln.t0));}
+    for(const ln of lines(w)){const au=vozDe(ln);if(!au)continue;voiceNode(oc,ln,au.buf,oc.destination,off+Math.max(0,ln.t0));}
     off+=(w.dur||6);
   }
   return await oc.startRendering();
@@ -227,7 +237,7 @@ function openDlg(){
   if(!dlg){
     dlg=document.createElement("div");dlg.id="dub";dlg.className="modal";
     dlg.innerHTML=`<div class="mbox" style="max-width:900px;position:relative"><h2>🎙 Estudio de grabación</h2>
-    <p>Escribe lo que se dice en cada escena, elige quién habla y pulsa «Grabar»: la escena se reproduce en pantalla con sus subtítulos mientras hablas. Mejor con audífonos, para que el micrófono no capte las otras voces.</p>
+    <p>Escribe lo que se dice en cada escena y elige quién habla. Genera la voz IA de cada personaje y luego pulsa «Grabar»: la escena se reproduce en pantalla con sus subtítulos y la voz IA de guía mientras hablas. Mejor con audífonos, para que el micrófono no capte las otras voces.</p>
     <p><b>Escena:</b> <select id="dbScene"></select></p><div id="dbLines"></div>
     <p><button id="dbAdd" class="pri">➕ Agregar línea</button> <select id="dbSfx"></select> <button id="dbSfxAdd">🔊 Agregar efecto</button> <button id="dbPrev" class="go">▶ Ver esta escena</button></p>
     <div class="dbs"><h4 style="margin:12px 0 4px">🔤 Estilo de los subtítulos</h4>
@@ -324,6 +334,7 @@ function stopListen(){if(listen){try{listen.stop();}catch(e){}listen=null;}}
 function render(){
   if(!dlg||dlg.hidden)return;const w=S().proj.mundos[S().proj.mundo],ls=lines(w);$("dbScene").value=S().proj.mundo;
   const box=$("dbLines");box.innerHTML=ls.length?"":'<p style="opacity:.7">Esta escena aún no tiene texto. Pulsa «Agregar línea» para escribir lo que dice el narrador o un personaje.</p>';
+  if(window.VocesUI)VocesUI.cabecera(box,w);
   ls.forEach((ln,k)=>{
     const au=AUD[ln.id],d=document.createElement("div");d.className="dbl";
     if(ln.sfx){
@@ -333,11 +344,11 @@ function render(){
       const t0=d.querySelector(".t0");t0.oninput=()=>{ln.t0=+t0.value;d.querySelector(".tv").textContent=(+ln.t0).toFixed(1)+"s";S().changed();};
       bindMix(d,ln);d.querySelector(".pl").onclick=()=>playLine(ln);
       d.querySelector(".ed2").onclick=()=>{ln._ed=!ln._ed;render();};
-      d.querySelector(".dl").onclick=()=>{ls.splice(k,1);delete AUD[ln.id];S().changed();render();};
+      d.querySelector(".dl").onclick=()=>{ls.splice(k,1);delete AUD[ln.id];delete AUD[IAK(ln.id)];S().changed();render();};
       if(ln._ed&&au)editor(d.querySelector(".edbox"),ln,w);
       box.appendChild(d);return;
     }
-    d.innerHTML=`<div class="r"><b>${k+1}.</b> <select class="q">${speakers()}</select><span class="inf">${au?"🎙 voz de "+au.dur.toFixed(1)+" s":"sin voz todavía (los subtítulos igual se verán)"}</span></div>
+    d.innerHTML=`<div class="r"><b>${k+1}.</b> <select class="q">${speakers()}</select><span class="inf">${au?"🎙 voz grabada de "+au.dur.toFixed(1)+" s":AUD[IAK(ln.id)]?"🤖 con voz IA (puedes grabar encima)":"sin voz todavía (los subtítulos igual se verán)"}</span></div>
     <textarea rows="2" placeholder="Escribe aquí lo que se dice…">${esc(ln.txt||"")}</textarea>
     <div class="r"><span>Empieza en</span><input class="t0" type="range" min="0" max="${Math.max(10,(w.dur||6))}" step=".1" value="${ln.t0}" style="width:140px"><b class="tv">${(+ln.t0).toFixed(1)}s</b></div>
     ${mixRow(ln)}
@@ -355,8 +366,9 @@ function render(){
     d.querySelector(".un").onclick=async()=>{const u=ln._undo.pop();if(!u)return;await setAudio(ln.id,u);idbPut(ln.id,u);S().changed();render();};
     d.querySelector(".dv").onclick=()=>{pushUndo(ln);delete AUD[ln.id];ln.voz=false;S().changed();render();};
     d.querySelector(".cp").onclick=()=>{ls.splice(k+1,0,{id:newId(),txt:ln.txt||"",quien:ln.quien||"",t0:+(lineEnd(ln)+.3).toFixed(1)});S().changed();render();};
-    d.querySelector(".dl").onclick=()=>{ls.splice(k,1);delete AUD[ln.id];S().changed();render();};
+    d.querySelector(".dl").onclick=()=>{ls.splice(k,1);delete AUD[ln.id];delete AUD[IAK(ln.id)];S().changed();render();};
     if(ln._ed&&au)editor(d.querySelector(".edbox"),ln,w);
+    if(window.VocesUI)VocesUI.fila(d,ln,w,k);
     box.appendChild(d);
   });
 }
@@ -440,7 +452,7 @@ async function startRec(ln){
     const r=rec;stream.getTracks().forEach(t=>t.stop());if(r&&r.stopMeter)r.stopMeter();clearInterval(r&&r.iv);recId=null;if(S().playing)S().stopPlay();
     if(!r||r.cancel){rec=null;return;}
     rec=null;cabEl&&(cabEl.innerHTML='<div class="cbCd" style="font-size:24px">Procesando tu voz…</div>');
-    try{ln.t0=r.from;await attach(ln,new Blob(r.chunks,{type:mr.mimeType||"audio/webm"}));ln.voz=true;words(ln);cabDone(ln,r.from);}
+    try{ln.t0=r.from;await attach(ln,new Blob(r.chunks,{type:mr.mimeType||"audio/webm"}));ln.voz=true;ln.modo="humana";await alinearInicio(ln);words(ln);cabDone(ln,r.from);}
     catch(e){S().say("No pude procesar la grabación.");cabHide();if(dlg){dlg.hidden=false;render();}}
   };
   recId=ln.id;words(ln);mr.start();
@@ -462,10 +474,16 @@ function cabDone(ln,from){
   if(sig)$("cbSig").onclick=()=>{if(S().playing)S().stopPlay();startRec(sig);};
   $("cbFin").onclick=()=>{if(S().playing)S().stopPlay();cabHide();S().changed();if(dlg){dlg.hidden=false;render();}};
 }
+/* la grabación empieza un poco antes de la frase: se corta ese silencio y la línea queda en el punto donde se empezó a hablar */
+async function alinearInicio(ln){
+  const au=AUD[ln.id];if(!au||au.vs<.15||!window.DubFX)return;
+  const r=DubFX.process(au.buf,{trimA:Math.max(0,au.vs-.05)}),d=await blobToDataURL(new Blob([DubX.wavBytes([r.data],r.sr)],{type:"audio/wav"}));
+  const vs=au.vs;await setAudio(ln.id,d);idbPut(ln.id,d);ln.t0=+(ln.t0+vs-.05).toFixed(2);
+}
 function finishRec(){if(rec&&rec.mr&&rec.mr.state==="recording")rec.mr.stop();}
 function cancelRec(){if(!rec)return;rec.cancel=true;clearInterval(rec.iv);rec.timers.forEach(clearTimeout);try{if(rec.mr&&rec.mr.state==="recording")rec.mr.stop();}catch(e){}rec.stream.getTracks().forEach(t=>t.stop());if(rec.stopMeter)rec.stopMeter();rec=null;recId=null;if(S().playing)S().stopPlay();cabHide();if(dlg){dlg.hidden=false;render();}}
 
-window.Dub={visTexto,exprDeTexto,newId,begin,tick,stop,drawSub,dump,load,restore,mixdown,hasAudio,open:openDlg,lines:w=>lines(w),AUD,ac,setAudio,attach,words,lineEnd,offsetOf,idbPut,pushUndo,style:sub,SUBDEF,state:()=>state};
+window.Dub={vozDe,IAK,render,guia,alinearInicio,startRec,visTexto,exprDeTexto,newId,begin,tick,stop,drawSub,dump,load,restore,mixdown,hasAudio,open:openDlg,lines:w=>lines(w),AUD,ac,setAudio,attach,words,lineEnd,offsetOf,idbPut,pushUndo,style:sub,SUBDEF,state:()=>state};
 function init(){$("bDub").onclick=openDlg;restore();}
 if(window.Studio)init();else document.addEventListener("studio-ready",init);
 })();
