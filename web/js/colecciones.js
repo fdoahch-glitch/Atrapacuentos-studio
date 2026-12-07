@@ -12,13 +12,13 @@ function cargar(){if(cols)return cols;try{cols=JSON.parse(localStorage.getItem(K
   if(!Array.isArray(cols))cols=[];
   /* primera vez: la categoría «Huellas serie» con los personajes nuevos del estilo de la serie */
   let sem=false;try{sem=localStorage.getItem(KS)==="1";}catch(e){}
-  if(!sem){const C=window.Catalogo&&window.Catalogo.porId("aracar");
-    cols.push({id:"huellas",n:"Huellas serie",grupos:{proc:C?[{id:"aracar",n:C.n.replace(" (procedural)",""),tipo:"cat",ref:"cr:"+C.tipo,pal:JSON.parse(JSON.stringify(C.pal))}]:[],malla:[],td:[]}});
+  if(!sem){cols.push({id:"huellas",n:"Huellas serie",grupos:{proc:[],malla:[],td:[]}});
     try{localStorage.setItem(KS,"1");}catch(e){}guardar();}
-  /* el Aracar 2D con malla (tu imagen, con huesos) se agrega siempre si falta, también a quien ya tenía la categoría */
+  /* hay un solo Arackar: el de dibujos 2D con boca («Dinosaurios chilenos · dibujo»). Se quitan los Aracar procedural y con malla que se agregaban antes. */
   const h=cols.find(c=>c.id==="huellas");
-  if(h){h.grupos=h.grupos||{proc:[],malla:[],td:[]};h.grupos.malla=h.grupos.malla||[];
-    if(!h.grupos.malla.some(x=>x.ref==="aracar_malla")){h.grupos.malla.unshift({id:"aracar_malla",n:"Aracar",tipo:"mesh2d",ref:"aracar_malla",url:"assets/arackar/aracar_malla.json",thumb:"assets/arackar/aracar_malla_mini.png"});guardar();}}
+  if(h&&h.grupos){let q=false;const fuera=x=>x&&(x.id==="aracar"||x.ref==="aracar_malla");
+    for(const g in h.grupos)if(Array.isArray(h.grupos[g])&&h.grupos[g].some(fuera)){h.grupos[g]=h.grupos[g].filter(x=>!fuera(x));q=true;}
+    if(q)guardar();}
   return cols;}
 function guardar(){try{localStorage.setItem(K,JSON.stringify(cols));}catch(e){try{window.Serie&&window.Serie.say&&window.Serie.say("No cabe más en el almacenamiento del programa: exporta una categoría y bórrala.");}catch(_){}}}
 const lista=()=>cargar();

@@ -34,7 +34,7 @@ function pintar(){
 function inicio(c){
   c.innerHTML=`<p class="hub-mig">¿Qué quieres hacer?</p>`;const g=$("div","hub-g");
   g.appendChild(tarjeta("✨","Crear un personaje nuevo","Procedural, desde una imagen o dibujándolo.",()=>ir(crear)));
-  g.appendChild(tarjeta("✏️","Editar un personaje","Busca uno por nombre (burro, vaca, Aracar…) y edítalo.",()=>ir(editar)));
+  g.appendChild(tarjeta("✏️","Editar un personaje","Busca uno por nombre (burro, vaca, gallina…) y edítalo.",()=>ir(editar)));
   g.appendChild(tarjeta("🖼","Editar una imagen","Recortar, borrar objetos, subir resolución, pasar a vector.",()=>ir(imagen)));
   g.appendChild(tarjeta("🏞","Editar un fondo","Fondo editable (cielo, colinas, árboles) o subir el tuyo.",()=>ir(fondo)));
   c.appendChild(g);
@@ -55,7 +55,7 @@ function tipo(c){
   c.appendChild(tec([["🧬 Mezclar especies (cabeza, patas y cola)",()=>{},false]]));
   c.lastChild.innerHTML="<small>🧰 En el editor:</small> Mezclar especies, forma del cuerpo, cuello, patas, colores y patrones, y pasar a 3D.";
 }
-const ESP={cuadrupedo:[["","Genérico"],["vaca","Vaca"],["caballo","Caballo"],["cerdo","Cerdo"],["oveja","Oveja"],["cabra","Cabra"],["sauro","Cuello largo (Aracar)"],["trice","Triceratops"],["stego","Estegosaurio"],["diplo","Diplodocus"],["anqui","Anquilosaurio"]],reptil:[["","Genérico"],["lagarto","Lagarto"],["cocodrilo","Cocodrilo"],["iguana","Iguana"]]};
+const ESP={cuadrupedo:[["","Genérico"],["vaca","Vaca"],["caballo","Caballo"],["cerdo","Cerdo"],["oveja","Oveja"],["cabra","Cabra"],["sauro","Cuello largo"],["trice","Triceratops"],["stego","Estegosaurio"],["diplo","Diplodocus"],["anqui","Anquilosaurio"]],reptil:[["","Genérico"],["lagarto","Lagarto"],["cocodrilo","Cocodrilo"],["iguana","Iguana"]]};
 function cabeza(c,t){
   const L=ESP[t.id]||[["","Genérico"]];let cuerpo="",cab="";
   c.innerHTML=`<p class="hub-mig">${t.e} ${t.n}: elige la <b>especie</b> (cuerpo) y, si quieres, otra <b>cabeza</b>.</p>
@@ -84,7 +84,7 @@ function fuentes(){
   return out;
 }
 function editar(c){
-  c.innerHTML=`<p class="hub-mig">Busca el personaje que quieres editar:</p><input class="hub-q" placeholder="🔍 Escribe: burro, vaca, gallina, Aracar…" autofocus><div class="hLista"></div>`;
+  c.innerHTML=`<p class="hub-mig">Busca el personaje que quieres editar:</p><input class="hub-q" placeholder="🔍 Escribe: burro, vaca, gallina…" autofocus><div class="hLista"></div>`;
   const inp=c.querySelector(".hub-q"),L=c.querySelector(".hLista"),todo=fuentes();
   const norm=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   const pinta=()=>{
