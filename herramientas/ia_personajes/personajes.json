@@ -1,0 +1,145 @@
+{
+  "gonkoken": {
+    "carpeta": "web/assets/gonkoken/w",
+    "modelo": [
+      "perfil_c1",
+      "perfil_c4"
+    ],
+    "descripcion": "a cute small quadruped dinosaur, sky blue body with darker blue stripes on the back and tail, lighter blue belly, a row of small rounded dark blue spikes along the back, pink cheeks, big friendly eyes, facing left",
+    "extra": "The body must be the same sky blue as the reference images, never gray.",
+    "grupos": {
+      "prueba": [
+        "perfil_a1"
+      ],
+      "grises": [
+        "perfil_a1",
+        "perfil_a2",
+        "perfil_a3",
+        "perfil_a4",
+        "perfil_a5",
+        "perfil_a6",
+        "perfil_a7",
+        "perfil_a8",
+        "qp_c",
+        "qp_m",
+        "qp_a",
+        "qp_o",
+        "cabp_c",
+        "cabp_m",
+        "cabp_a",
+        "cabp_o",
+        "cabf_c",
+        "cabf_m",
+        "cabf_a",
+        "cabf_o",
+        "frente_c",
+        "frente_w1",
+        "frente_w2",
+        "tq_c",
+        "tq_a",
+        "tqe",
+        "espalda",
+        "arriba"
+      ]
+    }
+  },
+  "arackar": {
+    "carpeta": "web/assets/arackar/w",
+    "modelo": [
+      "p03",
+      "p09"
+    ],
+    "descripcion": "a cute long-necked sauropod dinosaur, light gray body with orange-brown stripes on the back, neck and tail, pale gray belly, big friendly eyes, facing left",
+    "alias": {
+      "po08": "perfil_a1",
+      "po09": "perfil_a2",
+      "po10": "perfil_a3",
+      "po11": "perfil_a4",
+      "p14": "cabp_c",
+      "p15": "cabp_m",
+      "p16": "cabp_a",
+      "p17": "cabf_c",
+      "p18": "cabf_m",
+      "p19": "cabf_a",
+      "p20": "cabf_o"
+    },
+    "grupos": {
+      "prueba": [
+        "po09"
+      ],
+      "boca_abierta_caminando": [
+        "po08",
+        "po09",
+        "po10",
+        "po11"
+      ],
+      "cabezas": [
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19",
+        "p20"
+      ]
+    }
+  },
+  "_desde_cero": {
+    "nota": "Animales que se dibujan desde cero: primero 'modelo' (hoja del diseño, sale de la miniatura), después cada pose usa ese modelo.",
+    "miniaturas": "web/assets/miniaturas_cat",
+    "animales": {
+      "anqui": "an ankylosaurus dinosaur, brown armored back with small spikes and a club tail",
+      "aracar": "a long-necked sauropod dinosaur, light gray with orange stripes",
+      "avestruz": "an ostrich, black body feathers, pink long neck and legs",
+      "burro": "a gray donkey with long ears",
+      "caballo": "a brown horse with dark mane and tail",
+      "caballo_blanco": "a white horse with light gray mane",
+      "cabra": "a gray spotted goat with small horns and a beard",
+      "cebra": "a zebra with black and white stripes",
+      "cerdo": "a pink pig",
+      "ciervo": "a brown deer with white spots and antlers",
+      "cisne": "a white swan with orange beak",
+      "cobra": "a yellow-brown cobra snake with hood",
+      "cocodrilo": "a green crocodile",
+      "conejo": "a white-cream rabbit with long pink ears",
+      "dalmata": "a dalmatian dog, white with black spots",
+      "diplo": "a diplodocus dinosaur, green-gray, very long neck and tail",
+      "elefante": "a gray elephant with big ears and trunk",
+      "gallina": "a white hen with red comb",
+      "gallo": "a rooster with orange-red feathers, red comb and long dark-red tail",
+      "gato": "an orange tabby cat with stripes",
+      "gato_negro": "a black cat",
+      "hipopotamo": "a purple-gray hippopotamus",
+      "iguana": "a bright green iguana with spikes on the back",
+      "jabali": "a dark brown wild boar with bristly mane and small tusks",
+      "jirafa": "a giraffe, yellow with brown patches",
+      "lagarto": "a green lizard",
+      "leon": "a lion, golden-tan with a darker mane",
+      "lobo": "a gray wolf",
+      "osito": "a light brown bear cub",
+      "oso": "a brown bear",
+      "oveja": "a sheep with fluffy white wool, black face and legs",
+      "para": "a parasaurolophus dinosaur, orange with stripes and a long head crest",
+      "pato": "a yellow duck with orange beak and feet",
+      "pavo": "a turkey with a fanned brown tail and blue-gray head",
+      "perro": "a tan dog with floppy ears",
+      "perro_chico": "a small white puppy",
+      "perro_grande": "a big dark gray dog",
+      "piton": "a python snake, yellow-olive with dark spots",
+      "potro": "a brown foal (young horse)",
+      "raptor": "a velociraptor dinosaur, brown with darker stripes",
+      "raton": "a gray mouse with pink ears",
+      "serpiente": "a bright green snake",
+      "stego": "a stegosaurus dinosaur, green with orange plates on the back",
+      "ternero": "a black and white calf",
+      "tigre": "an orange tiger with black stripes",
+      "toro": "a dark brown bull with horns",
+      "trex": "a green tyrannosaurus rex dinosaur",
+      "trice": "a triceratops dinosaur, blue-gray, three horns and a frill",
+      "vaca": "a black and white cow",
+      "vaca_cafe": "a brown and white cow",
+      "zorro": "an orange fox with white tail tip",
+      "tortuga": "a green turtle with a brown-green domed shell and a friendly face"
+    }
+  }
+}
