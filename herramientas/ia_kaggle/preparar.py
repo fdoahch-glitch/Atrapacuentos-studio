@@ -34,7 +34,7 @@ def main():
     open(os.path.join(carpeta, "dibujar.py"), "w", encoding="utf-8").write(codigo)
     meta = {"id": f"{usuario}/atrapacuentos-dibujar", "title": "atrapacuentos-dibujar", "code_file": "dibujar.py",
             "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
-            "enable_internet": True, "machine_shape": "NvidiaTeslaT4",
+            "enable_internet": True,
             "dataset_sources": [], "competition_sources": [], "kernel_sources": [], "model_sources": []}
     json.dump(meta, open(os.path.join(carpeta, "kernel-metadata.json"), "w"), indent=1)
     print(meta["id"])

@@ -37,9 +37,12 @@ jobs:
         run: |
           kaggle kernels push -p /tmp/kaggle_envio -t 7200
           sleep 60
+          en_fila=0
           for i in $(seq 1 130); do
             estado="$(kaggle kernels status "$KERNEL" 2>&1 || true)"
             echo "$(date +%H:%M) $estado"
+            case "$estado" in *QUEUED*) en_fila=$((en_fila+1)) ;; *) en_fila=0 ;; esac
+            if [ "$en_fila" -ge 25 ]; then echo "::error::Kaggle no le dio computador en 25 minutos (sigue en fila)"; break; fi
             case "${estado,,}" in
               *complete*) break ;;
               *error*|*cancel*) echo "::warning::Kaggle terminó con error; igual traigo el registro"; break ;;
