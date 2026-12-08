@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -U kaggle pillow numpy scipy requests
+      - run: pip install -U kaggle six pillow numpy scipy requests
       - name: Revisar secretos
         run: |
           if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_API_TOKEN" ]; then
