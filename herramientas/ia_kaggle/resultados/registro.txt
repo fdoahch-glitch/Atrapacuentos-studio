@@ -1,12 +1,12 @@
-12:16:40 Internet: sí
-12:16:40 Python 3.13.16 | instalando librerías...
-12:17:07 pip terminó con código 0
-12:17:07 nsformers) (2.21.0)
+23:40:57 Internet: sí
+23:40:57 Python 3.13.16 | instalando librerías...
+23:41:30 pip terminó con código 0
+23:41:30 nsformers) (2.21.0)
 Requirement already satisfied: mdurl~=0.1 in /usr/local/lib/python3.13/dist-packages (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers) (0.1.2)
 Downloading diffusers-0.43.0-py3-none-any.whl (6.5 MB)
 Downloading transformers-5.27.0-py3-none-any.whl (14.0 MB)
 Downloading huggingface_hub-2.6.0-py3-none-any.whl (867 kB)
-Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
 Downloading kernels-0.19.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.7 MB)
 Downloading accelerate-1.16.0-py3-none-any.whl (389 kB)
 Downloading bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl (43.1 MB)
@@ -36,60 +36,86 @@ Installing collected packages: hf-xet, huggingface-hub, kernels, diffusers, tran
     Found existing installation: peft 0.21.2
     Uninstalling peft-0.21.2:
       Successfully uninstalled peft-0.21.2
-Successfully installed accelerate-1.16.0 bitsandbytes-0.50.2 diffusers-0.43.0 hf-xet-1.8.0 huggingface-hub-2.6.0 kernels-0.19.1 peft-0.22.0 transformers-5.27.0
+Successfully installed accelerate-1.16.0 bitsandbytes-0.50.2 diffusers-0.43.0 hf-xet-1.8.2 huggingface-hub-2.6.0 kernels-0.19.1 peft-0.22.0 transformers-5.27.0
 ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
 litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.
 datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.
 gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
 
-12:17:37 GPU: Tesla T4 | cantidad: 2
-12:17:37 Cargando ovedrive/Qwen-Image-Edit-2511-4bit ...
-12:19:32 FALLÓ: OutOfMemoryError('CUDA out of memory. Tried to allocate 2.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 2.81 MiB is free. Including non-PyTorch memory, this process has 14.56 GiB memory in use. Of the allocated memory 11.06 GiB is allocated by PyTorch, and 3.40 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)')
-12:19:32 , line 905, in load_sub_model
-    loaded_sub_model = load_method(os.path.join(cached_folder, name), **loading_kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
-    return fn(*args, **kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/modeling_utils.py", line 1467, in from_pretrained
-    ) = cls._load_pretrained_model(
-        ~~~~~~~~~~~~~~~~~~~~~~~~~~^
-        model,
+23:42:19 GPU: Tesla T4 | cantidad: 2
+23:42:19 Cargando ovedrive/Qwen-Image-Edit-2511-4bit ...
+23:43:47 FALLÓ: RuntimeError('Tensor.item() cannot be called on meta tensors')
+23:43:47    tied_params_map=tied_params_map,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/accelerate/hooks.py", line 686, in attach_align_device_hook_on_blocks
+    attach_execution_device_hook(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        module,
+        ^^^^^^^
+    ...<3 lines>...
+        tied_params_map=tied_params_map,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/accelerate/hooks.py", line 479, in attach_execution_device_hook
+    attach_execution_device_hook(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        child,
         ^^^^^^
-    ...<15 lines>...
-        tp_config=tp_config,
+    ...<3 lines>...
+        tied_params_map=tied_params_map,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/accelerate/hooks.py", line 468, in attach_execution_device_hook
+    if not hasattr(module, "_hf_hook") and len(module.state_dict()) > 0:
+                                               ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2270, in state_dict
+    module.state_dict(
+    ~~~~~~~~~~~~~~~~~^
+        destination=destination,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+        prefix=prefix + name + ".",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        keep_vars=keep_vars,
         ^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/modeling_utils.py", line 1951, in _load_pretrained_model
-    offload_index, state_dict_index, _mismatched_keys, _error_msgs = load_fn(shard_file)
-                                                                     ~~~~~~~^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/model_loading_utils.py", line 362, in _load_shard_file
-    offload_index, state_dict_index = load_model_dict_into_meta(
-                                      ~~~~~~~~~~~~~~~~~~~~~~~~~^
-        model,
-        ^^^^^^
-    ...<9 lines>...
-        state_dict_folder=state_dict_folder,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2270, in state_dict
+    module.state_dict(
+    ~~~~~~~~~~~~~~~~~^
+        destination=destination,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+        prefix=prefix + name + ".",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        keep_vars=keep_vars,
+        ^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/model_loading_utils.py", line 295, in load_model_dict_into_meta
-    hf_quantizer.create_quantized_param(
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
-        model, param, param_name, param_device, state_dict, unexpected_keys, dtype=dtype
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2270, in state_dict
+    module.state_dict(
+    ~~~~~~~~~~~~~~~~~^
+        destination=destination,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+        prefix=prefix + name + ".",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        keep_vars=keep_vars,
+        ^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/quantizers/bitsandbytes/bnb_quantizer.py", line 187, in create_quantized_param
-    new_value = bnb.nn.Params4bit.from_prequantized(
-        data=param_value,
-    ...<2 lines>...
-        device=target_device,
-    )
-  File "/usr/local/lib/python3.13/dist-packages/bitsandbytes/nn/modules.py", line 367, in from_prequantized
-    self.quant_state = QuantState.from_dict(qs_dict=quantized_stats, device=device)
-                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/dist-packages/bitsandbytes/functional.py", line 535, in from_dict
-    absmax=qs_dict["absmax"].to(device),
-           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 2.81 MiB is free. Including non-PyTorch memory, this process has 14.56 GiB memory in use. Of the allocated memory 11.06 GiB is allocated by PyTorch, and 3.40 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+  [Previous line repeated 2 more times]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 2267, in state_dict
+    self._save_to_state_dict(destination, prefix, keep_vars)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/bitsandbytes/nn/modules.py", line 606, in _save_to_state_dict
+    for k, v in self.weight.quant_state.as_dict(packed=True).items():
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/bitsandbytes/functional.py", line 565, in as_dict
+    "nested_offset": self.offset.item(),
+                     ~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/_meta_registrations.py", line 8086, in meta_local_scalar_dense
+    raise RuntimeError("Tensor.item() cannot be called on meta tensors")
+RuntimeError: Tensor.item() cannot be called on meta tensors
 
