@@ -52,7 +52,8 @@ jobs:
           mkdir -p /tmp/kaggle_vuelta
           kaggle kernels output "$KERNEL" -p /tmp/kaggle_vuelta -o || true
           ls -la /tmp/kaggle_vuelta
-          cat /tmp/kaggle_vuelta/registro.txt 2>/dev/null | tail -60 || true
+          cat /tmp/kaggle_vuelta/registro.txt 2>/dev/null | tail -80 || true
+          python3 -c "import json,glob;[print(e.get('data','').rstrip()) for f in glob.glob('/tmp/kaggle_vuelta/*.log') for e in json.load(open(f))]" 2>/dev/null | tail -80 || true
           python3 -I herramientas/ia_kaggle/terminar.py herramientas/ia_kaggle/pedido.json /tmp/kaggle_vuelta
       - name: Guardar los resultados en la misma rama
         if: always()

@@ -17,9 +17,16 @@ RAPIDO_ARCHIVO = "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
 
 def main():
     t0 = time.time()
-    log("Instalando librerías...")
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers", "transformers", "accelerate",
-                    "bitsandbytes", "peft", "safetensors"], check=True)
+    import urllib.request
+    try:
+        urllib.request.urlopen("https://huggingface.co", timeout=20); log("Internet: sí")
+    except Exception as e:
+        log("Internet: NO (¿falta verificar el teléfono en Kaggle?)", repr(e)[:200]); raise SystemExit("sin internet")
+    log("Python", sys.version.split()[0], "| instalando librerías...")
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "-U", "--progress-bar", "off", "diffusers", "transformers",
+                        "accelerate", "bitsandbytes", "peft", "safetensors"], capture_output=True, text=True, timeout=1500)
+    log("pip terminó con código", r.returncode); log((r.stdout + r.stderr)[-2500:])
+    if r.returncode != 0: raise SystemExit("pip falló")
     import torch
     from PIL import Image
     from diffusers import QwenImageEditPlusPipeline
