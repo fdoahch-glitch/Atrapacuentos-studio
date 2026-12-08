@@ -1,0 +1,12 @@
+{
+  "nota": "Cambia este archivo y súbelo a la rama: GitHub manda el pedido a Kaggle (Qwen-Image-Edit-2511) y trae los dibujos.",
+  "rapido": true,
+  "trabajos": [
+    {
+      "personaje": "gallo",
+      "casilla": "perfil_c1",
+      "referencia": "herramientas/ia_personajes/resultados/gallo/modelo.webp",
+      "semilla": 7
+    }
+  ]
+}

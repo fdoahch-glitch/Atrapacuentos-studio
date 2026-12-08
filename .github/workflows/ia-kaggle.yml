@@ -1,0 +1,74 @@
+# Dibuja poses con Qwen-Image-Edit-2511 en la GPU gratis de Kaggle (prueba).
+# Corre solo cuando cambia herramientas/ia_kaggle/pedido.json (nunca en main), o a mano desde «Actions».
+# Necesita los secretos KAGGLE_USERNAME y KAGGLE_API_TOKEN (ver herramientas/ia_kaggle/LEEME.md).
+# Deja los dibujos en herramientas/ia_kaggle/resultados/ para revisarlos; no toca el programa.
+name: Dibujar con Kaggle (Qwen)
+on:
+  push:
+    paths: ["herramientas/ia_kaggle/pedido.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ia-kaggle-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  dibujar:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -U kaggle pillow numpy scipy requests
+      - name: Revisar secretos
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::error::Faltan los secretos KAGGLE_USERNAME y/o KAGGLE_API_TOKEN (Settings → Secrets and variables → Actions)"; exit 1
+          fi
+      - name: Armar el pedido para Kaggle
+        run: echo "KERNEL=$(python3 -I herramientas/ia_kaggle/preparar.py herramientas/ia_kaggle/pedido.json /tmp/kaggle_envio)" >> "$GITHUB_ENV"
+      - name: Mandar a Kaggle y esperar
+        run: |
+          kaggle kernels push -p /tmp/kaggle_envio -t 7200
+          sleep 60
+          for i in $(seq 1 130); do
+            estado="$(kaggle kernels status "$KERNEL" 2>&1 || true)"
+            echo "$(date +%H:%M) $estado"
+            case "${estado,,}" in
+              *complete*) break ;;
+              *error*|*cancel*) echo "::warning::Kaggle terminó con error; igual traigo el registro"; break ;;
+            esac
+            sleep 60
+          done
+      - name: Traer los dibujos
+        if: always()
+        run: |
+          mkdir -p /tmp/kaggle_vuelta
+          kaggle kernels output "$KERNEL" -p /tmp/kaggle_vuelta -o || true
+          ls -la /tmp/kaggle_vuelta
+          cat /tmp/kaggle_vuelta/registro.txt 2>/dev/null | tail -60 || true
+          python3 -I herramientas/ia_kaggle/terminar.py herramientas/ia_kaggle/pedido.json /tmp/kaggle_vuelta
+      - name: Guardar los resultados en la misma rama
+        if: always()
+        run: |
+          git config user.name "ia-kaggle"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add herramientas/ia_kaggle/resultados || true
+          if git diff --cached --quiet; then echo "Nada nuevo que guardar"; exit 0; fi
+          git commit -m "Dibujos de Kaggle: resultados del pedido"
+          git pull --rebase || true
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dibujos-kaggle
+          path: |
+            herramientas/ia_kaggle/resultados
+            /tmp/kaggle_vuelta
+          if-no-files-found: ignore
