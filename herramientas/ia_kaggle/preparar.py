@@ -9,7 +9,7 @@ RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 sys.path.insert(0, os.path.join(RAIZ, "herramientas", "ia_personajes"))
 from generar import describir_pose, ESTILO  # mismas descripciones y estilo que la herramienta de Cloudflare
 
-def ref_b64(path, lado=768):
+def ref_b64(path, lado=512):
     im = Image.open(path).convert("RGBA"); im.thumbnail((lado, lado), Image.LANCZOS)
     fondo = Image.new("RGB", im.size, "white"); fondo.paste(im, (0, 0), im)
     b = io.BytesIO(); fondo.save(b, "PNG"); return base64.b64encode(b.getvalue()).decode()
@@ -27,7 +27,7 @@ def main():
         prompt = (f"Draw the exact same character as in the reference image ({desc}): {describir_pose(t['casilla'])}. "
                   f"Keep exactly the same design, proportions, markings and colors. Style: {ESTILO}.")
         trabajos.append(dict(t, prompt=prompt, ref_b64=ref_b64(os.path.join(RAIZ, t["referencia"])),
-                             ancho=1024, alto=1024 if cabeza else 640))
+                             ancho=768, alto=768 if cabeza else 512))
     datos = base64.b64encode(json.dumps({"rapido": pedido.get("rapido", True), "trabajos": trabajos}).encode()).decode()
     os.makedirs(carpeta, exist_ok=True)
     codigo = open(os.path.join(AQUI, "kaggle_dibujar.py"), encoding="utf-8").read().replace("__PEDIDO__", datos)

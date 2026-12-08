@@ -2,6 +2,7 @@
 Dibuja con Qwen-Image-Edit-2511 (versión comprimida de 4 bits para que quepa en una T4 de 16 GB).
 Todo lo que pasa queda en registro.txt para poder revisarlo desde GitHub."""
 import subprocess, sys, json, base64, io, time, os, traceback
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 SALIDA = "/kaggle/working"
 REG = os.path.join(SALIDA, "registro.txt")
@@ -33,8 +34,15 @@ def main():
     log("GPU:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "NINGUNA", "| cantidad:", torch.cuda.device_count())
     tipo = torch.bfloat16
     log("Cargando", MODELO, "...")
-    pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, torch_dtype=tipo)
-    pipe.enable_model_cpu_offload()
+    # Kaggle da 2 tarjetas T4 de ~14,5 GB: el transformer (~12 GB) no cabe junto al codificador de texto en una sola.
+    # device_map="balanced" reparte las piezas entre las dos tarjetas.
+    if torch.cuda.device_count() >= 2:
+        pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, torch_dtype=tipo, device_map="balanced",
+                                                         max_memory={0: "13GiB", 1: "13GiB"})
+        log("Reparto entre tarjetas:", getattr(pipe, "hf_device_map", "?"))
+    else:
+        pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, torch_dtype=tipo)
+        pipe.enable_model_cpu_offload()
     pasos, cfg = 20, 4.0
     if PEDIDO.get("rapido", True):
         try:
