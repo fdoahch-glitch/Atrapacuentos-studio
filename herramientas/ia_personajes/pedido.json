@@ -5,7 +5,17 @@
   "trabajos": [
     {
       "personaje": "gonkoken",
-      "casillas": "prueba",
+      "casillas": "grises",
+      "semilla": 7
+    },
+    {
+      "personaje": "arackar",
+      "casillas": "boca_abierta_caminando",
+      "semilla": 7
+    },
+    {
+      "personaje": "arackar",
+      "casillas": "cabezas",
       "semilla": 7
     }
   ],
@@ -16,5 +26,5 @@
       "semilla": 7
     }
   ],
-  "fecha": "2026-12-08 prueba con secretos cargados"
+  "fecha": "2026-12-08 tanda: 28 poses de Gonkoken + 11 de Arackar"
 }
