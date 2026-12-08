@@ -1,0 +1,1 @@
+{"error": "CalledProcessError(1, ['/usr/bin/python3', '-m', 'pip', 'install', '-q', '-U', 'diffusers', 'transformers', 'accelerate', 'bitsandbytes', 'peft', 'safetensors'])"}

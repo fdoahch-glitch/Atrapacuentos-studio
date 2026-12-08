@@ -1,0 +1,16 @@
+09:39:06 Instalando librerías...
+09:52:27 FALLÓ: CalledProcessError(1, ['/usr/bin/python3', '-m', 'pip', 'install', '-q', '-U', 'diffusers', 'transformers', 'accelerate', 'bitsandbytes', 'peft', 'safetensors'])
+09:52:27 Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 61, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/src/script.py", line 21, in main
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers", "transformers", "accelerate",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "bitsandbytes", "peft", "safetensors"], check=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-m', 'pip', 'install', '-q', '-U', 'diffusers', 'transformers', 'accelerate', 'bitsandbytes', 'peft', 'safetensors']' returned non-zero exit status 1.
+
