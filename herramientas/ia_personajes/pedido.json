@@ -1,55 +1,20 @@
 {
   "nota": "Cambia este archivo y súbelo a la rama: GitHub dibuja lo pedido. 'casillas' puede ser una lista o el nombre de un grupo de personajes.json.",
-  "tope_neurons": 4500,
+  "tope_neurons": 1000,
   "rehacer": false,
   "trabajos": [
     {
-      "personaje": "tortuga",
-      "casillas": "modelo",
-      "semilla": 7
-    },
-    {
-      "personaje": "lobo",
+      "personaje": "cerdo",
       "casillas": "todas",
       "semilla": 7
     },
     {
-      "personaje": "gato",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "tortuga",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "gallo",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "leon",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "perro",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "burro",
+      "personaje": "pato",
       "casillas": "todas",
       "semilla": 7
     },
     {
       "personaje": "cisne",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "raton",
       "casillas": "todas",
       "semilla": 7
     },
@@ -64,17 +29,42 @@
       "semilla": 7
     },
     {
-      "personaje": "cerdo",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "pato",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
       "personaje": "conejo",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "tortuga",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "gato",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "raton",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "leon",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "burro",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "perro",
+      "casillas": "todas",
+      "semilla": 7
+    },
+    {
+      "personaje": "gallo",
       "casillas": "todas",
       "semilla": 7
     }
@@ -86,5 +76,6 @@
       "semilla": 7
     }
   ],
-  "fecha": "2026-12-08 solo animales de los cuentos (14) con 36 poses; Arackar y Gonkoken ya hechos"
+  "fecha": "2026-12-08 por cuento: Tres cerditos primero (lobo ya esta hecho)",
+  "orden_por_cuento": "Tres cerditos: cerdo+lobo | Patito feo: pato+cisne | Ricitos: oso+osito | Liebre y tortuga: conejo+tortuga | Gato con botas: gato | Leon y raton: leon+raton | Musicos: burro+perro+gallo"
 }
