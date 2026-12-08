@@ -84,6 +84,53 @@
       ]
     }
   },
+  "lobo": {
+    "carpeta": "herramientas/ia_personajes/resultados/lobo",
+    "modelo": [
+      "modelo",
+      "qp_c"
+    ],
+    "guias": "herramientas/ia_personajes/guias/lobo",
+    "desde": {
+      "cabp_c": "cabp_a",
+      "cabp_m": "cabp_a",
+      "cabp_o": "cabp_a",
+      "cabf_a": "cabf_m",
+      "frente_c": "frente_w1"
+    },
+    "descripcion": "a cute cartoon gray wolf, medium gray fur, white muzzle, chest and belly, pink inside the ears, pink cheeks, big friendly brown eyes, black nose, big fluffy gray tail, white paws",
+    "extra": "Same drawing style and same gray as the reference images. Only one wolf in the picture, no leash, no ground line.",
+    "grupos": {
+      "terminar": [
+        "perfil_c1",
+        "perfil_c2",
+        "perfil_c3",
+        "perfil_c4",
+        "perfil_c5",
+        "perfil_c6",
+        "perfil_c7",
+        "perfil_c8",
+        "perfil_a1",
+        "perfil_a2",
+        "perfil_a3",
+        "perfil_a4",
+        "perfil_a5",
+        "perfil_a6",
+        "perfil_a7",
+        "perfil_a8",
+        "frente_c",
+        "tq_c",
+        "tq_a",
+        "tqe",
+        "espalda",
+        "arriba",
+        "cabp_c",
+        "cabp_m",
+        "cabp_o",
+        "cabf_a"
+      ]
+    }
+  },
   "_desde_cero": {
     "nota": "Animales que se dibujan desde cero: primero 'modelo' (hoja del diseño, sale de la miniatura), después cada pose usa ese modelo.",
     "miniaturas": "web/assets/miniaturas_cat",

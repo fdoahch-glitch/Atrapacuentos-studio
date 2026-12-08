@@ -22,3 +22,10 @@ Están en `personajes.json` → `_desde_cero`. Se hace en dos pasos:
 1. `{"personaje": "todos", "casillas": "modelo"}`: un dibujo «modelo» de cada animal (de la miniatura saca solo la especie y los colores).
 2. `{"personaje": "gato", "casillas": "todas"}`: las 36 poses del juego completo, copiando ese modelo.
 Lo que ya existe no se vuelve a pedir, así que se puede repetir el mismo pedido otro día y sigue donde quedó.
+
+## Ángulos y pasos que la IA no saca bien (ej. el lobo)
+Si la IA solo recibe el dibujo de perfil, repite el perfil en «de espalda», «¾» o «desde arriba», y los 8 pasos salen casi iguales.
+Para eso un personaje puede traer en `personajes.json`:
+- `"guias"`: carpeta con un maniquí 3D gris (el procedural del programa) en la pose y el ángulo de cada casilla.
+  La IA copia solo la pose y el ángulo del maniquí, y el diseño de los dibujos «modelo». Se hacen con `guias/hacer_guias.py`.
+- `"desde"`: casilla buena que sirve de base para otra (ej. cabeza con boca abierta a partir de la de boca a medias).

@@ -32,17 +32,19 @@ def describir_pose(cas):
         k = int(cas[-1]); b = boca["a" if cas.startswith("perfil_a") else "c"]
         return f"full body side view walking, step {k} of an 8-frame walk cycle, {b}"
     if cas.startswith("qp_"): return f"full body side view standing still, {boca[cas[-1]]}"
-    if cas.startswith("cabp_"): return f"close-up of the head and neck only, side view, {boca[cas[-1]]}"
+    if cas.startswith("cabp_"): return f"close-up of the head and neck only, side view facing left, {boca[cas[-1]]}"
     if cas.startswith("cabf_"): return f"close-up of the head and neck only, front view, {boca[cas[-1]]}"
     if cas.startswith("frente_w"): return "full body front view walking toward the viewer"
-    if cas == "frente_c": return "full body front view standing, mouth closed"
+    if cas == "frente_c": return "full body front view standing still with the four legs straight, looking straight at the viewer, mouth closed"
     if cas == "frente_a": return "full body front view standing, mouth open as if talking"
     if cas == "modelo": return "full body side view standing, facing left, mouth closed, gentle smile"
     if cas == "tq_c": return "full body three-quarter front view, mouth closed"
     if cas == "tq_a": return "full body three-quarter front view, mouth open as if talking"
-    if cas == "tqe": return "full body three-quarter back view"
-    if cas == "espalda": return "full body back view"
-    if cas == "arriba": return "full body seen from directly above"
+    if cas == "tqe": return ("full body three-quarter back view: we see the back, the rump and the tail closest to us, "
+                             "the head turned away toward the left, the face is NOT visible")
+    if cas == "espalda": return ("full body seen from directly behind: we see the rump, the tail and the back of the head and ears, "
+                                 "the face is NOT visible")
+    if cas == "arriba": return "full body top-down view seen from directly above: we see the top of the back, the top of the head and ears, and the tail"
     return ""
 
 def ref_png(path, lado=504):
@@ -192,9 +194,17 @@ def main():
         casillas = t["casillas"] if isinstance(t["casillas"], list) else pj["grupos"][t["casillas"]]
         carpeta = os.path.join(salida, t["personaje"]); os.makedirs(carpeta, exist_ok=True)
         modelo = [ref_png(os.path.join(base, m + ".webp")) for m in pj["modelo"]]
+        # «guias»: carpeta con un maniquí 3D (el procedural del programa) que da solo la pose y el ángulo de cada casilla.
+        # «desde»: casilla buena del mismo personaje que se usa como imagen 1 para otra casilla (ej. cabeza abierta desde la cerrada).
+        guias = os.path.join(RAIZ, pj["guias"]) if pj.get("guias") else None
+        desde = pj.get("desde", {})
         for cas in casillas:
             destino = os.path.join(carpeta, cas + ".webp")
-            antes = os.path.join(base, cas + ".webp")
+            antes, modo = os.path.join(base, cas + ".webp"), "igual"
+            if cas in desde:
+                antes, modo = os.path.join(base, desde[cas] + ".webp"), "desde"
+            elif guias and os.path.exists(os.path.join(guias, cas + ".webp")):
+                antes, modo = os.path.join(guias, cas + ".webp"), "guia"
             if os.path.exists(destino) and not pedido.get("rehacer"):
                 pares.append((f"{t['personaje']}/{cas}", antes, destino)); continue
             w, h = tamano_salida(antes)
@@ -202,9 +212,17 @@ def main():
             costo = neurons(w, h, len(refs[:4]))
             if gastado + costo > tope:
                 informe.append(f"PARADO: se llegó al tope de {tope:.0f} neurons del día; faltó {cas}"); break
-            prompt = (f"Redraw the character from image 1 in exactly the same pose and framing: {describir_pose(pj.get('alias', {}).get(cas, cas))}. "
-                      f"Use exactly the character design, proportions, markings and colors of the reference character in the other images "
+            pose = describir_pose(pj.get('alias', {}).get(cas, cas))
+            diseno = (f"Use exactly the character design, proportions, markings and colors of the reference character in the other images "
                       f"({pj['descripcion']}). {pj.get('extra', '')} Style: {ESTILO}.")
+            if modo == "guia":
+                prompt = (f"Image 1 is only a rough gray 3D mannequin used as a pose guide: copy ONLY its body pose, leg positions, "
+                          f"camera angle and framing, never its gray plastic look, shapes or face. Draw the real cartoon character "
+                          f"in that pose: {pose}. {diseno}")
+            elif modo == "desde":
+                prompt = (f"Redraw the same character from image 1 with the same framing and design, changing only this: {pose}. {diseno}")
+            else:
+                prompt = f"Redraw the character from image 1 in exactly the same pose and framing: {pose}. {diseno}"
             try:
                 crudo = pedir_imagen(cuenta, token, prompt, refs, w, h, int(t.get("semilla", 7)))
             except Exception as e:
