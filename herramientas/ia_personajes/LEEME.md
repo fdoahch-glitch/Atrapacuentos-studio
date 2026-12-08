@@ -16,3 +16,9 @@ Secretos del repositorio (Settings → Secrets and variables → Actions → New
    Los dibujos **no** reemplazan los del programa hasta que se revisen y se aprueben.
 
 Si un dibujo ya existe en `resultados/`, no se vuelve a pedir (no gasta), salvo con `"rehacer": true`.
+
+## Animales desde cero (los 51 del catálogo)
+Están en `personajes.json` → `_desde_cero`. Se hace en dos pasos:
+1. `{"personaje": "todos", "casillas": "modelo"}`: un dibujo «modelo» de cada animal (de la miniatura saca solo la especie y los colores).
+2. `{"personaje": "gato", "casillas": "todas"}`: las 36 poses del juego completo, copiando ese modelo.
+Lo que ya existe no se vuelve a pedir, así que se puede repetir el mismo pedido otro día y sigue donde quedó.

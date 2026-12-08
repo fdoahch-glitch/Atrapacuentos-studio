@@ -1,21 +1,11 @@
 {
   "nota": "Cambia este archivo y súbelo a la rama: GitHub dibuja lo pedido. 'casillas' puede ser una lista o el nombre de un grupo de personajes.json.",
-  "tope_neurons": 9000,
+  "tope_neurons": 5000,
   "rehacer": false,
   "trabajos": [
     {
-      "personaje": "gonkoken",
-      "casillas": "grises",
-      "semilla": 7
-    },
-    {
-      "personaje": "arackar",
-      "casillas": "boca_abierta_caminando",
-      "semilla": 7
-    },
-    {
-      "personaje": "arackar",
-      "casillas": "cabezas",
+      "personaje": "todos",
+      "casillas": "modelo",
       "semilla": 7
     }
   ],
@@ -26,5 +16,5 @@
       "semilla": 7
     }
   ],
-  "fecha": "2026-12-08 tanda: 28 poses de Gonkoken + 11 de Arackar"
+  "fecha": "2026-12-08 modelo de cada animal desde cero (lo que falte sigue manana)"
 }

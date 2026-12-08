@@ -36,6 +36,8 @@ def describir_pose(cas):
     if cas.startswith("cabf_"): return f"close-up of the head and neck only, front view, {boca[cas[-1]]}"
     if cas.startswith("frente_w"): return "full body front view walking toward the viewer"
     if cas == "frente_c": return "full body front view standing, mouth closed"
+    if cas == "frente_a": return "full body front view standing, mouth open as if talking"
+    if cas == "modelo": return "full body side view standing, facing left, mouth closed, gentle smile"
     if cas == "tq_c": return "full body three-quarter front view, mouth closed"
     if cas == "tq_a": return "full body three-quarter front view, mouth open as if talking"
     if cas == "tqe": return "full body three-quarter back view"
@@ -115,6 +117,53 @@ def hoja_comparar(pares, destino):
             W.paste(im, (10 + j * (C + 10), y + 18), im)
     W.save(destino)
 
+# las 36 poses del juego completo (mismos nombres que web/js/actor_poses.js)
+POSES_36 = ([f"perfil_c{k}" for k in range(1, 9)] + [f"perfil_a{k}" for k in range(1, 9)] +
+            ["qp_c", "qp_m", "qp_a", "qp_o", "cabp_c", "cabp_m", "cabp_a", "cabp_o", "cabf_c", "cabf_m", "cabf_a", "cabf_o",
+             "frente_c", "frente_w1", "frente_w2", "tq_c", "tq_a", "tqe", "espalda", "arriba"])
+
+def desde_cero(t, cero, salida, cuenta, token, tope, gastado, pares, informe):
+    """Animal sin dibujos: 1) 'modelo' sale de la miniatura (solo especie y colores); 2) cada pose usa ese modelo.
+    Devuelve lo gastado, o None si se llegó al tope del día."""
+    nombre = t["personaje"]; desc = cero["animales"][nombre]
+    casillas = t.get("casillas", "modelo")
+    casillas = {"modelo": ["modelo"], "todas": ["modelo"] + POSES_36}.get(casillas, casillas) if isinstance(casillas, str) else casillas
+    carpeta = os.path.join(salida, nombre); os.makedirs(carpeta, exist_ok=True)
+    mini = os.path.join(RAIZ, cero.get("miniaturas", "web/assets/miniaturas_cat"), nombre + ".webp")
+    modelo = os.path.join(carpeta, "modelo.webp")
+    for cas in casillas:
+        destino = os.path.join(carpeta, cas + ".webp")
+        if os.path.exists(destino) and not t.get("rehacer"):
+            continue
+        if cas == "modelo":
+            refs, w, h = [ref_png(mini)], 1024, 768
+            prompt = (f"Design a brand-new original cartoon character: {desc}, {describir_pose('modelo')}. "
+                      f"The reference image is only a rough placeholder made of simple shapes: keep the species, body proportions and main colors, "
+                      f"but draw a polished, appealing character with real anatomy, eyes with highlights and a friendly face. Style: {ESTILO}.")
+        else:
+            if not os.path.exists(modelo):
+                informe.append(f"FALTA el modelo de {nombre}: primero hay que pedir 'modelo'"); return gastado
+            cabeza = cas.startswith("cab")
+            refs, w, h = [ref_png(modelo)], (1024 if cabeza else 1024), (1024 if cabeza else 640)
+            prompt = (f"Draw the exact same character as in the reference image ({desc}): {describir_pose(cas)}. "
+                      f"Keep exactly the same design, proportions, markings and colors. Style: {ESTILO}.")
+        costo = neurons(w, h, len(refs))
+        if gastado + costo > tope:
+            informe.append(f"PARADO: se llegó al tope de {tope:.0f} neurons; faltó {nombre}/{cas} (sigue mañana)"); return None
+        try:
+            crudo = pedir_imagen(cuenta, token, prompt, refs, w, h, int(t.get("semilla", 7)))
+        except Exception as e:
+            informe.append(f"ERROR {nombre}/{cas}: {e}")
+            if "429" in str(e) or "4006" in str(e) or "neuron" in str(e).lower(): return None
+            continue
+        gastado += costo
+        im = Image.open(io.BytesIO(crudo))
+        im.save(os.path.join(carpeta, cas + "_crudo.png"))
+        fondo_transparente(im).save(destino, "WEBP", quality=92, method=6)
+        pares.append((f"{nombre}/{cas}", mini if cas == "modelo" else modelo, destino))
+        informe.append(f"ok {nombre}/{cas} {w}x{h} ~{costo:.0f} neurons"); print(informe[-1], flush=True)
+    return gastado
+
 def main():
     pedido = json.load(open(sys.argv[1], encoding="utf-8"))
     if not pedido.get("trabajos"):
@@ -126,7 +175,18 @@ def main():
     tope = float(pedido.get("tope_neurons", 9000))
     salida = os.path.join(RAIZ, pedido.get("salida", "herramientas/ia_personajes/resultados"))
     gastado, pares, informe = 0.0, [], []
-    for t in pedido["trabajos"]:
+    cero = personajes.get("_desde_cero", {"animales": {}})
+    trabajos = []
+    for t in pedido["trabajos"]:  # "personaje": "todos" = todos los animales desde cero
+        if t["personaje"] == "todos":
+            trabajos += [dict(t, personaje=k) for k in cero["animales"]]
+        else:
+            trabajos.append(t)
+    for t in trabajos:
+        if t["personaje"] not in personajes:
+            n = desde_cero(t, cero, salida, cuenta, token, tope, gastado, pares, informe)
+            if n is None: break
+            gastado = n; continue
         pj = personajes[t["personaje"]]
         base = os.path.join(RAIZ, pj["carpeta"])
         casillas = t["casillas"] if isinstance(t["casillas"], list) else pj["grupos"][t["casillas"]]
