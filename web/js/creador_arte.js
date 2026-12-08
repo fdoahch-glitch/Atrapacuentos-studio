@@ -309,6 +309,169 @@ function cuadrupedo(P,reptil){
   return {w:W,h:H,feet:[bx,GY],esc:.56,piezas:pcs,bob:reptil?5:9,root:{pv:[bx,by],a:reptil?.004:.008},criatura:reptil?"reptil":"cuadrupedo"};
 }
 
+/* ======================= gallo dibujado con detalle (dibujo animado infantil) =======================
+   Mismas piezas, pivotes y movimientos que el bípedo (cola, patas con rodilla IK, cuerpo, ala, cabeza, ojo, boca),
+   pero con anatomía de gallo de verdad: cresta de varias puntas, barbillas, pico ganchudo que abre y cierra (la «boca»
+   es la mitad de abajo del pico), cara roja, plumas del cuello, ala plegada con plumas separadas, cola de hoces largas
+   de varios colores, muslos con plumas y patas con escamas, espolón y cuatro dedos. Contorno parejo y sombra plana. */
+const OLG="#3b2016";
+/* traza la curva de una pluma: ancha en el medio, en punta al final */
+function plumaG(g,p0,p1,p2,p3,w0,col,lw,veta){
+  const n=18,L=[],R=[];
+  for(let i=0;i<=n;i++){const t=i/n,u=1-t;
+    const x=u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],y=u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1];
+    const dx=3*u*u*(p1[0]-p0[0])+6*u*t*(p2[0]-p1[0])+3*t*t*(p3[0]-p2[0]),dy=3*u*u*(p1[1]-p0[1])+6*u*t*(p2[1]-p1[1])+3*t*t*(p3[1]-p2[1]),d=Math.hypot(dx,dy)||1;
+    const w=w0*Math.sin(Math.PI*(.12+.88*t))*(t>.9?1-(t-.9)*4:1);L.push([x-dy/d*w,y+dx/d*w]);R.push([x+dy/d*w,y-dx/d*w]);}
+  g.beginPath();g.moveTo(L[0][0],L[0][1]);for(const q of L)g.lineTo(q[0],q[1]);for(let i=R.length-1;i>=0;i--)g.lineTo(R[i][0],R[i][1]);g.closePath();
+  g.fillStyle=col;g.fill();if(lw){g.strokeStyle=OLG;g.lineWidth=lw;g.lineJoin="round";g.stroke();}
+  if(veta){g.strokeStyle=veta;g.lineWidth=Math.max(1.5,w0*.12);g.lineCap="round";g.beginPath();g.moveTo(p0[0],p0[1]);g.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p0[0]+(p3[0]-p0[0])*.97,p0[1]+(p3[1]-p0[1])*.97);g.stroke();}
+}
+/* gota: punta redonda atrás y punta fina adelante (cresta, barbillas, plumas cortas) */
+function gotaG(g,x,y,len,w,ang){g.save();g.translate(x,y);g.rotate(ang);g.moveTo(0,0);g.restore();
+  const c=Math.cos(ang),s=Math.sin(ang),T=(a,b)=>[x+a*c-b*s,y+a*s+b*c];
+  const P=[T(0,w),T(-w*1.35,w),T(-w*1.35,-w),T(0,-w),T(len*.5,-w),T(len*.88,-w*.35),T(len,0),T(len*.88,w*.35),T(len*.5,w),T(0,w)];
+  g.moveTo(P[0][0],P[0][1]);g.bezierCurveTo(P[1][0],P[1][1],P[2][0],P[2][1],P[3][0],P[3][1]);g.bezierCurveTo(P[4][0],P[4][1],P[5][0],P[5][1],P[6][0],P[6][1]);g.bezierCurveTo(P[7][0],P[7][1],P[8][0],P[8][1],P[9][0],P[9][1]);}
+/* varias formas pegadas con un solo contorno: primero todos los bordes gruesos, después todos los rellenos */
+function unionG(g,formas,col,lw){g.lineJoin="round";g.lineCap="round";g.strokeStyle=OLG;g.lineWidth=lw*2;for(const f of formas){g.beginPath();f(g);g.stroke();}g.fillStyle=col;for(const f of formas){g.beginPath();f(g);g.fill();}}
+function galloArte(P){
+  const kL=clamp(P.cuerpo_largo||1,.75,1.35),kP=clamp(P.patas||1,.7,1.4),kG=clamp(P.grosor||1,.7,1.4),kH=clamp(P.cabeza_tam||1,.6,1.6),kN=clamp(P.cuello_largo||1,.4,2);
+  const W=820,H=560,GY=530,pcs=[];
+  const add=(n,x,y,w,h,pv,m,fn,ex)=>pcs.push(Object.assign({n,x,y,w,h,pv,m:m||{},img:pieza(w,h,g=>{g.translate(-x,-y);g.lineJoin="round";g.lineCap="round";ZONA=zonaDe(n);try{fn(g);}finally{ZONA="";}},false)},ex||{}));
+  const C=P.c1,C2=P.c2,CR=P.c3,OSC=shade(C,-.28),PECHO=shade(C,-.5),AM="#f0b429",AMo=shade(AM,-.25),LW=3.5;
+  const COLA=["#1d5a4c",shade(C,-.12),"#27406e","#174a3e",shade(CR,-.05),"#2e6a58"];
+  const L=158*kP,hipY=GY-L,hx=470,bx=hx-24,by=hipY-40*kG,rx=114*kL,ry=80*kG;
+  /* ---- cola: hoces largas que suben y caen, de varios colores, con plumas cortas doradas en la base ---- */
+  const tx=bx-rx*.82,ty=by-ry*.42;
+  add("cola",tx-330,ty-330,430,470,[tx,ty],{wave:{x:tx,y:ty,amp:.08,len:150,mx:260,ph:1},aw:.04,pw:-1,ai:.03},g=>{
+    const ex=k=>k;/* hoces de atrás hacia adelante */
+    const H5=[[-.15,240,215,22],[.25,265,240,25],[.6,258,245,26],[1,232,215,24],[1.45,200,172,21],[1.9,170,132,19]];
+    H5.forEach(([d,al,lg,w],i)=>{const sx=tx+10,sy=ty+4+d*6;
+      plumaG(g,[sx,sy],[sx-30-d*10,sy-al*.95],[sx-lg*.85,sy-al*1.02+d*18],[sx-lg,sy-al*.25+d*42+40],w*kL,COLA[i%COLA.length],LW*.8,"rgba(255,255,255,.22)");});
+    /* plumas medianas de la base, más claras */
+    for(let i=0;i<5;i++){const sx=tx+14,sy=ty+12+i*5;plumaG(g,[sx,sy],[sx-30,sy-60+i*10],[sx-80,sy-70+i*16],[sx-105-i*4,sy-20+i*18],12,i%2?shade(C2,-.15):C2,LW*.7,shade(C2,-.35));}
+  },{rol:"cola"});
+  /* ---- patas: muslo con plumas (pantalón) y canilla amarilla con escamas, espolón y 4 dedos ---- */
+  const pata=(nom,off,ph,lejos)=>{
+    const sombra=c=>lejos?shade(c,-.22):c,hxx=hx+off,l1=L*.36,l2=L-l1,kx=hxx-8,ky=hipY+l1,w1=30*kG;
+    add("muslo_"+nom,hxx-50,hipY-40,100,l1+64,[hxx,hipY],{ik:{shin:"canilla_"+nom,foot:[hxx,GY-8],phase:ph*TAU,bend:1}},g=>{
+      const c=sombra(OSC);g.beginPath();g.moveTo(hxx-w1,hipY-24);g.quadraticCurveTo(hxx+w1*1.15,hipY-30,hxx+w1*.9,hipY+l1*.55);
+      /* borde de abajo con plumitas */
+      const n=4;for(let i=0;i<n;i++){const x0=hxx+w1*.9-(i+.5)*(w1*1.75/n),y0=ky+10-Math.abs(i-1.5)*3;g.quadraticCurveTo(x0+w1*.22,y0+12,x0-w1*.22,y0);}
+      g.quadraticCurveTo(hxx-w1*1.2,hipY+l1*.4,hxx-w1,hipY-24);g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=OLG;g.lineWidth=LW;g.stroke();
+      g.strokeStyle=shade(c,-.25);g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.arc(hxx-w1*.4+i*w1*.4,hipY+l1*.25+i%2*8,7,.2,Math.PI-.2);g.stroke();}
+    },{rol:"pata",lado:lejos?"i":"d"});
+    add("canilla_"+nom,hxx-62,ky-14,124,l2+36,[kx,ky],{par:"muslo_"+nom},g=>{
+      const a=sombra(AM),ao=sombra(AMo),fy=GY-12;
+      /* dedos: tres adelante y uno atrás, con uñas */
+      const dedos=[[hxx+46,GY-2],[hxx+34,GY+6],[hxx+22,GY+3],[hxx-26,GY+1]];
+      g.lineCap="round";g.strokeStyle=OLG;g.lineWidth=12;for(const [x,y] of dedos){g.beginPath();g.moveTo(hxx,fy);g.quadraticCurveTo((hxx+x)/2,y-6,x,y);g.stroke();}
+      g.beginPath();g.moveTo(kx,ky);g.lineTo(hxx,fy);g.lineWidth=13*kG+LW*2;g.stroke();
+      /* espolón */
+      g.fillStyle=ao;g.beginPath();const sy=fy-l2*.32;g.moveTo(hxx-4,sy-6);g.quadraticCurveTo(hxx-20,sy,hxx-25,sy+10);g.quadraticCurveTo(hxx-14,sy+6,hxx-3,sy+6);g.closePath();g.fill();g.lineWidth=2.5;g.stroke();
+      g.strokeStyle=a;g.lineWidth=13*kG;g.beginPath();g.moveTo(kx,ky);g.lineTo(hxx,fy);g.stroke();
+      g.lineWidth=6.5;for(const [x,y] of dedos){g.beginPath();g.moveTo(hxx,fy);g.quadraticCurveTo((hxx+x)/2,y-6,x,y);g.stroke();}
+      g.fillStyle="#5a4030";for(const [x,y] of dedos){const s=x>hxx?1:-1;g.beginPath();g.ellipse(x+s*3,y+1,4,2.6,s>0?.3:-.3,0,TAU);g.fill();}
+      /* escamas */
+      g.strokeStyle=ao;g.lineWidth=2;for(let i=1;i<6;i++){const t=i/6,x=kx+(hxx-kx)*t,y=ky+(fy-ky)*t;g.beginPath();g.moveTo(x-5*kG,y-2);g.quadraticCurveTo(x,y+3,x+5*kG,y-2);g.stroke();}
+    },{rol:"pata",lado:lejos?"i":"d"});
+  };
+  pata("lejos",-18,.5,true);
+  /* ---- cuerpo: forma de gota inclinada, pecho oscuro abultado, montura de plumas doradas ---- */
+  const cuerpoPath=g=>{g.beginPath();g.moveTo(bx+rx*.5,by-ry*.95);
+    g.bezierCurveTo(bx+rx*1.05,by-ry*.75,bx+rx*1.12,by+ry*.35,bx+rx*.55,by+ry*.85);
+    g.bezierCurveTo(bx+rx*.1,by+ry*1.12,bx-rx*.55,by+ry*.95,bx-rx*.85,by+ry*.35);
+    g.bezierCurveTo(bx-rx*1.05,by-ry*.05,bx-rx*.95,by-ry*.55,bx-rx*.72,by-ry*.62);
+    g.bezierCurveTo(bx-rx*.3,by-ry*.82,bx+rx*.1,by-ry*1.05,bx+rx*.5,by-ry*.95);g.closePath();};
+  add("cuerpo",bx-rx-40,by-ry-60,2*rx+90,2*ry+110,[bx,by],{},g=>{
+    cuerpoPath(g);g.fillStyle=fill(g,P,C);g.fill();
+    g.save();cuerpoPath(g);g.clip();
+    g.fillStyle=PECHO;g.beginPath();g.ellipse(bx+rx*.62,by+ry*.25,rx*.5,ry*.82,-.35,0,TAU);g.fill();
+    g.fillStyle="rgba(40,15,10,.22)";g.beginPath();g.ellipse(bx-rx*.05,by+ry*1.05,rx*1.1,ry*.48,0,0,TAU);g.fill();
+    g.fillStyle="rgba(255,255,255,.16)";g.beginPath();g.ellipse(bx-rx*.15,by-ry*.55,rx*.5,ry*.2,-.1,0,TAU);g.fill();
+    g.restore();
+    /* montura: plumas en punta que caen sobre la cadera, hacia la cola */
+    for(let i=0;i<7;i++){const x=bx-rx*.8+i*rx*.13,y=by-ry*.5+Math.abs(i-3)*2;plumaG(g,[x+8,y-12],[x,y+10],[x-14,y+30],[x-26,y+48-i*2],8,i%2?C2:shade(C2,-.12),2,shade(C2,-.35));}
+    cuerpoPath(g);g.strokeStyle=OLG;g.lineWidth=LW;g.stroke();
+  },{rol:"cuerpo"});
+  pata("cerca",16,0,false);
+  /* ---- ala plegada: cobertoras arriba, franja dorada y primarias separadas en la punta ---- */
+  const sx=bx+rx*.25,sy=by-ry*.38;
+  add("ala",bx-rx-70,by-ry-50,2*rx+80,2*ry+100,[sx,sy],{aw:.1,pw:0,ai:.03,pi:-1},g=>{
+    /* primarias: plumas largas con la punta redondeada, una al lado de la otra */
+    for(let i=4;i>=0;i--){const x0=sx-rx*.2,y0=sy+ry*.35+i*6;plumaG(g,[x0,y0],[x0-rx*.4,y0+ry*.18],[x0-rx*.75,y0+ry*.12+i*4],[x0-rx*1.02+i*8,y0+i*7-ry*.05],13,i%2?shade(PECHO,.1):PECHO,LW*.75,"rgba(255,255,255,.18)");}
+    const ala=g=>{g.beginPath();g.moveTo(sx+rx*.28,sy-ry*.25);g.bezierCurveTo(sx+rx*.38,sy+ry*.35,sx+rx*.05,sy+ry*.72,sx-rx*.45,sy+ry*.62);
+      g.bezierCurveTo(sx-rx*.75,sy+ry*.55,sx-rx*.82,sy+ry*.28,sx-rx*.62,sy+ry*.12);g.bezierCurveTo(sx-rx*.3,sy-ry*.2,sx,sy-ry*.42,sx+rx*.28,sy-ry*.25);g.closePath();};
+    ala(g);g.fillStyle=shade(C,-.06);g.fill();
+    g.save();ala(g);g.clip();
+    /* franja dorada (secundarias) */
+    g.fillStyle=C2;g.beginPath();g.ellipse(sx-rx*.3,sy+ry*.52,rx*.55,ry*.2,-.12,0,TAU);g.fill();
+    for(let i=0;i<5;i++){g.strokeStyle=shade(C2,-.35);g.lineWidth=2;g.beginPath();const x=sx-rx*(.65-i*.14);g.moveTo(x,sy+ry*.38);g.lineTo(x-6,sy+ry*.7);g.stroke();}
+    /* hileras de cobertoras en escama */
+    g.strokeStyle=shade(C,-.3);g.lineWidth=2.2;for(let r=0;r<2;r++)for(let c=0;c<5;c++){const x=sx+rx*.15-c*rx*.17-r*rx*.08,y=sy+ry*(.02+r*.2);g.beginPath();g.arc(x,y,10,.25,Math.PI-.25);g.stroke();}
+    g.fillStyle="rgba(255,255,255,.15)";g.beginPath();g.ellipse(sx-rx*.05,sy-ry*.12,rx*.3,ry*.1,-.3,0,TAU);g.fill();
+    g.restore();ala(g);g.strokeStyle=OLG;g.lineWidth=LW;g.stroke();
+  },{rol:"brazo",lado:"d"});
+  /* ---- cabeza con cuello de plumas (esclavina), cara roja, cresta, barbillas y la parte de arriba del pico ---- */
+  const nx=bx+rx*.6,ny=by-ry*.7,hr=42*kH,hcx=nx+30,hcy=ny-92*kN,bX=hcx+hr*.72,bY=hcy+2;
+  const pico={x0:bX,y0:bY,tx:bX+34*kH,ty:bY+12*kH};
+  add("cabeza",nx-130,hcy-hr-90,hcx+hr+80-(nx-130),ny+110-(hcy-hr-90),[nx,ny],{ai:.02,pi:1,ta:.035,bend:{x:nx,y:ny,amp:.05,mx:90,hz:.3}},g=>{
+    /* cuello */
+    g.fillStyle=C2;g.strokeStyle=OLG;g.lineWidth=LW;
+    g.beginPath();g.moveTo(nx-30*kG,ny+14);g.bezierCurveTo(nx-26,ny-50,hcx-hr*1.2,hcy+30,hcx-hr*.7,hcy);g.lineTo(hcx+hr*.5,hcy+hr*.5);g.bezierCurveTo(hcx+10,hcy+60,nx+40,ny-30,nx+34*kG,ny+20);g.closePath();g.fill();g.stroke();
+    /* plumas del cuello: en punta, caen hacia atrás sobre los hombros */
+    const filas=4;for(let j=0;j<filas;j++){const t=j/(filas-1),cx=hcx-hr*.25+(nx-hcx+hr*.25)*t*.8,cy=hcy+hr*.55+(ny-hcy-hr*.55)*t*.8;
+      for(let k=-1;k<=1;k++){const x=cx+k*16,y=cy+Math.abs(k)*5,len=(30+j*9)*kG;
+        plumaG(g,[x+6,y-8],[x-2,y+len*.3],[x-10-len*.15,y+len*.65],[x-18-len*.3,y+len],12+j,(j+k)%2?C2:shade(C2,-.13),2.2,shade(C2,-.38));}}
+    /* cabeza */
+    g.fillStyle=shade(C2,-.04);g.beginPath();g.ellipse(hcx,hcy,hr,hr*.9,0,0,TAU);g.fill();g.lineWidth=LW;g.stroke();
+    /* cresta: varias puntas, un solo contorno */
+    const cb=[];const nP=5;for(let i=0;i<nP;i++){const u=i/(nP-1),a=Math.PI*(1.18+u*.62),x=hcx+Math.cos(a)*hr*.72+hr*.12,y=hcy+Math.sin(a)*hr*.72,h=(22+Math.sin(u*Math.PI)*18)*kH,w=(9+Math.sin(u*Math.PI)*3)*kH;
+      cb.push(gg=>gotaG(gg,x,y,h,w,a-.35*(1-u)+.1));}
+    cb.push(gg=>{gg.ellipse(hcx+hr*.08,hcy-hr*.7,hr*.78,hr*.28,.12,0,TAU);});
+    unionG(g,cb,CR,LW);
+    g.fillStyle="rgba(255,255,255,.28)";g.beginPath();g.ellipse(hcx-hr*.1,hcy-hr*1.05,hr*.35,hr*.1,-.3,0,TAU);g.fill();
+    /* barbillas (dos, una detrás de la otra) */
+    unionG(g,[gg=>gotaG(gg,bX-4,bY+hr*.55,30*kH,9*kH,Math.PI/2+.12)],shade(CR,-.18),LW*.9);
+    unionG(g,[gg=>gotaG(gg,bX+3,bY+hr*.5,34*kH,11*kH,Math.PI/2-.05)],CR,LW);
+    g.fillStyle="rgba(255,255,255,.25)";g.beginPath();g.ellipse(bX+6,bY+hr*1.05,3,7,-.1,0,TAU);g.fill();
+    /* cara roja */
+    g.fillStyle=CR;g.beginPath();g.ellipse(hcx+hr*.35,hcy+hr*.12,hr*.55,hr*.46,-.2,0,TAU);g.fill();
+    /* pico de arriba: ganchudo, con orificio de la nariz */
+    g.fillStyle=AM;g.beginPath();g.moveTo(pico.x0-4,pico.y0-12*kH);g.bezierCurveTo(pico.x0+14*kH,pico.y0-14*kH,pico.tx,pico.y0-6*kH,pico.tx,pico.ty);
+    g.bezierCurveTo(pico.tx-8*kH,pico.ty-4*kH,pico.x0+10*kH,pico.y0+2,pico.x0-4,pico.y0+4);g.closePath();g.fill();g.lineWidth=LW*.85;g.stroke();
+    g.fillStyle=AMo;g.beginPath();g.ellipse(pico.x0+8*kH,pico.y0-6*kH,3,1.6,-.2,0,TAU);g.fill();
+    g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(pico.x0+14*kH,pico.y0-9*kH,6*kH,1.8,-.15,0,TAU);g.fill();
+  },{rol:"cabeza"});
+  /* ---- ojo grande y expresivo ---- */
+  const ex=hcx+hr*.28,ey=hcy-hr*.12,ok=clamp(P.ojo_tam||1,.6,1.4)*kH;
+  add("ojo",ex-24,ey-26,48,52,[ex,ey],{blink:1,exp:{feliz:{sy:.5},sorpresa:{sy:1.2,sx:1.1},triste:{sy:.85},enojo:{sy:.75},dormido:{sy:.12}},par:"cabeza"},g=>{
+    g.fillStyle="#fff";g.beginPath();g.ellipse(ex,ey,12*ok,14*ok,0,0,TAU);g.fill();g.strokeStyle=OLG;g.lineWidth=2.6;g.stroke();
+    const iris=P.ojo_color&&P.ojo_color!=="#2a1a10"?P.ojo_color:"#d9861e";circ(g,ex+3*ok,ey+1*ok,8.5*ok,iris);circ(g,ex+4*ok,ey+1*ok,5*ok,"#1a1010");
+    circ(g,ex+6.5*ok,ey-2.5*ok,2.6*ok,"#fff");circ(g,ex+2*ok,ey+4*ok,1.2*ok,"rgba(255,255,255,.8)");
+  },{rol:"ojo",lado:"d"});
+  /* ---- boca = parte de abajo del pico: cerrada en reposo, se abre con las vocales ---- */
+  const hx0=pico.x0-2,hy0=pico.y0+3,bw=60*kH,bxx=hx0-16,byy=hy0-30*kH,bh=80*kH;
+  const picoAbajo=(g,a,conArriba)=>{
+    const R=(x,y)=>{const dx=x-hx0,dy=y-hy0,c=Math.cos(a),s=Math.sin(a);return [hx0+dx*c-dy*s,hy0+dx*s+dy*c];};
+    const pt=R(pico.tx-5*kH,pico.ty+3*kH),c1=R(pico.x0+16*kH,pico.y0+2),b1=R(pico.x0+12*kH,pico.y0+12*kH),b0=R(pico.x0-4,pico.y0+11*kH);
+    if(a>.02){/* interior de la boca y lengua */
+      g.fillStyle="#7a1f2a";g.beginPath();g.moveTo(hx0-2,hy0);g.bezierCurveTo(pico.x0+10*kH,pico.y0+2,pico.tx-8*kH,pico.ty-4*kH,pico.tx-2,pico.ty);g.lineTo(pt[0],pt[1]);g.quadraticCurveTo(c1[0],c1[1],hx0-2,hy0+2);g.closePath();g.fill();
+      const lg=R(pico.x0+12*kH,pico.y0+4);g.fillStyle="#ff8a98";g.beginPath();g.ellipse(lg[0],lg[1]-2,9*kH,4*kH,a,0,TAU);g.fill();}
+    g.fillStyle=AMo;g.strokeStyle=OLG;g.lineWidth=LW*.85;g.beginPath();g.moveTo(b0[0],b0[1]-8*kH);const t0=R(pico.x0-4,pico.y0+3);g.lineTo(t0[0],t0[1]);
+    g.quadraticCurveTo(c1[0],c1[1],pt[0],pt[1]);g.quadraticCurveTo(b1[0],b1[1],b0[0],b0[1]);g.closePath();g.fill();g.stroke();
+    if(conArriba){g.fillStyle=AM;g.beginPath();g.moveTo(pico.x0-4,pico.y0-12*kH);g.bezierCurveTo(pico.x0+14*kH,pico.y0-14*kH,pico.tx,pico.y0-6*kH,pico.tx,pico.ty);
+      g.bezierCurveTo(pico.tx-8*kH,pico.ty-4*kH,pico.x0+10*kH,pico.y0+2,pico.x0-4,pico.y0+4);g.closePath();g.fill();g.stroke();
+      g.fillStyle=shade(AM,-.25);g.beginPath();g.ellipse(pico.x0+8*kH,pico.y0-6*kH,3,1.6,-.2,0,TAU);g.fill();
+      g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(pico.x0+14*kH,pico.y0-9*kH,6*kH,1.8,-.15,0,TAU);g.fill();}
+  };
+  const mk=(a,up)=>pieza(bw,bh,g=>{g.translate(-bxx,-byy);g.lineJoin="round";g.lineCap="round";picoAbajo(g,a,up);},false);
+  pcs.push({n:"boca",x:bxx,y:byy,w:bw,h:bh,pv:[nx,ny],img:mk(0,false),rol:"boca",m:{par:"cabeza"},
+    alts:{v1:mk(.52,true),v2:mk(.36,true),v3:mk(.26,true),v4:mk(.12,true),e_feliz:mk(.08,true),e_triste:mk(0,false),e_sorpresa:mk(.45,true),e_enojo:mk(0,false)}});
+  const order=["cola","muslo_lejos","canilla_lejos","cuerpo","muslo_cerca","canilla_cerca","ala","cabeza","ojo","boca"];
+  pcs.sort((a,b)=>order.indexOf(a.n)-order.indexOf(b.n));
+  return {w:W,h:H,feet:[hx,GY],esc:.5,piezas:pcs,bob:10,root:{pv:[hx,hipY],a:.012},criatura:"bipedo"};
+}
+
 /* ======================= bípedo (dinosaurio, ave, canguro) ======================= */
 const EB={
   trex:{hr:50,sn:84,muslo:40},
@@ -322,6 +485,7 @@ const EB={
   avestruz:{cuello:200,cuelloX:4,sx:-18,cuelloR:11,cabCol:"#d9b9a8",cola:"avestruz",ala:"avestruz",pico:"plano",muslo:40,patasCol:"#d9b9a8"}
 };
 function bipedo(P){
+  if(P.esp==="gallo"&&!P.gallo_simple)return galloArte(P);
   const B=Object.assign({},EB[P.esp]||{});
   if(P.cabeza_tam!=null||P.hocico_largo!=null){B.hr=(B.hr||38)*clamp(P.cabeza_tam||1,.5,1.8);B.sn=(B.sn||(P.hocico==="corto"?30:P.hocico==="medio"?48:70))*clamp(P.hocico_largo||1,.4,2);}
   if(P.cuello_largo!=null)B.cuello=((B.cuello||0)+46)*clamp(P.cuello_largo,.3,2.4)-46;
