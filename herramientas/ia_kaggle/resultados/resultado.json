@@ -1,11 +1,11 @@
 {
  "pasos": 4,
- "total_segundos": 205,
+ "total_segundos": 280,
  "resultados": [
   {
    "nombre": "gallo__perfil_c1",
-   "ok": false,
-   "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 3.31 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.86 GiB is free. Including non-PyTorch memory, this process has 12.70 GiB memory in use. Of the allocated memory 12.54 GiB is allocated by PyTorch, and 39.26 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://do"
+   "ok": true,
+   "segundos": 100
   }
  ]
 }

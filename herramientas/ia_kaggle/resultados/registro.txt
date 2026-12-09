@@ -1,7 +1,7 @@
-00:19:16 Internet: sí
-00:19:16 Python 3.13.16 | instalando librerías...
-00:19:41 pip terminó con código 0
-00:19:41 nsformers) (2.21.0)
+00:34:33 Internet: sí
+00:34:33 Python 3.13.16 | instalando librerías...
+00:35:00 pip terminó con código 0
+00:35:00 nsformers) (2.21.0)
 Requirement already satisfied: mdurl~=0.1 in /usr/local/lib/python3.13/dist-packages (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers) (0.1.2)
 Downloading diffusers-0.43.0-py3-none-any.whl (6.5 MB)
 Downloading transformers-5.27.0-py3-none-any.whl (14.0 MB)
@@ -42,39 +42,14 @@ litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-
 datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.
 gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
 
-00:20:09 GPU: Tesla T4 | cantidad: 2
-00:20:09 Cargando ovedrive/Qwen-Image-Edit-2511-4bit ...
-00:20:09 diffusers 0.43.0 | transformers 5.27.0
-00:20:09 Cargando codificador de texto en la tarjeta 1...
-00:20:57 Cargando transformer en la tarjeta 0...
-00:22:15 Memoria tarjeta 0 / 1 (GB): 11.8 5.1
-00:22:24 Modo rápido activo (4 pasos)
-00:22:24 Modelo listo en 189 s
-00:22:41 ERROR gallo__perfil_c1: OutOfMemoryError('CUDA out of memory. Tried to allocate 3.31 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.86 GiB is free. Including non-PyTorch memory, this process has 12.70 GiB memory in use. Of the allocated memory 12.54 GiB is allocated by PyTorch, and 39.26 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://do
-00:22:41 sor.py", line 607, in forward
-    return self.processor(
-           ~~~~~~~~~~~~~~^
-        self,
-        ^^^^^
-    ...<3 lines>...
-        **cross_attention_kwargs,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/transformers/transformer_qwenimage.py", line 560, in __call__
-    joint_hidden_states = dispatch_attention_fn(
-        joint_query,
-    ...<6 lines>...
-        parallel_config=self._parallel_config,
-    )
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/attention_dispatch.py", line 439, in dispatch_attention_fn
-    return backend_fn(**kwargs)
-  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/attention_dispatch.py", line 3850, in _native_attention
-    out = torch.nn.functional.scaled_dot_product_attention(
-        query=query,
-    ...<6 lines>...
-        enable_gqa=enable_gqa,
-    )
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.31 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.86 GiB is free. Including non-PyTorch memory, this process has 12.70 GiB memory in use. Of the allocated memory 12.54 GiB is allocated by PyTorch, and 39.26 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
-
-00:22:41 Terminado en 205 s
+00:35:32 GPU: Tesla T4 | cantidad: 2
+00:35:32 Cargando ovedrive/Qwen-Image-Edit-2511-4bit ...
+00:35:32 diffusers 0.43.0 | transformers 5.27.0
+00:35:32 tamaños del módulo antes: 1048576 147456
+00:35:32 Cargando codificador de texto en la tarjeta 1...
+00:36:10 Cargando transformer en la tarjeta 0...
+00:37:25 Memoria tarjeta 0 / 1 (GB): 11.8 5.1
+00:37:33 Modo rápido activo (4 pasos)
+00:37:33 Modelo listo en 180 s
+00:39:13 ok gallo__perfil_c1 en 100 s
+00:39:13 Terminado en 280 s
