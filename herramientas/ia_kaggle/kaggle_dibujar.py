@@ -48,6 +48,8 @@ def main():
         tr = QwenImageTransformer2DModel.from_pretrained(MODELO, subfolder="transformer", torch_dtype=tipo, device_map={"": 0})
         pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, transformer=tr, text_encoder=te, torch_dtype=tipo)
         pipe.vae.to("cuda:0")
+        # el pipeline elige solo la «tarjeta de trabajo» y escogía la 1 (donde está el texto): se fuerza la 0
+        QwenImageEditPlusPipeline._execution_device = property(lambda self: torch.device("cuda:0"))
         pipe.vae.enable_tiling()
         log("Memoria tarjeta 0 / 1 (GB):", round(torch.cuda.memory_allocated(0) / 1e9, 1), round(torch.cuda.memory_allocated(1) / 1e9, 1))
     else:
