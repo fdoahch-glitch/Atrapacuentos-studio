@@ -34,12 +34,22 @@ def main():
     log("GPU:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "NINGUNA", "| cantidad:", torch.cuda.device_count())
     tipo = torch.bfloat16
     log("Cargando", MODELO, "...")
-    # Kaggle da 2 tarjetas T4 de ~14,5 GB: el transformer (~12 GB) no cabe junto al codificador de texto en una sola.
-    # device_map="balanced" reparte las piezas entre las dos tarjetas.
-    if torch.cuda.device_count() >= 2:
-        pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, torch_dtype=tipo, device_map="balanced",
-                                                         max_memory={0: "13GiB", 1: "13GiB"})
-        log("Reparto entre tarjetas:", getattr(pipe, "hf_device_map", "?"))
+    # Kaggle da 2 tarjetas T4 de ~14,5 GB: el transformer (~12 GB) va en la tarjeta 0 y el codificador de texto (~5 GB) en la 1.
+    # (device_map="balanced" del pipeline falló con tensores «meta», así que se colocan a mano.)
+    import diffusers, transformers
+    from diffusers import QwenImageTransformer2DModel
+    from transformers import Qwen2_5_VLForConditionalGeneration
+    log("diffusers", diffusers.__version__, "| transformers", transformers.__version__)
+    DOS = torch.cuda.device_count() >= 2
+    if DOS:
+        log("Cargando codificador de texto en la tarjeta 1...")
+        te = Qwen2_5_VLForConditionalGeneration.from_pretrained(MODELO, subfolder="text_encoder", torch_dtype=tipo, device_map={"": 1})
+        log("Cargando transformer en la tarjeta 0...")
+        tr = QwenImageTransformer2DModel.from_pretrained(MODELO, subfolder="transformer", torch_dtype=tipo, device_map={"": 0})
+        pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, transformer=tr, text_encoder=te, torch_dtype=tipo)
+        pipe.vae.to("cuda:0")
+        pipe.vae.enable_tiling()
+        log("Memoria tarjeta 0 / 1 (GB):", round(torch.cuda.memory_allocated(0) / 1e9, 1), round(torch.cuda.memory_allocated(1) / 1e9, 1))
     else:
         pipe = QwenImageEditPlusPipeline.from_pretrained(MODELO, torch_dtype=tipo)
         pipe.enable_model_cpu_offload()
@@ -58,9 +68,16 @@ def main():
         try:
             ref = Image.open(io.BytesIO(base64.b64decode(t["ref_b64"]))).convert("RGB")
             t1 = time.time()
-            img = pipe(image=[ref], prompt=t["prompt"], negative_prompt=" ", true_cfg_scale=cfg,
-                       num_inference_steps=pasos, width=t["ancho"], height=t["alto"],
-                       generator=torch.manual_seed(int(t.get("semilla", 7)))).images[0]
+            extra = dict(prompt=t["prompt"], negative_prompt=" ")
+            if DOS:  # el texto se codifica en la tarjeta 1 y los resultados pasan a la 0
+                pe, pm = pipe.encode_prompt(prompt=t["prompt"], image=[ref], device=torch.device("cuda:1"))
+                extra = dict(prompt_embeds=pe.to("cuda:0"), prompt_embeds_mask=None if pm is None else pm.to("cuda:0"))
+                if cfg > 1.0:
+                    ne, nm = pipe.encode_prompt(prompt=" ", image=[ref], device=torch.device("cuda:1"))
+                    extra.update(negative_prompt_embeds=ne.to("cuda:0"), negative_prompt_embeds_mask=None if nm is None else nm.to("cuda:0"))
+                torch.cuda.empty_cache()
+            img = pipe(image=[ref], true_cfg_scale=cfg, num_inference_steps=pasos, width=t["ancho"], height=t["alto"],
+                       generator=torch.manual_seed(int(t.get("semilla", 7))), **extra).images[0]
             img.save(os.path.join(SALIDA, nombre + ".png"))
             seg = time.time() - t1
             log(f"ok {nombre} en {seg:.0f} s")
