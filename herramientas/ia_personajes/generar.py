@@ -216,8 +216,8 @@ def main():
             diseno = (f"Use exactly the character design, proportions, markings and colors of the reference character in the other images "
                       f"({pj['descripcion']}). {pj.get('extra', '')} Style: {ESTILO}.")
             if modo == "guia":
-                prompt = (f"Image 1 is only a rough gray 3D mannequin used as a pose guide: copy ONLY its body pose, leg positions, "
-                          f"camera angle and framing, never its gray plastic look, shapes or face. Draw the real cartoon character "
+                prompt = (f"Image 1 is only a rough 3D mannequin used as a pose guide: copy ONLY its body pose, leg positions, "
+                          f"camera angle and framing, never its plastic look, shapes or face. Draw the real cartoon character "
                           f"in that pose: {pose}. {diseno}")
             elif modo == "desde":
                 prompt = (f"Redraw the same character from image 1 with the same framing and design, changing only this: {pose}. {diseno}")

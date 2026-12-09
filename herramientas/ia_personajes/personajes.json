@@ -131,6 +131,55 @@
       ]
     }
   },
+  "cerdo": {
+    "carpeta": "herramientas/ia_personajes/resultados/cerdo",
+    "modelo": [
+      "modelo"
+    ],
+    "guias": "herramientas/ia_personajes/guias/cerdo",
+    "descripcion": "a cute cartoon pink pig (one of the three little pigs), light pink body, darker pink snout and inner ears, floppy ears, small curly tail, big friendly eyes, short legs",
+    "extra": "Same drawing style and same pink as the reference image. Only one pig in the picture, no clothes, no ground line.",
+    "grupos": {
+      "todas": [
+        "perfil_c1",
+        "perfil_c2",
+        "perfil_c3",
+        "perfil_c4",
+        "perfil_c5",
+        "perfil_c6",
+        "perfil_c7",
+        "perfil_c8",
+        "perfil_a1",
+        "perfil_a2",
+        "perfil_a3",
+        "perfil_a4",
+        "perfil_a5",
+        "perfil_a6",
+        "perfil_a7",
+        "perfil_a8",
+        "qp_c",
+        "qp_m",
+        "qp_a",
+        "qp_o",
+        "cabp_c",
+        "cabp_m",
+        "cabp_a",
+        "cabp_o",
+        "cabf_c",
+        "cabf_m",
+        "cabf_a",
+        "cabf_o",
+        "frente_c",
+        "frente_w1",
+        "frente_w2",
+        "tq_c",
+        "tq_a",
+        "tqe",
+        "espalda",
+        "arriba"
+      ]
+    }
+  },
   "_desde_cero": {
     "nota": "Animales que se dibujan desde cero: primero 'modelo' (hoja del diseño, sale de la miniatura), después cada pose usa ese modelo.",
     "miniaturas": "web/assets/miniaturas_cat",

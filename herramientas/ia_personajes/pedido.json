@@ -5,7 +5,9 @@
   "trabajos": [
     {
       "personaje": "lobo",
-      "casillas": "terminar",
+      "casillas": [
+        "arriba"
+      ],
       "semilla": 11
     }
   ],
