@@ -41,6 +41,15 @@ def main():
     from transformers import Qwen2_5_VLForConditionalGeneration
     log("diffusers", diffusers.__version__, "| transformers", transformers.__version__)
     DOS = torch.cuda.device_count() >= 2
+    # La T4 se quedó sin memoria en la atención (demasiadas «piezas» de imagen): se achica la imagen de referencia que ve el modelo.
+    import importlib
+    try:
+        mod = importlib.import_module("diffusers.pipelines.qwenimage.pipeline_qwenimage_edit_plus")
+        log("tamaños del módulo antes:", getattr(mod, "VAE_IMAGE_SIZE", "?"), getattr(mod, "CONDITION_IMAGE_SIZE", "?"))
+        mod.VAE_IMAGE_SIZE = 512 * 512
+        mod.CONDITION_IMAGE_SIZE = 256 * 256
+    except Exception as e:
+        log("No pude achicar la referencia:", repr(e)[:200])
     if DOS:
         log("Cargando codificador de texto en la tarjeta 1...")
         te = Qwen2_5_VLForConditionalGeneration.from_pretrained(MODELO, subfolder="text_encoder", torch_dtype=tipo, device_map={"": 1})
