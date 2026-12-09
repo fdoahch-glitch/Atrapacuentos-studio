@@ -1,72 +1,12 @@
 {
   "nota": "Cambia este archivo y súbelo a la rama: GitHub dibuja lo pedido. 'casillas' puede ser una lista o el nombre de un grupo de personajes.json.",
-  "tope_neurons": 1000,
-  "rehacer": false,
+  "tope_neurons": 4000,
+  "rehacer": true,
   "trabajos": [
     {
-      "personaje": "cerdo",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "pato",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "cisne",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "oso",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "osito",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "conejo",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "tortuga",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "gato",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "raton",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "leon",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "burro",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "perro",
-      "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "gallo",
-      "casillas": "todas",
-      "semilla": 7
+      "personaje": "lobo",
+      "casillas": "terminar",
+      "semilla": 11
     }
   ],
   "ejemplo": [
