@@ -44,7 +44,8 @@ def describir_pose(cas):
                              "the head turned away toward the left, the face is NOT visible")
     if cas == "espalda": return ("full body seen from directly behind: we see the rump, the tail and the back of the head and ears, "
                                  "the face is NOT visible")
-    if cas == "arriba": return "full body top-down view seen from directly above: we see the top of the back, the top of the head and ears, and the tail"
+    if cas == "arriba": return ("bird's-eye view: the camera is directly above looking straight down, we see only the top of the back, "
+                                "the top of the head with both ears, and the tail; the legs are hidden under the body, NOT a side view")
     return ""
 
 def ref_png(path, lado=504):

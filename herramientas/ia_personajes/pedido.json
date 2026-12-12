@@ -3,6 +3,20 @@
   "tope_neurons": 9000,
   "trabajos": [
     {
+      "personaje": "lobo",
+      "casillas": "repaso",
+      "semilla": 13,
+      "rehacer": true
+    },
+    {
+      "personaje": "cerdo",
+      "casillas": [
+        "arriba"
+      ],
+      "semilla": 13,
+      "rehacer": true
+    },
+    {
       "personaje": "cerdo",
       "casillas": "todas",
       "semilla": 11
@@ -68,5 +82,5 @@
       "semilla": 23
     }
   ],
-  "fecha": "2026-12-12: lobo y cerdito terminados; sigue la lista sin rehacer lo que ya existe"
+  "fecha": "2026-12-12 repaso: lobo pasos y ¾ (solo el modelo como referencia) y cerdito desde arriba"
 }

@@ -87,8 +87,7 @@
   "lobo": {
     "carpeta": "herramientas/ia_personajes/resultados/lobo",
     "modelo": [
-      "modelo",
-      "qp_c"
+      "modelo"
     ],
     "guias": "herramientas/ia_personajes/guias/lobo",
     "desde": {
@@ -128,6 +127,28 @@
         "cabp_m",
         "cabp_o",
         "cabf_a"
+      ],
+      "repaso": [
+        "perfil_c1",
+        "perfil_c2",
+        "perfil_c3",
+        "perfil_c4",
+        "perfil_c5",
+        "perfil_c6",
+        "perfil_c7",
+        "perfil_c8",
+        "perfil_a1",
+        "perfil_a2",
+        "perfil_a3",
+        "perfil_a4",
+        "perfil_a5",
+        "perfil_a6",
+        "perfil_a7",
+        "perfil_a8",
+        "tq_c",
+        "tq_a",
+        "tqe",
+        "arriba"
       ]
     }
   },
