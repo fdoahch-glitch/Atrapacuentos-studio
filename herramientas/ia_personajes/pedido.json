@@ -1,81 +1,86 @@
 {
-  "nota": "Cambia este archivo y súbelo a la rama: GitHub dibuja lo pedido. 'casillas' puede ser una lista o el nombre de un grupo de personajes.json.",
-  "tope_neurons": 1000,
-  "rehacer": false,
+  "nota": "Generar únicamente las imágenes que todavía no existen en resultados/. No rehacer ni sobrescribir imágenes ya generadas.",
+  "tope_neurons": 9000,
   "trabajos": [
+    {
+      "personaje": "lobo",
+      "casillas": "repaso",
+      "semilla": 13,
+      "rehacer": true
+    },
+    {
+      "personaje": "cerdo",
+      "casillas": [
+        "arriba"
+      ],
+      "semilla": 13,
+      "rehacer": true
+    },
     {
       "personaje": "cerdo",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 11
     },
     {
       "personaje": "pato",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 12
     },
     {
       "personaje": "cisne",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 13
     },
     {
       "personaje": "oso",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 14
     },
     {
       "personaje": "osito",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 15
     },
     {
       "personaje": "conejo",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 16
     },
     {
       "personaje": "tortuga",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 17
     },
     {
       "personaje": "gato",
       "casillas": "todas",
-      "semilla": 7
-    },
-    {
-      "personaje": "raton",
-      "casillas": "todas",
-      "semilla": 7
+      "semilla": 18
     },
     {
       "personaje": "leon",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 19
+    },
+    {
+      "personaje": "raton",
+      "casillas": "todas",
+      "semilla": 20
     },
     {
       "personaje": "burro",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 21
     },
     {
       "personaje": "perro",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 22
     },
     {
       "personaje": "gallo",
       "casillas": "todas",
-      "semilla": 7
+      "semilla": 23
     }
   ],
-  "ejemplo": [
-    {
-      "personaje": "gonkoken",
-      "casillas": "prueba",
-      "semilla": 7
-    }
-  ],
-  "fecha": "2026-12-08 por cuento: Tres cerditos primero (lobo ya esta hecho)",
-  "orden_por_cuento": "Tres cerditos: cerdo+lobo | Patito feo: pato+cisne | Ricitos: oso+osito | Liebre y tortuga: conejo+tortuga | Gato con botas: gato | Leon y raton: leon+raton | Musicos: burro+perro+gallo"
+  "fecha": "2026-12-12 repaso: lobo pasos y ¾ (solo el modelo como referencia) y cerdito desde arriba"
 }

@@ -25,7 +25,7 @@ PRUEBAS = {
     "expv.py": ["¡Listo!", "errores: []"],
     "fps.py": ["errores: []"],
     "dist.py": ["botones ayuda: [True, True, True]", "reporte incluye error: True", "diagnóstico incluye WebGPU: True | incluye WebGL2 y MSAA: True"],
-    "cuentos_animales.py": ["animales del catálogo: 58 | figuras humanas: 34 | animales sin datos: [] | claves sin especie: []", "catálogo: 51", "errores: []"],
+    "cuentos_animales.py": ["por poses (cerditos y lobo): 16", "animales del catálogo: 42 | figuras humanas: 34 | animales sin datos: [] | claves sin especie: []", "catálogo: 51", "errores: []"],
     "especies.py": ["especies dibujadas: 8", "en el cuadro: 8 de 8", "errores: []"],
     "criatura3d.py": ["criaturas 3D: 8", "errores: []"],
     "estilo3d.py": ["estilo: 3d | motor GPU activo: True | personajes: 2", "panel Vista 3D: True | vista elegida: frente", "errores: []"],
