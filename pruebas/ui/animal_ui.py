@@ -16,7 +16,7 @@ async def main():
     async with pg.expect_file_chooser() as fc:
         await pg.click("#tImg")
     await (await fc.value).set_files("trex.png");await pg.wait_for_timeout(1000)
-    await pg.click("#tAuto");await pg.wait_for_timeout(300)
+    await pg.click("[data-paso='2']");await pg.click("#tAuto");await pg.wait_for_timeout(300)
     await pg.click("[data-deta]");await pg.wait_for_timeout(1500)
     print("huesos:",await pg.evaluate("Taller._T().sk.bones.map(b=>b.role).join(',')"),"| mira:",await pg.evaluate("Taller._T().sk.face"))
     print("aviso:",(await pg.inner_text("#skDet"))[:140].replace("\n"," "))
