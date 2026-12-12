@@ -70,6 +70,7 @@ function cabeza(c,t){
 function desdeImagen(c){
   c.innerHTML=`<p class="hub-mig">Elige cómo quieres usar tu imagen:</p>`;const g=$("div","hub-g");
   g.appendChild(tarjeta("🦴","Personaje 2D con malla","Sin cortes en las articulaciones. Desde ahí también puedes generar el procedural con las medidas de tu imagen.",()=>{cerrar();window.Mesh2DUI&&Mesh2DUI.abrir();}));
+  g.appendChild(tarjeta("📥","Personaje desde hoja de piezas","Subes una imagen con las piezas separadas: las recorta, las arma con tu referencia y las une solas.",()=>{cerrar();window.HojaPiezas&&HojaPiezas.abrir();}));
   g.appendChild(tarjeta("✂️","Personaje por piezas (Taller)","Dibujas el contorno de cada parte y dices dónde se dobla.",()=>{cerrar();irARail("Taller");window.Taller&&Taller.abrir();}));
   g.appendChild(tarjeta("📷","Agregar personaje","El programa sugiere esqueleto, especie y colores.",()=>{cerrar();window.AgregarPersonaje&&AgregarPersonaje.abrir();}));
   g.appendChild(tarjeta("🧊","3D desde una imagen","Malla 3D con color (IA TripoSR; hay que descargarla en Módulos de IA).",()=>{cerrar();window.TripoSRUI&&TripoSRUI.abrir();}));

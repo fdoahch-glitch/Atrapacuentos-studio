@@ -448,6 +448,7 @@ function renderLib(){
     body.insertAdjacentHTML("beforeend",`<p>Crea un personaje nuevo, edita uno que ya tengas, o edita una imagen o un fondo.</p>`);
     const b=document.createElement("button");b.className="pri";b.textContent="🧬 Abrir Creación de personajes";b.onclick=()=>window.HubPersonajes&&HubPersonajes.abrir();body.appendChild(b);
     const b2=document.createElement("button");b2.style.marginTop="8px";b2.textContent="✂️ Taller de piezas (avanzado)";b2.onclick=()=>window.Taller&&Taller.abrir();body.appendChild(b2);
+    const b3=document.createElement("button");b3.style.marginTop="8px";b3.textContent="📥 Personaje desde hoja de piezas";b3.onclick=()=>window.HojaPiezas&&HojaPiezas.abrir();body.appendChild(b3);
   }
 }
 /* modelo 3D (.glb / .gltf empaquetado): se guarda dentro del proyecto como datos y se dibuja con el motor GPU */
