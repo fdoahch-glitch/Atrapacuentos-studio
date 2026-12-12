@@ -23,7 +23,15 @@ async function borrarFicha(id){delete FICHAS[id];try{const d=await db();d.transa
   try{for(const c of Colecciones.lista())for(const it of (c.grupos.poses||[]))if(it.ref===id)Colecciones.quitar(c.id,"poses",it.id);}catch(e){}refrescar();}
 async function cargarTodas(){try{const d=await db();const L=await new Promise(ok=>{const r=d.transaction("pj").objectStore("pj").getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([]);});
   for(const f of L){FICHAS[f.id]=f;AP().registrarFicha(f);}if(L.length)refrescar();}catch(e){}
-  sembrarGonkoken();}
+  incluidos();sembrarGonkoken();}
+/* el lobo y el cerdito que vienen con el programa: se ven y se editan en sus casillas como uno propio (si se cambia un dibujo, se guarda en este equipo) */
+function incluidos(){const ap=AP();if(!ap.INCLUIDOS)return;
+  for(const id in ap.INCLUIDOS)if(!FICHAS[id])FICHAS[id]=ap.fichaIncluida(id);
+  const K="atr_cuentos_poses_sembrado";try{if(localStorage.getItem(K)==="1")return;}catch(e){return;}
+  try{const C=window.Colecciones;if(C){let col=C.lista().find(c=>c.n==="Cuentos clásicos");if(!col)col=C.crear("Cuentos clásicos");
+    for(const id in ap.INCLUIDOS)C.agregar(col.id,"poses",{n:ap.INCLUIDOS[id].n,tipo:"poses",ref:id});}
+    localStorage.setItem(K,"1");}catch(e){}
+  refrescar();}
 /* primera vez: el Gonkoken de prueba (36 dibujos en assets/gonkoken/w) como personaje propio, editable en sus casillas y en «Huellas serie» */
 async function sembrarGonkoken(){
   const K="atr_gonkoken_sembrado";try{if(localStorage.getItem(K)==="1")return;}catch(e){return;}

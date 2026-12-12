@@ -1,5 +1,5 @@
 /* Asistente de proyecto: 10 cuentos clásicos de dominio público, ya armados con fondos, personajes y narración.
-   Todo es editable. Los animales (cerditos, lobo, osos, patos, liebre, tortuga, gato, león, ratón, burro, perro, gallo) son los del
+   Todo es editable. Los cerditos y el lobo son personajes por poses (36 dibujos cada uno, ver POSES); los demás animales (osos, patos, liebre, tortuga, gato, león, ratón, burro, perro, gallo) son los del
    catálogo por código; las personas, la hormiga y la cigarra son figuras de piezas. Todos se pueden cambiar en 🧬 Creador o en «Personajes». */
 (function(){
 "use strict";
@@ -61,6 +61,9 @@ const ANIMAL={
  perro:["perro",null,1],
  gallo:["gallo",null,1.1]
 };
+/* animales que ya tienen sus 36 dibujos por poses (vienen con el programa): clave -> [personaje por poses, tamaño].
+   Caminan con sus pasos dibujados y abren la boca con la voz. Si faltan los dibujos, se usa el animal del catálogo. */
+const POSES={cerdo1:["pj_cerdo",.55],cerdo2:["pj_cerdo",.6],cerdo3:["pj_cerdo",.66],lobo:["pj_lobo",.95]};
 /* datos del actor de una clave: animal del catálogo o figura humana */
 function actorDe(key,esc){
   const c=CHAR[key],a=ANIMAL[key],m=a&&window.Catalogo&&Catalogo.porId(a[0]);
@@ -173,7 +176,10 @@ function crear(id,lienzo,nombre,estilo){
     for(const [ref,fx,y,s,d,mov] of e.deco||[])sc.items.push({uid:"i"+rid(),kind:"deco",ref,x:X(fx,w),y,s:s*(w<1000?.8:1),d,mov});
     const uids={};
     for(const [key,fx,o0] of e.act||[]){
-      const o=o0||{},ad=actorDe(key,esc);const it={uid:"i"+rid(),kind:"actor",ref:ad.ref,ficha:ad.ficha,pal:ad.pal,x:X(fx,w),y:650,s:ad.s,d:60,flip:o.flip?1:0,paso:1};
+      const o=o0||{},pz=POSES[key],fp=pz&&window.ActorPoses&&ActorPoses.fichaIncluida&&ActorPoses.fichaIncluida(pz[0]);let it;
+      if(fp){P.posesPj=P.posesPj||{};P.posesPj[fp.id]=fp;
+        it={uid:"i"+rid(),kind:"poses",esp:fp.id,ref:"poses:"+fp.id,ficha:{nombre:CHAR[key][0]},x:X(fx,w),y:650,s:+(pz[1]*esc).toFixed(3),d:60,h0:360,giro:0,flip:o.flip?1:0,paso:1};}
+      else{const ad=actorDe(key,esc);it={uid:"i"+rid(),kind:"actor",ref:ad.ref,ficha:ad.ficha,pal:ad.pal,x:X(fx,w),y:650,s:ad.s,d:60,flip:o.flip?1:0,paso:1};}
       if(o.hasta!=null){it.go={x1:X(o.hasta,w),y1:650,t0:.6,t1:7};}
       uids[key]=it.uid;sc.items.push(it);}
     let t=.8;
@@ -186,5 +192,5 @@ function crear(id,lienzo,nombre,estilo){
   /* los personajes de animales quedan en el proyecto con su nombre para el estudio de grabación */
   return P;
 }
-window.Historias={LISTA:HIST.map(h=>({id:h.id,n:h.n,d:h.d,escenas:h.e.length})),crear,CHAR,ANIMAL};
+window.Historias={LISTA:HIST.map(h=>({id:h.id,n:h.n,d:h.d,escenas:h.e.length})),crear,CHAR,ANIMAL,POSES};
 })();

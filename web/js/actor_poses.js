@@ -1,7 +1,7 @@
 /* Personajes de dibujo por poses (estilo Chitabú): el mismo personaje dibujado desde varios ángulos.
    «Girar» cambia de dibujo (no deforma nada); camina con sus pasos; la boca se abre con el doblaje:
    con dibujo de boca abierta si existe, y si no, girando la mandíbula (se marca una vez por pose: bisagra + zona de la mandíbula).
-   Varias especies: ActorPoses.registrar(id,{n,base,vistas,giro,ref,icono}). Hoy: Arackar (24 poses) y los personajes propios por casillas (poses_pj.js).
+   Varias especies: ActorPoses.registrar(id,{n,base,vistas,giro,ref,icono}). Hoy: Arackar (24 poses), el lobo y el cerdito de los cuentos (36, INCLUIDOS) y los personajes propios por casillas (poses_pj.js).
    En primer plano (cámara 1.6× o más) se pone sola la cabeza con boca cerrada / a medias / abierta. */
 (function(){
 /* cada vista: c=cerrada, a=abierta, m=media, w=pasos al caminar, o=cierre de ojos. Todos los dibujos miran a la izquierda. */
@@ -60,6 +60,12 @@ registrar("arackar",{n:"Arackar",icono:"p03",mandUrl:"assets/arackar/mandibula.j
 /* personaje propio por poses: ficha {id,n,imgs:{casilla:url},ref} (se guarda en el programa y una copia dentro del proyecto) */
 function registrarFicha(f){const tiene=id=>!!(f.imgs&&f.imgs[id]);const ic=(CASILLAS.find(c=>c.id==="tq_c"&&tiene(c.id))||CASILLAS.find(c=>tiene(c.id))||{}).id;
   return registrar(f.id,{n:f.n,urls:Object.assign({},f.imgs||{}),vistas:vistasDe(tiene),sinMand:true,icono:ic||"perfil_c1",ref:f.ref||925,propio:true});}
+/* personajes por poses que vienen con el programa (dibujos en assets/<carpeta>/w, uno por casilla): el lobo y el cerdito de los cuentos.
+   faltan: casillas que la IA todavía no dibuja bien (se usa la vista más parecida). ref: todos los dibujos de cuerpo entero miden 560 px de alto, así se ven del mismo alto que el Arackar. */
+const INCLUIDOS={pj_lobo:{n:"Lobo",carpeta:"lobo",ref:763,faltan:["tq_c","tq_a","tqe","arriba"]},pj_cerdo:{n:"Cerdito",carpeta:"cerdo",ref:763,faltan:["arriba"]}};
+function fichaIncluida(id){const c=INCLUIDOS[id];if(!c)return null;const imgs={};for(const k of casillasDe(36))if(!(c.faltan||[]).includes(k.id))imgs[k.id]="assets/"+c.carpeta+"/w/"+k.id+".webp";
+  return {id,n:c.n,nivel:36,imgs,ref:c.ref,incluido:1};}
+for(const id in INCLUIDOS)registrarFicha(fichaIncluida(id));
 let alCargar=null;
 const E=it=>{const k=(it&&it.esp)||"arackar";if(!ESP[k]){try{const f=window.Serie&&Serie.proj&&Serie.proj.posesPj&&Serie.proj.posesPj[k];if(f)registrarFicha(f);}catch(e){}}return ESP[k]||ESP.arackar;};
 function img(e,id){let o=e.IMGS[id];if(o)return o.ok?o.im:null;
@@ -172,7 +178,7 @@ function enlazar(P,it,cb){
     it.vista=f;it.vuelta=0;it.h0=Math.max(it.h0||360,520);cb.changed();cb.renderProps();};
   if(q("#apL"))q("#apL").onclick=()=>window.PosesPJ&&PosesPJ.ver(it.esp||"arackar");
 }
-window.ActorPoses={registrar,registrarFicha,CASILLAS,casillasDe,ultimo:uid=>ULT[uid],vistasDe,PRIMER_PLANO,existe:id=>!!ESP[id],especie:id=>ESP[id],url:(id,img)=>ESP[id]?urlDe(ESP[id],img):"",get VISTAS(){return ESP.arackar.vistas;},get GIRO(){return ESP.arackar.giro;},elegir,draw,nuevo,panel,enlazar,editor,
+window.ActorPoses={registrar,registrarFicha,INCLUIDOS,fichaIncluida,CASILLAS,casillasDe,ultimo:uid=>ULT[uid],vistasDe,PRIMER_PLANO,existe:id=>!!ESP[id],especie:id=>ESP[id],url:(id,img)=>ESP[id]?urlDe(ESP[id],img):"",get VISTAS(){return ESP.arackar.vistas;},get GIRO(){return ESP.arackar.giro;},elegir,draw,nuevo,panel,enlazar,editor,
   lista:()=>Object.values(ESP).map(e=>({id:e.id,n:e.n,icono:urlDe(e,e.icono),propio:!!e.propio})),
   precargar(){for(const e of Object.values(ESP))for(const v of Object.values(e.vistas))img(e,v.c);},set alCargar(f){alCargar=f;}};
 })();
