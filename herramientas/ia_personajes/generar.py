@@ -205,7 +205,7 @@ def main():
                 antes, modo = os.path.join(base, desde[cas] + ".webp"), "desde"
             elif guias and os.path.exists(os.path.join(guias, cas + ".webp")):
                 antes, modo = os.path.join(guias, cas + ".webp"), "guia"
-            if os.path.exists(destino) and not pedido.get("rehacer"):
+            if os.path.exists(destino) and not (pedido.get("rehacer") or t.get("rehacer")):
                 pares.append((f"{t['personaje']}/{cas}", antes, destino)); continue
             w, h = tamano_salida(antes)
             refs = [ref_png(antes)] + modelo

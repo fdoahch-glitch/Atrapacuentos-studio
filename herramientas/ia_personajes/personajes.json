@@ -178,6 +178,12 @@
         "espalda",
         "arriba"
       ]
+    },
+    "desde": {
+      "cabp_c": "qp_c",
+      "cabp_m": "qp_m",
+      "cabp_a": "qp_a",
+      "cabp_o": "qp_o"
     }
   },
   "_desde_cero": {
