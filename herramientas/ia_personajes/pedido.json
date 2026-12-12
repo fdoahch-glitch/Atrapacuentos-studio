@@ -3,23 +3,6 @@
   "tope_neurons": 9000,
   "trabajos": [
     {
-      "personaje": "lobo",
-      "casillas": "terminar",
-      "semilla": 11,
-      "rehacer": true
-    },
-    {
-      "personaje": "cerdo",
-      "casillas": [
-        "cabp_c",
-        "cabp_m",
-        "cabp_a",
-        "cabp_o"
-      ],
-      "semilla": 12,
-      "rehacer": true
-    },
-    {
       "personaje": "cerdo",
       "casillas": "todas",
       "semilla": 11
@@ -85,5 +68,5 @@
       "semilla": 23
     }
   ],
-  "fecha": "2026-12-12: primero terminar Tres cerditos (26 poses del lobo y 4 cabezas del cerdito); después sigue la lista, sin rehacer lo que ya existe"
+  "fecha": "2026-12-12: lobo y cerdito terminados; sigue la lista sin rehacer lo que ya existe"
 }
