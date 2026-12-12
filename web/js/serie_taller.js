@@ -8,82 +8,180 @@ const TAU=Math.PI*2;
 const ROLES=[["cuerpo","Cuerpo (tronco)"],["cabeza","Cabeza"],["mandibula","Mandíbula o boca (se abre al hablar)"],["cola","Cola (ondula)"],["cuello","Cuello (se curva)"],["brazo","Brazo (se balancea)"],["saluda","Brazo que saluda"],["pata","Pata o pierna (camina)"],["muslo","Muslo / pata de arriba (con rodilla)"],["canilla","Canilla / pata de abajo"],["colgante","Colgante (pelo, bufanda, flequillo)"],["ala","Ala (aletea)"],["oreja","Oreja"],["ojo","Ojo (parpadea)"],["jinete","Persona o cosa montada"],["otro","Otra parte"]];
 const COLS=["#ff6b6b","#4ecdc4","#ffd93d","#a78bfa","#6bcB77","#ff9f43","#54a0ff","#f368e0","#00d2d3","#feca57"];
 let T=null,pvRaf=0;
-function fresh(){return {img:null,w:0,h:0,k:1,polys:[],cur:[],mode:"idle",draft:null,sel:-1,nombre:"Mi personaje"};}
+function fresh(){return {img:null,w:0,h:0,k:1,polys:[],cur:[],mode:"idle",draft:null,sel:-1,nombre:"Mi personaje",paso:1,zoom:1,face:1,pvMode:"walk",vel:1,hist:[],fut:[]};}
+const PASOS=[[1,"Imagen","subir, quitar fondo, agrandar"],[2,"Partes","cómo se corta el dibujo"],[3,"Ajustar","nombres, giros, delante/detrás"],[4,"Probar y guardar","movimiento y nombre"]];
+const CSS=`.tw{max-width:1180px;width:96vw;max-height:95vh;overflow:auto}.tw h2{display:flex;align-items:center;gap:8px;margin:0 0 10px}.tw h2 .sp{flex:1}.tw h2 button{font-size:12px;padding:5px 10px}
+.tSteps{display:flex;gap:6px;margin:0 0 10px}.tSteps button{flex:1;display:flex;align-items:center;gap:8px;text-align:left;background:#23264a;border:2px solid transparent;border-radius:10px;padding:7px 10px}
+.tSteps button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#3a3d63;flex:none}.tSteps button small{display:block;opacity:.6;font-size:11px}
+.tSteps button.ok b{background:#2fbf6a;color:#fff}.tSteps button.on{border-color:#7a5cff;background:#2d2f60}.tSteps button.on b{background:#7a5cff;color:#fff}
+.tGrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.tCvW{background:#0e1016;border-radius:10px;padding:6px;overflow:auto;text-align:center;max-height:calc(95vh - 250px);min-height:200px}
+.tZoom{display:flex;gap:4px;justify-content:flex-end;margin-top:6px;align-items:center;font-size:12px}.tZoom button{padding:3px 9px;font-size:12px}
+.tWay{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1px solid #3a3d63;border-radius:10px;padding:8px;margin-bottom:6px}
+.tWay big{font-size:20px;line-height:1}.tWay small{display:block;opacity:.7;font-size:11.5px;font-weight:400}.tWay.on{border-color:#7a5cff;background:#2d2f60}
+.tTag{background:#2fbf6a;color:#062;font-size:10px;border-radius:6px;padding:1px 5px;margin-left:4px;font-weight:700}
+.tPz{border-left:4px solid;padding:5px 6px;margin:4px 0;border-radius:4px;background:#1d2040}.tPz.sel{background:#2d2f55}.tPz .r{display:flex;gap:4px;align-items:center;margin:2px 0}
+.tPz input[type=text]{flex:1;min-width:0;background:#12141c;color:#fff;border:1px solid #343a58;border-radius:6px;padding:2px 5px;font-size:12px}.tPz select{flex:1;min-width:0;font-size:11px}.tPz button{padding:2px 7px;font-size:11.5px}
+.tNav{display:flex;justify-content:space-between;gap:6px;margin-top:8px}.tModos button{font-size:12px;padding:5px 9px}`;
 
 function abrir(){
+  if(!document.getElementById("tallerCss")){const st=document.createElement("style");st.id="tallerCss";st.textContent=CSS;document.head.appendChild(st);}
   const m=$("tallerDlg");m.hidden=false;if(!T)T=fresh();render();
 }
 function cerrar(){stopPreview();$("tallerDlg").hidden=true;}
+/* ---------- deshacer / rehacer ---------- */
+function snap(){return {img:T.img,w:T.w,h:T.h,face:T.face,polys:JSON.parse(JSON.stringify(T.polys)),bones:T.sk?JSON.parse(JSON.stringify(T.sk.bones)):null,skFace:T.sk?T.sk.face:1};}
+function guardaPaso(){if(!T)return;T.hist.push(snap());if(T.hist.length>60)T.hist.shift();T.fut=[];botHist();}
+function botHist(){const d=$("tDes"),r=$("tReh");if(d)d.disabled=!T.hist.length;if(r)r.disabled=!T.fut.length;}
+function aplicar(s){T.img=s.img;T.w=s.w;T.h=s.h;T.face=s.face;T.polys=s.polys;
+  if(s.bones){if(!T.sk)T.sk=skNuevo();T.sk.bones=s.bones;T.sk.face=s.skFace;if(T.sk.sel&&!T.sk.bones.some(b=>b.id===T.sk.sel))T.sk.sel=null;}else if(T.sk)T.sk.bones=[];
+  if(T.sel>=T.polys.length)T.sel=-1;T.def=null;T.cur=[];T.draft=null;if(T.mode!=="sk")T.mode="idle";if(!T.polys.length&&T.paso>2)T.paso=2;render();if(T.mode==="sk")skCalc(true);}
+function deshacer(){if(!T||!T.hist.length)return;T.fut.push(snap());aplicar(T.hist.pop());msg("↩ Deshecho.");}
+function rehacer(){if(!T||!T.fut.length)return;T.hist.push(snap());aplicar(T.fut.pop());msg("↪ Rehecho.");}
+/* escala piezas y huesos cuando la imagen cambia de tamaño */
+function escalar(k){const sc=p=>p&&[p[0]*k,p[1]*k];(T.polys||[]).forEach(q=>{q.pts=q.pts.map(sc);q.pv=sc(q.pv);q.tip=sc(q.tip);});
+  if(T.sk&&T.sk.bones)T.sk.bones.forEach(b=>{b.pv=sc(b.pv);b.tip=sc(b.tip);b.brush=(b.brush||[]).map(sc);});}
+function ponerImg(c){const k=c.width/T.w;T.img=c;T.w=c.width;T.h=c.height;if(Math.abs(k-1)>1e-6)escalar(k);T.def=null;if(T.sk)T.sk.zones=null;}
+
+function irPaso(n){
+  if(n>1&&!T.img)return;if(n>2&&!T.polys.length)return;
+  if(n!==2&&T.mode!=="idle"){T.mode="idle";T.cur=[];T.draft=null;}
+  if(T.mode==="giro")T.mode="idle";
+  T.paso=n;render();
+}
 function render(){
-  const m=$("tallerDlg");
-  m.innerHTML=`<div class="mbox" style="max-width:1120px;max-height:94vh;overflow:auto"><h2>✂️ Taller de piezas</h2>
-  <p>Convierte tu dibujo en un personaje con partes que se mueven. <b>1</b> Sube la imagen · <b>2</b> dibuja el contorno de cada parte · <b>3</b> marca dónde se dobla · <b>4</b> pruébalo y guárdalo.</p>
-  <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px">
-   <div><div class="btns" style="margin-bottom:8px"><button id="tImg" class="pri">🖼 1. Elegir imagen</button><button id="tNew" ${T.img?"":"disabled"}>✂ 2. Recortar una pieza</button><button id="tUp" ${T.img?"":"disabled"} title="Hace la imagen más grande con bordes más nítidos (mejora clásica, sin IA ni descargas)">🔎 Agrandar imagen</button><button id="tClic" ${T.img?"":"disabled"} title="Haces clic sobre una parte del dibujo y el programa la recorta por ti">👆 Recorte con un clic</button><button id="tAuto" ${T.img?"":"disabled"} class="pri">🦴 Esqueleto automático</button><button id="tClose" ${T.cur.length>2?"":"disabled"}>✔ Cerrar contorno</button><button id="tUndo" ${T.cur.length?"":"disabled"}>↩ Quitar punto</button></div>
-    <div id="tMsg" style="min-height:34px;background:#232740;border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:12.5px"></div>
-    <div style="background:#0e1016;border-radius:10px;padding:6px;text-align:center"><canvas id="tCv" style="max-width:100%;cursor:crosshair;background:repeating-conic-gradient(#2a2f45 0% 25%,#232740 0% 50%) 0 0/20px 20px;border-radius:6px"></canvas></div></div>
-   <div><div class="card" id="tSkCard" hidden></div><div class="card"><h4>🧩 Piezas</h4><div id="tList" style="max-height:230px;overflow:auto"></div><div class="sub" style="font-size:11px;opacity:.65">Lo que no recortes queda como <b>cuerpo</b> (la pieza que no se dobla).</div></div>
-    <div class="card"><h4>▶ Probar</h4><canvas id="tPv" width="300" height="220" style="width:100%;background:#cfe9f7;border-radius:8px"></canvas>
-     <div class="btns" style="margin-top:6px"><button id="tWalk" class="on">🚶 Caminar</button><button id="tTalk">🗣 Hablar</button></div></div>
-    <div class="card"><h4>💾 Guardar</h4><input id="tNom" type="text" value="${esc(T.nombre)}" style="width:100%;margin-bottom:6px"><select id="tVista" style="width:100%;margin-bottom:6px" title="Si tienes un dibujo del mismo personaje de lado, guárdalo como su vista de perfil: se usa solo cuando camina."><option value="">Guardar como personaje nuevo</option>${((window.Studio&&Studio.serie&&Studio.serie.proj().actores)||[]).map(a=>`<option value="${esc(a.id)}" ${T.vistaDe===a.id?"selected":""}>Vista de lado (mira a la derecha) de: ${esc(a.n||a.id)}</option>`).join("")}</select><button id="tSave" class="go" style="width:100%" ${T.polys.length?"":"disabled"}>Guardar personaje</button></div></div></div>
-  <div class="wnav"><span style="opacity:.6;font-size:12px">Consejo: usa una imagen con fondo transparente (PNG). Recorta un poco por dentro del borde.</span><button id="tExit">Cerrar</button></div></div>`;
-  $("tExit").onclick=cerrar;$("tImg").onclick=pick;$("tNew").onclick=()=>{T.mode="draw";T.cur=[];msg("Haz clic alrededor de la parte que quieres mover. Ciérralo con «Cerrar contorno», Enter, o haciendo clic en el primer punto.");render2();};
-  $("tAuto").onclick=()=>skStart();
-  $("tUp").onclick=()=>{const c=Detecta.agrandar(T.img,2,4096);if(!c){msg("Esta imagen ya es muy grande (más de 4096 px). No hace falta agrandarla.");return;}
-    const w0=T.w,h0=T.h,k=c.width/w0;T.img=c;T.w=c.width;T.h=c.height;
-    /* los huesos y piezas ya marcados se escalan para quedar en el mismo lugar */
-    const sc=p=>p&&[p[0]*k,p[1]*k];(T.polys||[]).forEach(q=>{q.pts=q.pts.map(sc);q.pv=sc(q.pv);q.tip=sc(q.tip);});
-    if(T.sk&&T.sk.bones)T.sk.bones.forEach(b=>{b.pv=sc(b.pv);b.tip=sc(b.tip);b.brush=(b.brush||[]).map(sc);});
-    T.def=null;render();msg("🔎 Listo: de "+w0+"×"+h0+" a "+c.width+"×"+c.height+" píxeles. (Es una mejora clásica de nitidez, no una IA: no inventa detalles nuevos.)");};
-  $("tClic").onclick=()=>{T.mode="clic";T.cur=[];render();msg("👆 Haz <b>clic sobre la parte</b> que quieres separar (un brazo, la cabeza, un sombrero…). Si recorta de más o de menos, cambia la sensibilidad abajo y vuelve a hacer clic.");const c=$("tMsg");c.insertAdjacentHTML("beforeend",`<div style="margin-top:6px;font-size:12px">Sensibilidad: <input id="tTol" type="range" min="10" max="90" value="${T.tol||38}" style="vertical-align:middle"> <span style="opacity:.7">(menos = recorta solo colores casi iguales)</span></div>`);$("tTol").oninput=e=>{T.tol=+e.target.value;};};
-  $("tClose").onclick=closePoly;$("tUndo").onclick=()=>{T.cur.pop();render();paint();};
-  $("tVista").onchange=e=>{T.vistaDe=e.target.value||null;};
-  $("tNom").onchange=e=>{T.nombre=e.target.value||"Mi personaje";};$("tSave").onclick=guardar;
-  $("tWalk").onclick=()=>{T.pvMode="walk";mark();};$("tTalk").onclick=()=>{T.pvMode="talk";mark();};
-  setupCv();list();skRender();msg(T.img?(T.mode==="draw"?"Haz clic para marcar el contorno…":"Imagen lista. Pulsa «Recortar una pieza»."):"Empieza subiendo la imagen de tu personaje.");
+  const m=$("tallerDlg");const P=T.paso;
+  const stepBtn=([n,t,s])=>{const ok=(n===1&&T.img)||(n===2&&T.polys.length)||(n===3&&T.vio3)||false;const dis=(n>1&&!T.img)||(n>2&&!T.polys.length);
+    return `<button data-paso="${n}" class="${P===n?"on":""} ${ok&&P!==n?"ok":""}" ${dis?"disabled":""}><b>${ok&&P!==n?"✓":n}</b><span>${t}<small>${s}</small></span></button>`;};
+  m.innerHTML=`<div class="mbox tw"><h2>✂️ Taller de piezas <span class="sp"></span><button id="tDes" ${T.hist.length?"":"disabled"} title="Ctrl+Z">↩ Deshacer</button><button id="tReh" ${T.fut.length?"":"disabled"} title="Ctrl+Y">↪ Rehacer</button><button id="tExit">✕ Cerrar</button></h2>
+  <div class="tSteps">${PASOS.map(stepBtn).join("")}</div>
+  <div class="tGrid">
+   <div><div id="tMsg" style="min-height:34px;background:#232740;border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:12.5px"></div>
+    <div class="tCvW" id="tCvW"><canvas id="tCv" style="cursor:crosshair;background:repeating-conic-gradient(#2a2f45 0% 25%,#232740 0% 50%) 0 0/20px 20px;border-radius:6px"></canvas></div>
+    <div class="tZoom"><span style="opacity:.6;margin-right:auto">Consejo: usa un PNG con fondo transparente. Ctrl + rueda del mouse = zoom.</span><button id="tZm" ${T.img?"":"disabled"}>－</button><button id="tZ1" ${T.img?"":"disabled"} title="Ver todo">${Math.round(T.zoom*100)}%</button><button id="tZp" ${T.img?"":"disabled"}>＋</button></div></div>
+   <div><div id="tPanel"></div>
+    <div class="card"><h4>▶ ${P===4?"Probar":"Vista previa"}</h4><canvas id="tPv" width="300" height="220" style="width:${P===4?"100%":"62%"};background:#cfe9f7;border-radius:8px;display:block;margin:0 auto"></canvas>
+     ${P===4?`<div class="btns tModos" style="margin-top:6px"><button id="tWalk">🚶 Caminar</button><button id="tTalk">🗣 Hablar</button><button id="tJump">🦘 Saltar</button><button id="tIdle">😌 Quieto</button></div>
+     <div style="font-size:12px;margin-top:6px">Velocidad <input id="tVel" type="range" min="0.25" max="2" step="0.05" value="${T.vel}" style="vertical-align:middle;width:150px"> <span id="tVelN">${T.vel.toFixed(2)}×</span></div>`:""}</div>
+    <div class="tNav">${P>1?`<button id="tPrev">← ${PASOS[P-2][1]}</button>`:"<span></span>"}${P<4?`<button id="tNext" class="pri" ${(P===1&&!T.img)||(P>=2&&!T.polys.length)?"disabled":""}>${PASOS[P][1]} →</button>`:""}</div></div></div></div>`;
+  m.querySelectorAll("[data-paso]").forEach(b=>b.onclick=()=>irPaso(+b.dataset.paso));
+  $("tExit").onclick=cerrar;$("tDes").onclick=deshacer;$("tReh").onclick=rehacer;
+  if($("tPrev"))$("tPrev").onclick=()=>irPaso(P-1);
+  if($("tNext"))$("tNext").onclick=()=>{if(P===2&&T.mode==="sk"&&T.sk&&T.sk.bones.length&&!T.polys.length){skCrear();return;}irPaso(P+1);};
+  $("tZm").onclick=()=>zoomA(T.zoom/1.25);$("tZp").onclick=()=>zoomA(T.zoom*1.25);$("tZ1").onclick=()=>zoomA(1);
+  if(P===4){$("tWalk").onclick=()=>{T.pvMode="walk";mark();};$("tTalk").onclick=()=>{T.pvMode="talk";mark();};$("tJump").onclick=()=>{T.pvMode="jump";mark();};$("tIdle").onclick=()=>{T.pvMode="idle";mark();};
+    $("tVel").oninput=e=>{T.vel=+e.target.value;$("tVelN").textContent=T.vel.toFixed(2)+"×";};mark();}
+  if(P===3)T.vio3=true;
+  panel();setupCv();
   if(T.mode==="pivot")msg("Ahora haz clic <b>donde se dobla</b> esta pieza (por ejemplo el hombro, la cadera o la bisagra de la mandíbula).");
-  if(T.mode==="form")formUI();
-  if(T.mode==="sk")skMsg();
+  else if(T.mode==="form")formUI();
+  else if(T.mode==="sk")skMsg();
+  else if(T.mode==="draw")msg("Haz clic alrededor de la parte que quieres mover. Ciérralo con «Cerrar contorno», Enter, o haciendo clic en el primer punto.");
+  else if(T.mode==="giro")msg("🎯 Haz clic en el dibujo <b>donde se dobla</b> «"+esc((T.polys[T.sel]||{}).name||"la pieza")+"». <span style='opacity:.7'>(Esc para cancelar)</span>");
+  else msg(msgPaso());
   paint();startPreview();
 }
-function render2(){const keep=T.mode;render();T.mode=keep;paint();}
-function mark(){$("tWalk").classList.toggle("on",T.pvMode!=="talk");$("tTalk").classList.toggle("on",T.pvMode==="talk");}
+function msgPaso(){
+  if(T.paso===1)return T.img?"Imagen lista ("+T.w+"×"+T.h+" px). Si tiene fondo, quítalo. Luego pulsa <b>Partes →</b>.":"Empieza subiendo la imagen de tu personaje con <b>🖼 Elegir imagen</b>.";
+  if(T.paso===2)return T.polys.length?"Ya tienes "+T.polys.length+" piezas. Puedes agregar más o seguir a <b>Ajustar →</b>.":"Elige a la derecha <b>cómo</b> quieres sacar las partes. Lo más fácil es <b>🦴 Automático</b>.";
+  if(T.paso===3)return "Revisa cada pieza: nombre, qué tipo es, si va delante o detrás, y con <b>🎯 Giro</b> marca otra vez dónde se dobla. Toca una pieza para verla resaltada.";
+  return "Míralo moverse. Si te gusta, ponle nombre y guárdalo.";
+}
+function panel(){
+  const c=$("tPanel"),P=T.paso;
+  if(P===1){const fondo=T.img&&window.IA&&IA.tieneAlfa&&!IA.tieneAlfa(T.img),iaOk=!!(window.IA&&IA.ok&&IA.ok());
+    c.innerHTML=`<div class="card"><h4>🖼 Tu imagen</h4><div class="btns" style="flex-direction:column;align-items:stretch">
+      <button id="tImg" class="pri">🖼 ${T.img?"Cambiar imagen":"Elegir imagen"}</button>
+      <button id="tFondo" ${T.img&&iaOk?"":"disabled"} title="${iaOk?"Quita el fondo con IA (tarda unos segundos)":"Primero descarga el módulo en 🧠 Módulos de IA"}">🪄 Quitar fondo (IA)</button>
+      <button id="tUp" ${T.img?"":"disabled"} title="Hace la imagen más grande con bordes más nítidos (mejora clásica, sin IA ni descargas)">🔎 Agrandar imagen ×2</button></div>
+      ${fondo?`<div style="font-size:12px;margin-top:6px;color:#ffd93d">⚠ Tu imagen tiene fondo. Quitarlo ayuda a que el esqueleto y los recortes salgan bien.${iaOk?"":` <a href="#" id="tModIA" style="color:#4ecdc4">Abrir Módulos de IA</a>`}</div>`:""}
+      <div style="font-size:12px;margin-top:10px">Tu personaje mira hacia: <button data-f2="1" class="${T.face===1?"on":""}">derecha →</button> <button data-f2="-1" class="${T.face===-1?"on":""}">← izquierda</button></div></div>`;
+    $("tImg").onclick=pick;
+    $("tUp").onclick=()=>{const c2=Detecta.agrandar(T.img,2,4096);if(!c2){msg("Esta imagen ya es muy grande (más de 4096 px). No hace falta agrandarla.");return;}
+      const w0=T.w,h0=T.h;guardaPaso();ponerImg(c2);render();msg("🔎 Listo: de "+w0+"×"+h0+" a "+c2.width+"×"+c2.height+" píxeles. (Es una mejora clásica de nitidez, no una IA: no inventa detalles nuevos.)");};
+    $("tFondo").onclick=quitarFondo;
+    const mi=$("tModIA");if(mi)mi.onclick=e=>{e.preventDefault();window.ModulosIA&&ModulosIA.abrir();};
+    c.querySelectorAll("[data-f2]").forEach(b=>b.onclick=()=>{guardaPaso();T.face=+b.dataset.f2;if(T.sk)T.sk.face=T.face;T.def=null;render();});
+  }else if(P===2){const M=T.mode;
+    c.innerHTML=`<div class="card"><h4>¿Cómo quieres sacar las partes?</h4>
+      <button id="tAuto" class="tWay ${M==="sk"?"on":""}"><big>🦴</big><span><b>Automático</b><span class="tTag">recomendado</span><small>El programa pone los huesos solo y corta siguiendo el borde.</small></span></button>
+      <button id="tClic" class="tWay ${M==="clic"?"on":""}" title="Haces clic sobre una parte del dibujo y el programa la recorta por ti"><big>👆</big><span><b>Con un clic</b><small>Tocas una parte (sombrero, brazo) y se recorta sola.</small></span></button>
+      <button id="tNew" class="tWay ${M==="draw"||M==="form"||M==="pivot"?"on":""}"><big>✂</big><span><b>A mano</b><small>Dibujas el contorno punto por punto.</small></span></button></div>
+      <div class="card" id="tSkCard" hidden></div><div id="tCtx"></div>
+      ${T.polys.length&&M!=="sk"?`<div style="font-size:12px;opacity:.8;margin:4px 2px">🧩 Piezas hechas: <b>${T.polys.length}</b>. Lo que no recortes queda como <b>cuerpo</b>.</div>`:""}`;
+    $("tAuto").onclick=()=>skStart();
+    $("tNew").onclick=()=>{T.mode="draw";T.cur=[];render();};
+    $("tClic").onclick=()=>{T.mode="clic";T.cur=[];render();};
+    const x=$("tCtx");
+    if(M==="draw"){x.innerHTML=`<div class="card"><h4>✂ A mano</h4><div class="btns"><button id="tClose" ${T.cur.length>2?"":"disabled"} class="pri">✔ Cerrar contorno</button><button id="tUndo" ${T.cur.length?"":"disabled"}>↩ Quitar punto</button><button id="tCanc">Cancelar</button></div></div>`;
+      $("tClose").onclick=closePoly;$("tUndo").onclick=()=>{T.cur.pop();render();};$("tCanc").onclick=()=>{T.mode="idle";T.cur=[];render();};}
+    else if(M==="clic"){x.innerHTML=`<div class="card"><h4>👆 Con un clic</h4><div style="font-size:12px">Haz <b>clic sobre la parte</b> que quieres separar. Si recorta de más o de menos, cambia la sensibilidad y vuelve a hacer clic.</div>
+      <div style="margin-top:6px;font-size:12px">Sensibilidad: <input id="tTol" type="range" min="10" max="90" value="${T.tol||38}" style="vertical-align:middle"><br><span style="opacity:.7">(menos = recorta solo colores casi iguales)</span></div><div class="btns" style="margin-top:6px"><button id="tCanc">Terminar</button></div></div>`;
+      $("tTol").oninput=e=>{T.tol=+e.target.value;};$("tCanc").onclick=()=>{T.mode="idle";render();};}
+    skUI();
+  }else if(P===3){
+    c.innerHTML=`<div class="card"><h4>🧩 Ajustar piezas</h4><div id="tList" style="max-height:calc(95vh - 450px);min-height:120px;overflow:auto"></div>
+      <div class="sub" style="font-size:11px;opacity:.65">Lo que no recortes queda como <b>cuerpo</b> (la pieza que no se dobla). Los cambios se ven al instante en la vista previa.</div>
+      <div class="btns" style="margin-top:6px">${T.sk&&T.sk.bones.length?`<button id="tVolverSk">🦴 Volver a editar el esqueleto</button>`:""}<button id="tMas">➕ Agregar otra pieza</button></div></div>`;
+    list();
+    if($("tVolverSk"))$("tVolverSk").onclick=()=>{T.paso=2;skStart();};
+    $("tMas").onclick=()=>{T.paso=2;T.mode="idle";render();};
+  }else{const acts=((window.Studio&&Studio.serie&&Studio.serie.proj().actores)||[]);
+    c.innerHTML=`<div class="card"><h4>💾 Guardar</h4><label style="font-size:12px">Nombre</label><input id="tNom" type="text" value="${esc(T.nombre)}" style="width:100%;margin-bottom:6px">
+      <label style="font-size:12px">Guardar como</label><select id="tVista" style="width:100%;margin-bottom:6px" title="Si tienes un dibujo del mismo personaje de lado, guárdalo como su vista de perfil: se usa solo cuando camina."><option value="">Personaje nuevo</option>${acts.map(a=>`<option value="${esc(a.id)}" ${T.vistaDe===a.id?"selected":""}>Vista de lado (mira a la derecha) de: ${esc(a.n||a.id)}</option>`).join("")}</select>
+      <button id="tSave" class="go" style="width:100%" ${T.polys.length?"":"disabled"}></button></div>`;
+    const lbl=()=>{const a=acts.find(x=>x.id===T.vistaDe);$("tSave").textContent=a?"🔁 Usar como vista de lado de «"+(a.n||a.id)+"»":"💾 Guardar como personaje nuevo";};
+    $("tVista").onchange=e=>{T.vistaDe=e.target.value||null;lbl();};lbl();
+    $("tNom").onchange=e=>{T.nombre=e.target.value||"Mi personaje";};$("tSave").onclick=guardar;
+  }
+}
+function quitarFondo(){
+  if(!T.img||!(window.IA&&IA.ok()))return;const w0=document.createElement("div");w0.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:#000a;color:#fff;font:600 18px sans-serif;z-index:99999";w0.textContent="Quitando el fondo…";document.body.appendChild(w0);
+  IA.quitarFondo(T.img,t=>w0.textContent=t).then(c=>{guardaPaso();ponerImg(c);render();msg("🪄 Fondo quitado. Si no te gusta, pulsa ↩ Deshacer.");}).catch(e=>msg("😕 No pude quitar el fondo: "+esc(e.message))).finally(()=>w0.remove());
+}
+function zoomA(z){T.zoom=Math.max(.25,Math.min(6,z));const b=$("tZ1");if(b)b.textContent=Math.round(T.zoom*100)+"%";setupCv();paint();}
+function mark(){const ids={walk:"tWalk",talk:"tTalk",jump:"tJump",idle:"tIdle"};for(const k in ids){const e=$(ids[k]);if(e)e.classList.toggle("on",(T.pvMode||"walk")===k);}}
 function msg(h){const e=$("tMsg");if(e)e.innerHTML=h;}
 function pick(){
   const f=$("fUp");f.accept="image/*";f.multiple=false;
   f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
     const MAXD=1400,k=Math.min(1,MAXD/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    const fin=cc=>{T=fresh();T.img=cc;T.w=cc.width;T.h=cc.height;T.nombre=file.name.replace(/\.[^.]+$/,"").slice(0,24)||"Mi personaje";render();};
-    if(window.IA&&IA.ok()&&!IA.tieneAlfa(c)&&confirm("Esta imagen tiene fondo. ¿Quitarlo con IA para armar el esqueleto? (tarda unos segundos)")){const w0=document.createElement("div");w0.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:#000a;color:#fff;font:600 18px sans-serif;z-index:99999";w0.textContent="Quitando el fondo…";document.body.appendChild(w0);IA.quitarFondo(c,t=>w0.textContent=t).then(fin).catch(e=>{alert("No pude quitar el fondo: "+e.message);fin(c);}).finally(()=>w0.remove());}else fin(c);};im.src=r.result;};r.readAsDataURL(file);f.value="";};f.click();
+    const keep=T&&T.img?T:null;T=fresh();if(keep){T.pvMode=keep.pvMode;T.vel=keep.vel;}T.img=c;T.w=c.width;T.h=c.height;T.nombre=file.name.replace(/\.[^.]+$/,"").slice(0,24)||"Mi personaje";render();};im.src=r.result;};r.readAsDataURL(file);f.value="";};f.click();
 }
 function setupCv(){
-  const cv=$("tCv");if(!T.img){cv.width=640;cv.height=360;const g=cv.getContext("2d");g.fillStyle="#9aa";g.font="16px sans-serif";g.textAlign="center";g.fillText("Aquí aparecerá tu imagen",320,180);return;}
-  const maxW=Math.min(760,window.innerWidth-420),maxH=Math.max(300,window.innerHeight-330);T.k=Math.min(maxW/T.w,maxH/T.h,1.2);
+  const cv=$("tCv");if(!cv)return;if(!T.img){cv.width=640;cv.height=360;const g=cv.getContext("2d");g.fillStyle="#9aa";g.font="16px sans-serif";g.textAlign="center";g.fillText("Aquí aparecerá tu imagen",320,180);return;}
+  const W=$("tCvW"),maxW=Math.max(240,(W&&W.clientWidth?W.clientWidth:Math.min(760,window.innerWidth-420))-14),maxH=Math.max(260,window.innerHeight-300);
+  T.k=Math.min(maxW/T.w,maxH/T.h,1.2)*(T.zoom||1);
   cv.width=Math.round(T.w*T.k);cv.height=Math.round(T.h*T.k);
+  cv.onwheel=e=>{if(!e.ctrlKey)return;e.preventDefault();zoomA(T.zoom*(e.deltaY<0?1.15:1/1.15));};
   cv.onclick=e=>{
     const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*T.w,y=(e.clientY-r.top)/r.height*T.h;
     if(T.mode==="draw"){
       if(T.cur.length>2&&Math.hypot(x-T.cur[0][0],y-T.cur[0][1])*T.k<12){closePoly();return;}
-      T.cur.push([x,y]);$("tClose").disabled=T.cur.length<3;$("tUndo").disabled=false;paint();
+      T.cur.push([x,y]);if($("tClose"))$("tClose").disabled=T.cur.length<3;if($("tUndo"))$("tUndo").disabled=false;paint();
     }else if(T.mode==="clic"){
       const R=Detecta.recorteClic(T.img,x,y,T.tol||38);
       if(!R.polys.length||R.polys[0].length<3){msg("😕 Ahí no hay dibujo (o es fondo transparente). Prueba en otro punto.");return;}
       if(R.area>.8){msg("⚠ Eso recortó casi todo el dibujo. Baja la sensibilidad o haz clic en una parte de otro color.");return;}
       T.draft={pts:R.polys[0],role:"otro",name:"",quitar:true,atras:false,pv:null};T.mode="form";render();
     }else if(T.mode==="pivot"){T.draft.pv=[x,y];finishPiece();}
+    else if(T.mode==="giro"){const p=T.polys[T.sel];if(p){guardaPaso();p.pv=[x,y];T.def=null;}T.mode="idle";render();if(p)msg("🎯 Listo: «"+esc(p.name||"pieza")+"» ahora se dobla en el punto nuevo.");}
+    else if(T.paso===3){let hit=-1;for(let i=T.polys.length-1;i>=0;i--)if(dentro(T.polys[i].pts,x,y)){hit=i;break;}if(hit!==T.sel){T.sel=hit;list();paint();}}
   };
   cv.oncontextmenu=e=>{e.preventDefault();if(T.mode==="draw")closePoly();};
   skPointer(cv);
 }
+function dentro(pts,x,y){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
 window.addEventListener("keydown",e=>{if($("tallerDlg").hidden||!T)return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  if(e.key==="Enter"&&T.mode==="draw")closePoly();else if(e.key==="Escape"&&T.mode!=="idle"){T.mode="idle";T.cur=[];T.draft=null;render();}else if(e.key==="Backspace"&&T.mode==="draw"){T.cur.pop();render2();}});
-
+  if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")){e.preventDefault();if(e.shiftKey)rehacer();else deshacer();return;}
+  if((e.ctrlKey||e.metaKey)&&(e.key==="y"||e.key==="Y")){e.preventDefault();rehacer();return;}
+  if(e.key==="Enter"&&T.mode==="draw")closePoly();else if(e.key==="Escape"&&T.mode!=="idle"){T.mode="idle";T.cur=[];T.draft=null;render();}else if(e.key==="Backspace"&&T.mode==="draw"){T.cur.pop();render();}});
 /* ---------- esqueleto automático: huesos + corte que sigue el borde del dibujo ---------- */
 const BCOL=["#ff6b6b","#4ecdc4","#ffd93d","#a78bfa","#6bcB77","#ff9f43","#54a0ff","#f368e0","#00d2d3","#feca57","#ee5a6f","#1dd1a1"];
+function skNuevo(){return {bones:[],sel:null,tool:"move",face:T?T.face||1:1,pend:null,zones:null,L:null,role:"otro"};}
 function skStart(tpl){
   if(!T.img)return;
-  T.mode="sk";T.sk=T.sk||{bones:[],sel:null,tool:"move",face:1,pend:null,zones:null,L:null,role:"otro"};
-  if(tpl){const r=RigAuto.plantilla(tpl,T.img);T.sk.bones=r.bones;T.sk.face=r.face;T.sk.sel=r.bones[0]?r.bones[0].id:null;}
+  T.mode="sk";T.paso=2;T.sk=T.sk||skNuevo();
+  if(tpl){guardaPaso();const r=RigAuto.plantilla(tpl,T.img);T.sk.bones=r.bones;T.sk.face=r.face;T.face=r.face;T.sk.sel=r.bones[0]?r.bones[0].id:null;}
   render();skCalc();
 }
 function skBone(id){return T.sk.bones.find(b=>b.id===id);}
@@ -95,26 +193,28 @@ function skCalc(now){
 }
 function skUI(){
   const c=$("tSkCard");if(!c)return;if(T.mode!=="sk"){c.hidden=true;return;}c.hidden=false;const S=T.sk,B=S.bones;
-  c.innerHTML=`<h4>🦴 Esqueleto</h4>
-   <div class="btns" style="margin-bottom:6px"><button data-tp="humano">🧍 Persona</button><button data-tp="dino">🦖 Animal de lado</button><button data-tp="vacio">⬜ Vacío</button></div>
-   <div class="btns" style="margin-bottom:6px"><button data-det="1" class="pri" title="Mira la silueta de tu dibujo y coloca los huesos solos">🔍 Detectar partes automáticamente</button></div>
-   <div class="btns" style="margin-bottom:6px;align-items:center"><button data-deta="1" class="pri" title="Para dinosaurios y animales dibujados de lado: cabeza, mandíbula, cola y patas">🦖 Detectar animal de lado</button><select id="skTipoA" title="Tipo de animal"><option value="">Automático</option><option value="bipedo">Bípedo (T. rex, gallina)</option><option value="cuadrupedo">Cuadrúpedo (oso, perro)</option></select></div>
+  c.innerHTML=`<h4>🦴 Esqueleto automático</h4>
+   <div style="font-size:12px;margin-bottom:4px"><b>1.</b> ¿Qué es tu dibujo?</div>
+   <div class="btns" style="margin-bottom:6px;align-items:center"><button data-deta="1" class="pri" title="Para dinosaurios y animales dibujados de lado: cabeza, mandíbula, cola y patas">🦖 Animal de lado</button><select id="skTipoA" title="Tipo de animal"><option value="">Automático</option><option value="bipedo">Bípedo (T. rex, gallina)</option><option value="cuadrupedo">Cuadrúpedo (oso, perro)</option></select></div>
+   <div class="btns" style="margin-bottom:6px"><button data-det="1" class="pri" title="Mira la silueta de tu dibujo y coloca los huesos solos">🧍 Persona u otra figura</button></div>
+   <details style="margin-bottom:6px;font-size:12px"><summary style="cursor:pointer;opacity:.8">Empezar con huesos de plantilla (sin detectar)</summary><div class="btns" style="margin-top:4px"><button data-tp="humano">🧍 Persona</button><button data-tp="dino">🦖 Animal de lado</button><button data-tp="vacio">⬜ Vacío</button></div></details>
    <div id="skDet" style="font-size:11.5px;margin-bottom:6px"></div>
+   <div style="font-size:12px;margin:6px 0 4px"><b>2.</b> Corrige si hace falta:</div>
    <div class="btns" style="margin-bottom:6px"><button data-tl="move" class="${S.tool==="move"?"on":""}">✋ Mover puntos</button><button data-tl="add" class="${S.tool==="add"?"on":""}">➕ Hueso nuevo</button><button data-tl="brush" class="${S.tool==="brush"?"on":""}">🖌 Reforzar zona</button></div>
    <div style="font-size:12px;margin:4px 0">Mira hacia: <button data-f="1" class="${S.face===1?"on":""}">derecha →</button><button data-f="-1" class="${S.face===-1?"on":""}">← izquierda</button></div>
    <div id="skList" style="max-height:200px;overflow:auto"></div>
-   <div class="btns" style="margin-top:8px"><button id="skGo" class="pri" ${B.length>=1?"":"disabled"}>✨ Crear las piezas</button><button id="skX">Cancelar</button></div>
+   <div class="btns" style="margin-top:8px"><button id="skGo" class="pri" ${B.length>=1?"":"disabled"}>✨ Crear las piezas y seguir →</button><button id="skX">Cancelar</button></div>
    <div class="sub" style="font-size:11px;opacity:.7;margin-top:6px">Los colores muestran cómo se va a cortar. Mueve los puntos blancos (articulación) y los rombos (punta del hueso). Con 🖌 pintas encima de lo que debe moverse con ese hueso.</div>`;
   c.querySelectorAll("[data-det]").forEach(b=>b.onclick=()=>{const r=Detecta.detectar(T.img);const d=$("skDet");
     if(!r.ok){d.innerHTML="⚠ "+r.nota;return;}
-    S.bones=r.bones;S.face=r.face;S.sel=r.bones[0].id;S.det=r;skUI();skCalc();skMsg();});
+    guardaPaso();S.bones=r.bones;S.face=r.face;T.face=r.face;S.sel=r.bones[0].id;S.det=r;skUI();skCalc();skMsg();});
   c.querySelectorAll("[data-deta]").forEach(b=>b.onclick=()=>{const t=$("skTipoA").value;const r=Detecta.detectarAnimal(T.img,t?{tipo:t}:{});const d=$("skDet");
     if(!r.ok){d.innerHTML="⚠ "+(r.nota||"No pude ver el animal.");return;}
-    S.bones=r.bones;S.face=r.face;S.sel=r.bones[0].id;S.det=r;skUI();skCalc();skMsg();});
+    guardaPaso();S.bones=r.bones;S.face=r.face;T.face=r.face;S.sel=r.bones[0].id;S.det=r;skUI();skCalc();skMsg();});
   if(S.det&&$("skDet"))$("skDet").innerHTML=`<b>Detecté:</b> ${S.det.hitos.map(h=>h.nombre).join(", ")}.<br>Seguridad: <b>${Math.round(S.det.conf*100)}%</b>. ${S.det.notas.map(esc).join(" ")}<br><span style="opacity:.7">Si algo quedó mal, arrastra los puntos: todo es corregible.</span>`;
   c.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{S.bones=[];skStart(b.dataset.tp);});
   c.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{S.tool=b.dataset.tl;S.pend=null;skUI();skMsg();paint();});
-  c.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.face=+b.dataset.f;skUI();});
+  c.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{guardaPaso();S.face=+b.dataset.f;T.face=S.face;skUI();});
   const L=c.querySelector("#skList");
   B.forEach((b,i)=>{const d=document.createElement("div");d.style.cssText="border-left:4px solid "+BCOL[i%BCOL.length]+";padding:3px 4px 3px 6px;margin:3px 0;background:"+(S.sel===b.id?"#2d2f55":"transparent");
     d.innerHTML=`<div style="display:flex;gap:4px;align-items:center"><input data-n value="${esc(b.name)}" style="flex:1;min-width:0;background:#12141c;color:#fff;border:1px solid #343a58;border-radius:6px;padding:2px 5px;font-size:12px"><button data-x style="padding:1px 6px" class="danger">✕</button></div>
@@ -123,11 +223,11 @@ function skUI(){
      <label style="font-size:11px"><input type="checkbox" data-a ${b.atras?"checked":""}> va detrás del cuerpo</label>${b.brush&&b.brush.length?` <button data-cb style="font-size:10px;padding:0 5px">borrar pinceladas</button>`:""}`;
     d.onclick=e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="BUTTON")return;S.sel=b.id;skUI();paint();};
     d.querySelector("[data-n]").onchange=e=>{b.name=e.target.value||b.name;};
-    d.querySelector("[data-x]").onclick=()=>{S.bones=B.filter(q=>q.id!==b.id);B.forEach(q=>{if(q.parent===b.id)q.parent=null;});if(S.sel===b.id)S.sel=null;skUI();skCalc();};
-    d.querySelector("[data-r]").onchange=e=>{b.role=e.target.value;};
-    d.querySelector("[data-p]").onchange=e=>{b.parent=e.target.value||null;};
-    d.querySelector("[data-a]").onchange=e=>{b.atras=e.target.checked;};
-    const cb=d.querySelector("[data-cb]");if(cb)cb.onclick=()=>{b.brush=[];skUI();skCalc();};
+    d.querySelector("[data-x]").onclick=()=>{guardaPaso();S.bones=B.filter(q=>q.id!==b.id);B.forEach(q=>{if(q.parent===b.id)q.parent=null;});if(S.sel===b.id)S.sel=null;skUI();skCalc();};
+    d.querySelector("[data-r]").onchange=e=>{guardaPaso();b.role=e.target.value;};
+    d.querySelector("[data-p]").onchange=e=>{guardaPaso();b.parent=e.target.value||null;};
+    d.querySelector("[data-a]").onchange=e=>{guardaPaso();b.atras=e.target.checked;};
+    const cb=d.querySelector("[data-cb]");if(cb)cb.onclick=()=>{guardaPaso();b.brush=[];skUI();skCalc();};
     d.onfocusin=()=>{S.sel=b.id;};
     L.appendChild(d);});
   $("skGo").onclick=skCrear;$("skX").onclick=()=>{T.mode="idle";render();};
@@ -155,9 +255,9 @@ function skPointer(cv){
   let drag=null;const P=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*T.w,(e.clientY-r.top)/r.height*T.h];};
   cv.onpointerdown=e=>{if(T.mode!=="sk")return;const S=T.sk,p=P(e),k=T.k,near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*k<14;
     if(S.tool==="add"){if(!S.pend){S.pend=p;skMsg();paint();}else{const id="b"+Date.now().toString(36)+Math.floor(Math.random()*99);
-        const role=(S.newRole||"otro");S.bones.push({id,name:role+"_"+(S.bones.length+1),role,pv:S.pend,tip:p,parent:S.sel||null,atras:false,brush:[]});S.sel=id;S.pend=null;skUI();skMsg();skCalc();}return;}
-    if(S.tool==="brush"){const b=skBone(S.sel);if(!b)return;cv.setPointerCapture(e.pointerId);drag={m:"b",b};b.brush=b.brush||[];b.brush.push(p);paint();return;}
-    for(const b of S.bones){if(near(b.pv,p)){S.sel=b.id;drag={m:"pv",b};cv.setPointerCapture(e.pointerId);skUI();paint();return;}if(near(b.tip,p)){S.sel=b.id;drag={m:"tip",b};cv.setPointerCapture(e.pointerId);skUI();paint();return;}}
+        const role=(S.newRole||"otro");guardaPaso();S.bones.push({id,name:role+"_"+(S.bones.length+1),role,pv:S.pend,tip:p,parent:S.sel||null,atras:false,brush:[]});S.sel=id;S.pend=null;skUI();skMsg();skCalc();}return;}
+    if(S.tool==="brush"){const b=skBone(S.sel);if(!b)return;guardaPaso();cv.setPointerCapture(e.pointerId);drag={m:"b",b};b.brush=b.brush||[];b.brush.push(p);paint();return;}
+    for(const b of S.bones){if(near(b.pv,p)){guardaPaso();S.sel=b.id;drag={m:"pv",b};cv.setPointerCapture(e.pointerId);skUI();paint();return;}if(near(b.tip,p)){guardaPaso();S.sel=b.id;drag={m:"tip",b};cv.setPointerCapture(e.pointerId);skUI();paint();return;}}
     let best=null,bd=1e9;for(const b of S.bones){const dx=b.tip[0]-b.pv[0],dy=b.tip[1]-b.pv[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-b.pv[0])*dx+(p[1]-b.pv[1])*dy)/L2)),d=Math.hypot(p[0]-(b.pv[0]+dx*t),p[1]-(b.pv[1]+dy*t));if(d<bd){bd=d;best=b;}}
     if(best&&bd*k<14){S.sel=best.id;skUI();paint();}};
   cv.onpointermove=e=>{if(!drag)return;const p=P(e),S=T.sk,b=drag.b;
@@ -170,14 +270,13 @@ function skPointer(cv){
 function skCrear(){
   const S=T.sk,B=S.bones;if(!B.length)return;msg("⏳ Cortando siguiendo los bordes…");
   setTimeout(()=>{
-    const R=RigAuto.segment(T.img,B,{});T.polys=[];T.face=S.face;
+    guardaPaso();const R=RigAuto.segment(T.img,B,{});T.polys=[];T.face=S.face;
     B.forEach((b,i)=>{(R.polys[i]||[]).forEach((pts,k)=>{if(pts.length<3)return;
       T.polys.push({pts,role:b.role,name:b.name+(k?"_"+k:""),quitar:b.role!=="cuerpo",atras:!!b.atras,pv:[b.pv[0],b.pv[1]],tip:[b.tip[0],b.tip[1]],bone:b.id,parentBone:b.parent,main:k===0});});});
-    T.def=null;T.sel=-1;T.mode="idle";render();
-    msg("✨ Listo: "+T.polys.length+" piezas. Mira la prueba de la derecha; si algo no mueve bien, vuelve a «🦴 Esqueleto automático», ajusta y crea de nuevo.");
+    T.def=null;T.sel=-1;T.mode="idle";T.paso=3;render();
+    msg("✨ Listo: "+T.polys.length+" piezas. Míralas en la vista previa. Aquí puedes corregir cada una; si algo no mueve bien, usa «🦴 Volver a editar el esqueleto».");
   },30);
 }
-function skRender(){skUI();if(T&&T.mode==="sk")skMsg();}
 
 function closePoly(){
   if(T.cur.length<3)return;T.draft={pts:T.cur.slice(),role:"otro",name:"",quitar:true,atras:false,pv:null};T.cur=[];T.mode="form";render();
@@ -192,14 +291,29 @@ function formUI(){
   $("fOk").onclick=()=>{d.name=(ROLES.find(r=>r[0]===d.role)||[0,"pieza"])[1].split(" ")[0].toLowerCase()+"_"+n;T.mode="pivot";render();};
 }
 function finishPiece(){
-  T.polys.push(T.draft);T.def=null;T.sel=T.polys.length-1;T.draft=null;T.mode="idle";render();
+  guardaPaso();T.polys.push(T.draft);T.def=null;T.sel=T.polys.length-1;T.draft=null;T.mode="idle";render();
+  msg("✔ Pieza «"+esc(T.polys[T.sel].name)+"» lista. Recorta otra o pasa a <b>Ajustar →</b>.");
 }
+/* lista de piezas del paso 3: todo se puede cambiar sin volver a recortar */
 function list(){
   const L=$("tList");if(!L)return;L.innerHTML="";
-  T.polys.forEach((p,i)=>{const d=document.createElement("div");d.style.cssText="display:flex;gap:4px;align-items:center;padding:3px 0;border-left:4px solid "+COLS[i%COLS.length]+";padding-left:6px;margin:2px 0;background:"+(T.sel===i?"#2d2f55":"transparent");
-    d.innerHTML=`<span style="flex:1;font-size:12px">${i+1}. ${esc((ROLES.find(r=>r[0]===p.role)||[0,p.role])[1].split(" (")[0])}</span><button data-a="u" style="padding:2px 6px">↑</button><button data-a="d" style="padding:2px 6px">↓</button><button data-a="x" class="danger" style="padding:2px 6px">✖</button>`;
-    d.onclick=ev=>{const a=ev.target.dataset.a;if(a==="x")T.polys.splice(i,1);else if(a==="u"&&i>0)[T.polys[i-1],T.polys[i]]=[T.polys[i],T.polys[i-1]];else if(a==="d"&&i<T.polys.length-1)[T.polys[i+1],T.polys[i]]=[T.polys[i],T.polys[i+1]];else{T.sel=i;}
-      T.def=null;render();};L.appendChild(d);});
+  T.polys.forEach((p,i)=>{const d=document.createElement("div");d.className="tPz"+(T.sel===i?" sel":"");d.style.borderLeftColor=COLS[i%COLS.length];
+    d.innerHTML=`<div class="r"><input type="text" data-n value="${esc(p.name||((ROLES.find(r=>r[0]===p.role)||[0,"pieza"])[1].split(" ")[0].toLowerCase()+"_"+(i+1)))}" title="Nombre de la pieza"><button data-a="u" title="Más atrás en la lista">↑</button><button data-a="d" title="Más adelante en la lista">↓</button><button data-a="x" class="danger" title="Borrar pieza">✖</button></div>
+     <div class="r"><select data-r title="Qué parte es (decide cómo se mueve)">${ROLES.map(([v,l])=>`<option value="${v}" ${p.role===v?"selected":""}>${l.split(" (")[0]}</option>`).join("")}</select><select data-o title="Delante o detrás del cuerpo"><option value="0" ${p.atras?"":"selected"}>delante</option><option value="1" ${p.atras?"selected":""}>detrás</option></select><button data-g title="Marcar otra vez dónde se dobla">🎯 Giro</button></div>
+     <label style="font-size:11px;opacity:.85"><input type="checkbox" data-q ${p.quitar?"checked":""}> quitarla del cuerpo (rellena el hueco)</label>`;
+    const cambio=f=>{guardaPaso();f();T.def=null;startPreview();paint();};
+    d.querySelector("[data-n]").onchange=e=>cambio(()=>{p.name=e.target.value.trim()||p.name;});
+    d.querySelector("[data-r]").onchange=e=>cambio(()=>{p.role=e.target.value;});
+    d.querySelector("[data-o]").onchange=e=>cambio(()=>{p.atras=e.target.value==="1";});
+    d.querySelector("[data-q]").onchange=e=>cambio(()=>{p.quitar=e.target.checked;});
+    d.querySelector("[data-g]").onclick=()=>{T.sel=i;T.mode="giro";render();};
+    d.onclick=ev=>{const a=ev.target.dataset.a;
+      if(a==="x"||a==="u"||a==="d"){guardaPaso();if(a==="x"){T.polys.splice(i,1);if(T.sel>=T.polys.length)T.sel=-1;}else if(a==="u"&&i>0)[T.polys[i-1],T.polys[i]]=[T.polys[i],T.polys[i-1]];else if(a==="d"&&i<T.polys.length-1)[T.polys[i+1],T.polys[i]]=[T.polys[i],T.polys[i+1]];
+        T.def=null;if(!T.polys.length){T.paso=2;}render();return;}
+      if(/INPUT|SELECT|BUTTON|LABEL/.test(ev.target.tagName))return;
+      if(T.sel!==i){T.sel=i;L.querySelectorAll(".tPz").forEach((x,j)=>x.classList.toggle("sel",j===i));paint();}};
+    L.appendChild(d);});
+  if(T.sel>=0){const e=L.children[T.sel];if(e&&e.scrollIntoView)e.scrollIntoView({block:"nearest"});}
 }
 function path(g,pts,k){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));g.closePath();}
 function paint(){
@@ -309,8 +423,9 @@ async function startPreview(){
   const loop=now=>{
     if($("tallerDlg").hidden||!$("tPv"))return;const t=(now-t0)/1000;
     g.fillStyle="#cfe9f7";g.fillRect(0,0,300,220);g.fillStyle="#9fd37a";g.fillRect(0,185,300,35);
-    const k=Math.min(150/def.h,130/def.w*1.1),talk=T.pvMode==="talk"?(.5+.5*Math.sin(t*14))*(.55+.45*Math.sin(t*5.3)):0;
-    window.SerieRig.draw(g,def,{ax:150,ay:200,s:k*(def.esc>0?1:1)*1.0,flip:1,t,walk:T.pvMode==="talk"?0:1,speak:talk,hz:1});
+    const md=T.pvMode||"walk",tv=t*(T.vel||1),k=Math.min(150/def.h,130/def.w*1.1),talk=md==="talk"?(.5+.5*Math.sin(tv*14))*(.55+.45*Math.sin(tv*5.3)):0;
+    const salto=md==="jump"?Math.max(0,Math.sin(tv*4.2))*42:0;
+    window.SerieRig.draw(g,def,{ax:150,ay:200-salto,s:k,flip:1,t:tv,walk:md==="walk"?1:0,speak:talk,hz:1});
     pvRaf=requestAnimationFrame(loop);};
   pvRaf=requestAnimationFrame(loop);
 }

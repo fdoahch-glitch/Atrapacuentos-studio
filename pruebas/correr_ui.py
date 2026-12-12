@@ -20,6 +20,7 @@ PRUEBAS = {
     "palabras.py": ["usa los tiempos reales: True", "sin tiempos usa el reparto de siempre: True", "errores: []"],
     "formato.py": ["proyecto real guardado con el código anterior", "abre y queda en formato nuevo: True", "no lo abre y avisa: True", "guardar y abrir de nuevo da lo mismo: True", "errores: []"],
     "txt.py": ["saludar>caminar>saltarx2", "errores: []"],
+    "taller_pasos.py": ["sin imagen, pasos 2-4 bloqueados: True", "con imagen, paso 2 abierto y 3 bloqueado: True", "zoom agranda y vuelve: True", "deshacer/rehacer hueso: True", "tras crear piezas va al paso: 3", "pieza ajustada (nombre, detrás, giro %): ['colita', True, 50]", "deshacer el giro: True", "modos de prueba: ['jump', 'idle', 'talk', 'walk']", "guardado: ['Animal']", "errores: []"],
     "vistas.py": ["agrandar: 400 -> 800", "vistas: ['perfil']", "errores: []"],
     "expx.py": ["cuadro t=1.25 igual (completo vs tramo): True", "movimiento suave distinto del normal: True", "errores: []"],
     "expv.py": ["¡Listo!", "errores: []"],

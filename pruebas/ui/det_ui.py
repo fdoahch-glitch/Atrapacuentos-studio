@@ -18,7 +18,7 @@ async def main():
     async with pg.expect_file_chooser() as fc:
         await pg.click("#tImg")
     await (await fc.value).set_files("fig.png");await pg.wait_for_timeout(1000)
-    await pg.click("#tAuto");await pg.wait_for_timeout(300)
+    await pg.click("[data-paso='2']");await pg.click("#tAuto");await pg.wait_for_timeout(300)
     await pg.click("[data-det]");await pg.wait_for_timeout(1500)
     print("bones:",await pg.evaluate("Taller._T().sk.bones.length"),"|",(await pg.inner_text("#skDet"))[:160].replace("\n"," "))
     await pg.screenshot(path="det_sk.png")
@@ -26,7 +26,7 @@ async def main():
     print("piezas:",await pg.evaluate("Taller._T().polys.map(p=>p.name+':'+p.role).join(', ')"))
     # recorte con un clic (sombrero)
     await pg.evaluate("Taller._T().polys=[]");
-    await pg.click("#tClic");await pg.wait_for_timeout(300)
+    await pg.click("[data-paso='2']");await pg.click("#tClic");await pg.wait_for_timeout(300)
     box=await pg.locator("#tCv").bounding_box();T=await pg.evaluate("[Taller._T().w,Taller._T().h]")
     await pg.mouse.click(box["x"]+200/T[0]*box["width"],box["y"]+45/T[1]*box["height"]);await pg.wait_for_timeout(500)
     print("modo:",await pg.evaluate("Taller._T().mode"),"pts:",await pg.evaluate("Taller._T().draft&&Taller._T().draft.pts.length"))
